@@ -8,6 +8,575 @@ toc-depth: 3
 
 Each activity has a fill-in version, linked from its module page, and the complete version below. The MATLAB and Python versions follow the same steps, use the same parameter values and print the same text. Work through the fill-in version first, then compare your output with the printed output shown here.
 
+## Module 1: Linear Algebra Essentials {#module-1}
+
+[Module page](modules/01-linear-algebra.qmd) | [Download all Module 1 files (zip)](code/zips/module01_linear_algebra.zip){download=""}
+
+### Activity: matrices, eigenvectors and the SVD
+
+Printed output:
+
+```text
+Inertia eigenvalues: 0.0282, 0.4218
+Eigenvectors (columns) are the joint-space directions of least/most inertia:
+    0.2353   -0.9719
+   -0.9719   -0.2353
+Variance explained, first three components: 0.62  0.37  0.00
+Components needed to reach 95 percent of the variance: 2 (cumulative 0.99)
+```
+
+::: {.panel-tabset group="language"}
+
+#### MATLAB
+
+[Download w01_linear_algebra_complete.m](code/matlab/complete/w01_linear_algebra_complete.m){download=""}
+
+````matlab
+%% Week 1 Activity: Linear algebra you can see (eigenvectors and the SVD)
+% Course: Mathematical & Computational Foundations for Dynamical Systems,
+%         Control & Biomechanics.
+% -------------------------------------------------------------------------
+% HOW TO USE THIS SCRIPT
+%   Work through it one cell at a time (Ctrl+Enter, or Cmd+Enter on a Mac,
+%   runs a %% cell). Read the comment, run the cell, and look at the figure
+%   before moving on. Run the cells in order: later cells use variables
+%   that earlier cells create.
+%   Two versions of this file exist and are identical once completed:
+%     *_complete.m : every step filled in (answer key / reference).
+%     *_student.m  : the same steps with key lines left blank to write yourself.
+%   The student version will error until you fill in each blank.
+%   Figures use the lab house style via daleyStyle.m (kept one folder up).
+% -------------------------------------------------------------------------
+clear; close all; clc;
+here = fileparts(mfilename('fullpath'));                 % this file's folder (Run / F5)
+if ~isfile(fullfile(fileparts(here),'daleyStyle.m'))      % Run Section runs a temporary copy,
+  here = fileparts(matlab.desktop.editor.getActiveFilename);  % so ask the Editor for the file
+end
+addpath(fileparts(here));                                % daleyStyle.m is one folder up
+S = daleyStyle();
+
+%% Step 1: What does a 2x2 matrix do to space?
+% Do: define A and run; then try a matrix of your own (a rotation, a shear, a reflection).
+% Look for: which edge of the square keeps its direction, and how much is it stretched?
+% A matrix is a linear transformation. Predict what this matrix does to the
+% unit square, then check.
+A = [2 1; 0 1];
+unitsq = [0 1 1 0 0; 0 0 1 1 0];      % unit-square corners as a closed loop
+mapped = A*unitsq;
+figure('Name','Step 1: a matrix is a transformation');
+ax = axes; hold(ax,'on');
+plot(ax, unitsq(1,:),unitsq(2,:),'-o','Color',S.col.navy,   'LineWidth',1.6);
+plot(ax, mapped(1,:),mapped(2,:),'--s','Color',S.col.magenta,'LineWidth',1.6);
+axis(ax,'equal'); xlabel(ax,'x'); ylabel(ax,'y');
+title(ax,'A 2x2 matrix maps the unit square to a parallelogram');
+legend(ax,{'unit square','A * square'},'Location','best','Box','off');
+S.apply(ax);
+
+%% Step 2: Eigen-decomposition of a joint-space inertia matrix
+% Do: write M11, M12 and M22 from the formulas below and assemble M; run; then change q2 and rerun.
+% Look for: how many times larger is the larger eigenvalue? Which joint dominates the cheap direction?
+% Two-link planar arm. The configuration-space inertia (mass) matrix M(q)
+% says how hard it is to accelerate each joint in a given posture.
+% Link masses m1, m2; upper-arm length l1; joint-to-center-of-mass distances
+% lc1, lc2; link inertias about their centers of mass I1, I2; elbow angle q2:
+%   M11 = I1 + I2 + m1*lc1^2 + m2*(l1^2 + lc2^2 + 2*l1*lc2*cos(q2))
+%   M12 = M21 = I2 + m2*(lc2^2 + l1*lc2*cos(q2))
+%   M22 = I2 + m2*lc2^2
+m1=2; m2=1; l1=0.4; lc1=0.2; lc2=0.2; I1=0.03; I2=0.01;
+q2 = pi/3;    % elbow angle sets the posture
+M11 = I1 + I2 + m1*lc1^2 + m2*(l1^2 + lc2^2 + 2*l1*lc2*cos(q2));
+M12 = I2 + m2*(lc2^2 + l1*lc2*cos(q2));
+M22 = I2 + m2*lc2^2;
+M = [M11 M12; M12 M22];
+[V,D] = eig(M);
+fprintf('Inertia eigenvalues: %.4f, %.4f\n', D(1,1), D(2,2));
+disp('Eigenvectors (columns) are the joint-space directions of least/most inertia:');
+fprintf('  %8.4f  %8.4f\n', V.');       % one row of V per line
+% The eigenvector with the smaller eigenvalue is the "cheap" direction to accelerate.
+
+%% Step 3: The SVD finds movement primitives (muscle synergies) in data
+% Do: center the data (given), fill in the SVD and the variance fractions, and run.
+% Look for: how many components reach the 95 percent line? Does that match the 2 synergies we built in?
+% Build a synthetic EMG data set: T time samples by M muscles, generated from
+% just 2 underlying synergies plus noise. The SVD should reveal that the data
+% are essentially 2-dimensional.
+rng(0,'twister');                      % Mersenne Twister, seed 0: the same random stream as the Python version
+T=200; nMus=8; t=linspace(0,1,T)';
+C = [exp(-((t-0.30)/0.10).^2), exp(-((t-0.60)/0.15).^2)];   % T x 2 activation profiles
+W = [0.9 0.1; 0.8 0.2; 0.6 0.3; 0.2 0.7; 0.1 0.9; 0.3 0.8; 0.7 0.4; 0.5 0.5]';  % 2 x 8 weights
+noise = 0.03*sqrt(12)*(rand(nMus,T)' - 0.5);   % uniform noise with s.d. 0.03 (drawn nMus x T, then transposed, to match Python value for value)
+Dmat = C*W + noise;                    % T x 8 data matrix
+Dc = Dmat - mean(Dmat,1);              % subtract each channel's mean: the squared singular values are then variances
+[U,Sig,Vsv] = svd(Dc,'econ');
+sv = diag(Sig);
+varExpl = sv.^2 / sum(sv.^2);
+cumExpl = cumsum(varExpl);             % cumulative fraction of variance
+n95 = find(cumExpl >= 0.95, 1);        % fewest components that reach 95 percent
+figure('Name','Step 3: SVD of movement data','Units','inches','Position',[1 1 9 4]);   % matplotlib figsize (9, 4)
+ax1 = subplot(1,2,1);
+bar(ax1, varExpl, 'FaceColor',S.col.navy, 'EdgeColor','none');
+xlabel(ax1,'component'); ylabel(ax1,'fraction of variance');
+title(ax1,'How many synergies?'); S.apply(ax1);
+ax2 = subplot(1,2,2); hold(ax2,'on');
+plot(ax2, cumExpl,'-o','Color',S.col.navy,'LineWidth',1.6,'MarkerFaceColor',S.col.navy);
+yline(ax2, 0.95, ':','Color',S.col.grey,'LineWidth',1.2);   % 95 percent of the variance
+text(ax2, 0.6, 0.95, '95%', 'Color',S.col.grey, ...
+     'HorizontalAlignment','left','VerticalAlignment','bottom');
+xlim(ax2,[0.5 numel(varExpl)+0.5]); ylim(ax2,[0 1.02]); xticks(ax2,1:numel(varExpl));
+xlabel(ax2,'number of components'); ylabel(ax2,'cumulative fraction of variance');
+title(ax2,'Two components capture most of the variance'); S.apply(ax2);
+fprintf('Variance explained, first three components: %.2f  %.2f  %.2f\n', varExpl(1:3));
+fprintf('Components needed to reach 95 percent of the variance: %d (cumulative %.2f)\n', n95, cumExpl(n95));
+````
+
+#### Python
+
+[Download w01_linear_algebra_complete.py](code/python/complete/w01_linear_algebra_complete.py){download=""}
+
+````python
+"""Week 1 Activity: Linear algebra you can see (eigenvectors and the SVD)
+Course: Mathematical & Computational Foundations for Dynamical Systems,
+        Control & Biomechanics.
+-------------------------------------------------------------------------
+HOW TO USE THIS SCRIPT
+  Work through it one cell at a time. In VS Code, Spyder, or a Jupyter kernel a
+  "# %%" line starts a cell you can run on its own (Shift+Enter). Read the
+  comment, run the cell, and look at the figure before moving on. You can also
+  run the whole file at once:  python w01_linear_algebra.py
+  Two versions of this file exist and are identical once completed:
+    *_complete.py : every step filled in (answer key / reference).
+    *_student.py  : the same steps with key lines left blank to write yourself.
+  The student version will error until you fill in each blank.
+  Figures use the lab house style via daley_style.py (kept one folder up).
+-------------------------------------------------------------------------
+"""
+# %% Setup: imports, figure style, and the functions the steps use
+# Run this cell first (Shift+Enter). Rerun it after you edit a function below.
+import sys
+import pathlib
+# locate daley_style.py (the Python folder, one level up). Whole-file runs set
+# __file__; VS Code cells may set __vsc_ipynb_file__; otherwise use the folder
+# the kernel started in (VS Code starts it in the script's folder by default).
+_here = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+_p = pathlib.Path(_here).resolve().parent if _here else pathlib.Path.cwd()
+for _ in range(4):
+    if (_p / "daley_style.py").exists():
+        sys.path.insert(0, str(_p))
+        break
+    _p = _p.parent
+else:
+    raise FileNotFoundError(
+        "daley_style.py not found. The kernel started in %s. Open this week's script "
+        "in VS Code and run the Setup cell, or cd to the script's folder first."
+        % pathlib.Path.cwd())
+
+import numpy as np
+import matplotlib.pyplot as plt
+from daley_style import apply_style, finish, NAVY, MAGENTA, GREY
+apply_style()
+
+# %% Step 1: What does a 2x2 matrix do to space?
+# Do: define A and run; then try a matrix of your own (a rotation, a shear, a reflection).
+# Look for: which edge of the square keeps its direction, and how much is it stretched?
+# A matrix is a linear transformation. Predict what this matrix does to the
+# unit square, then check.
+A = np.array([[2.0, 1.0], [0.0, 1.0]])
+unitsq = np.array([[0, 1, 1, 0, 0], [0, 0, 1, 1, 0]], float)   # unit-square corners, closed loop
+mapped = A @ unitsq
+fig, ax = plt.subplots(num="Step 1: a matrix is a transformation")
+ax.plot(unitsq[0], unitsq[1], "-o", color=NAVY, lw=1.6, label="unit square")
+ax.plot(mapped[0], mapped[1], "--s", color=MAGENTA, lw=1.6, label="A @ square")
+ax.set_aspect("equal")
+ax.set_xlabel("x")
+ax.set_ylabel("y")
+ax.set_title("A 2x2 matrix maps the unit square to a parallelogram")
+ax.legend(loc="best")
+
+# %% Step 2: Eigen-decomposition of a joint-space inertia matrix
+# Do: write M11, M12 and M22 from the formulas below and assemble M; run; then change q2 and rerun.
+# Look for: how many times larger is the larger eigenvalue? Which joint dominates the cheap direction?
+# Two-link planar arm. The configuration-space inertia (mass) matrix M(q)
+# says how hard it is to accelerate each joint in a given posture.
+# Link masses m1, m2; upper-arm length l1; joint-to-center-of-mass distances
+# lc1, lc2; link inertias about their centers of mass I1, I2; elbow angle q2:
+#   M11 = I1 + I2 + m1*lc1^2 + m2*(l1^2 + lc2^2 + 2*l1*lc2*cos(q2))
+#   M12 = M21 = I2 + m2*(lc2^2 + l1*lc2*cos(q2))
+#   M22 = I2 + m2*lc2^2
+m1, m2, l1, lc1, lc2, I1, I2 = 2, 1, 0.4, 0.2, 0.2, 0.03, 0.01
+q2 = np.pi / 3    # elbow angle sets the posture
+M11 = I1 + I2 + m1 * lc1**2 + m2 * (l1**2 + lc2**2 + 2 * l1 * lc2 * np.cos(q2))
+M12 = I2 + m2 * (lc2**2 + l1 * lc2 * np.cos(q2))
+M22 = I2 + m2 * lc2**2
+M = np.array([[M11, M12], [M12, M22]])
+evals, V = np.linalg.eigh(M)   # eigh: symmetric matrix, eigenvalues in ascending order
+print("Inertia eigenvalues: %.4f, %.4f" % (evals[0], evals[1]))
+print("Eigenvectors (columns) are the joint-space directions of least/most inertia:")
+for row in V:
+    print("  %8.4f  %8.4f" % tuple(row))       # one row of V per line
+# The eigenvector with the smaller eigenvalue is the "cheap" direction to accelerate.
+
+# %% Step 3: The SVD finds movement primitives (muscle synergies) in data
+# Do: center the data (given), fill in the SVD and the variance fractions, and run.
+# Look for: how many components reach the 95 percent line? Does that match the 2 synergies we built in?
+# Build a synthetic EMG data set: T time samples by M muscles, generated from
+# just 2 underlying synergies plus noise. The SVD should reveal that the data
+# are essentially 2-dimensional.
+rng = np.random.RandomState(5489)     # Mersenne Twister in the state MATLAB's rng(0) uses: the same random stream as the MATLAB version
+T, nMus = 200, 8
+t = np.linspace(0, 1, T)
+C = np.column_stack([np.exp(-((t - 0.30) / 0.10)**2),
+                     np.exp(-((t - 0.60) / 0.15)**2)])          # T x 2 activation profiles
+W = np.array([[0.9, 0.1], [0.8, 0.2], [0.6, 0.3], [0.2, 0.7],
+              [0.1, 0.9], [0.3, 0.8], [0.7, 0.4], [0.5, 0.5]]).T   # 2 x 8 weights
+noise = 0.03 * np.sqrt(12) * (rng.random_sample((T, nMus)) - 0.5)   # uniform noise with s.d. 0.03
+Dmat = C @ W + noise                                            # T x 8 data matrix
+Dc = Dmat - Dmat.mean(axis=0)          # subtract each channel's mean: the squared singular values are then variances
+U, sv, Vt = np.linalg.svd(Dc, full_matrices=False)
+varExpl = sv**2 / np.sum(sv**2)
+cumExpl = np.cumsum(varExpl)                       # cumulative fraction of variance
+n95 = int(np.argmax(cumExpl >= 0.95)) + 1          # fewest components that reach 95 percent
+comp = np.arange(1, len(varExpl) + 1)
+fig, (ax1, ax2) = plt.subplots(1, 2, num="Step 3: SVD of movement data", figsize=(9, 4))
+ax1.bar(comp, varExpl, color=NAVY, edgecolor="none")
+ax1.set_xticks(comp)
+ax1.set_xlabel("component")
+ax1.set_ylabel("fraction of variance")
+ax1.set_title("How many synergies?")
+ax2.plot(comp, cumExpl, "-o", color=NAVY, lw=1.6, mfc=NAVY)
+ax2.axhline(0.95, ls=":", color=GREY, lw=1.2)      # 95 percent of the variance
+ax2.text(0.6, 0.95, "95%", color=GREY, ha="left", va="bottom")
+ax2.set_xlim(0.5, len(varExpl) + 0.5)
+ax2.set_xticks(comp)
+ax2.set_ylim(0, 1.02)
+ax2.set_xlabel("number of components")
+ax2.set_ylabel("cumulative fraction of variance")
+ax2.set_title("Two components capture most of the variance")
+fig.tight_layout()
+print("Variance explained, first three components: %.2f  %.2f  %.2f" % tuple(varExpl[:3]))
+print("Components needed to reach 95 percent of the variance: %d (cumulative %.2f)" % (n95, cumExpl[n95 - 1]))
+
+finish("w01_linear_algebra")
+````
+
+:::
+
+## Module 2: Differential Equations and Numerical Integration {#module-2}
+
+[Module page](modules/02-differential-equations.qmd) | [Download all Module 2 files (zip)](code/zips/module02_differential_equations.zip){download=""}
+
+### Activity: three integrators for one spring-mass-damper
+
+Printed output:
+
+```text
+System eigenvalues: [-2.00+9.80i, -2.00-9.80i]
+RK45: 27 adaptive steps (smallest 1.0e-05 s, largest 0.0983 s); Euler and RK4: 400 steps of h = 0.005 s
+Forward Euler stability limit for zeta = 0.20: h_max = 0.0400 s
+```
+
+This is the Python output. In MATLAB the second line reports `ode45` with its own step counts, because the two adaptive solvers choose different steps; the other lines are identical.
+
+::: {.panel-tabset group="language"}
+
+#### MATLAB
+
+[Download w02_integrators_complete.m](code/matlab/complete/w02_integrators_complete.m){download=""}
+
+````matlab
+%% Week 2 Activity: Three integrators for one spring-mass-damper
+% Course: Mathematical & Computational Foundations for Dynamical Systems,
+%         Control & Biomechanics.
+% -------------------------------------------------------------------------
+% HOW TO USE THIS SCRIPT
+%   Run one %% cell at a time and look at each figure. Two matched versions
+%   exist (*_complete.m answer key, *_student.m fill-in); identical once you
+%   complete the blanks. The equation of motion is in the local function
+%   smd_eom at the bottom. Figures use the lab house style (daleyStyle.m).
+% -------------------------------------------------------------------------
+clear; close all; clc;
+here = fileparts(mfilename('fullpath'));                 % this file's folder (Run / F5)
+if ~isfile(fullfile(fileparts(here),'daleyStyle.m'))      % Run Section runs a temporary copy,
+  here = fileparts(matlab.desktop.editor.getActiveFilename);  % so ask the Editor for the file
+end
+addpath(fileparts(here));                                % daleyStyle.m is one folder up
+S = daleyStyle();
+
+%% Step 0: parameters of  m*xdd + c*xd + k*x = 0
+% Do: run as is (zeta = 0.2, under-damped). Later set zeta = 1 (critically damped) or
+% zeta = 2 (over-damped) and rerun Steps 0 to 5.
+% Look for: are the printed eigenvalues a complex pair or two real numbers, and how does that change with zeta?
+m=1; k=100;                 % mass and stiffness
+zeta=0.2;                   % damping ratio: 0.2 under-damped (default), 1 critically damped, 2 over-damped
+c = zeta*2*sqrt(k*m);       % damping coefficient from the damping ratio
+x0=[1;0];                   % initial state [position; velocity]
+Tend=2;
+f = @(t,x) smd_eom(t,x,m,c,k);      % derivative function (see EOM at bottom)
+
+% The same physics as a linear system xdot = A*x. Its eigenvalues set stability.
+A = [0 1; -k/m, -c/m];
+fprintf('System eigenvalues: %s\n', eig_str(eig(A)));
+
+%% Step 1: Forward Euler (hand-coded)
+% Do: fill in smd_eom (at the bottom) and the Forward Euler update, then run.
+% Look for: nothing is plotted yet; XE now holds the Euler solution, one row per time step.
+h = 0.005; N = round(Tend/h); tE=(0:N)'*h; XE=zeros(N+1,2); XE(1,:)=x0';
+for n=1:N
+  XE(n+1,:) = XE(n,:) + h*f(tE(n),XE(n,:)')';
+end
+
+%% Step 2: Classical fourth-order Runge-Kutta (hand-coded)
+% Do: fill in the four slopes s1 to s4 and the weighted update, then run.
+% Look for: nothing is plotted yet; XR now holds the RK4 solution on the same time grid as XE.
+% RK4 samples the slope f four times per step of size h:
+%   s1 = f(t_n,       x_n)
+%   s2 = f(t_n + h/2, x_n + (h/2)*s1)
+%   s3 = f(t_n + h/2, x_n + (h/2)*s2)
+%   s4 = f(t_n + h,   x_n + h*s3)
+%   x_{n+1} = x_n + (h/6)*(s1 + 2*s2 + 2*s3 + s4)
+XR=zeros(N+1,2); XR(1,:)=x0';
+for n=1:N
+  xn=XR(n,:)'; tn=tE(n);
+  s1=f(tn,      xn);
+  s2=f(tn+h/2,  xn+h/2*s1);
+  s3=f(tn+h/2,  xn+h/2*s2);
+  s4=f(tn+h,    xn+h*s3);
+  XR(n+1,:) = (xn + h/6*(s1 + 2*s2 + 2*s3 + s4))';
+end
+
+%% Step 3: MATLAB's adaptive ode45
+% Do: run; then tighten RelTol (for example to 1e-6) and rerun to see how the step count changes.
+% Look for: how many steps did ode45 take, compared with the N fixed steps of Euler and RK4?
+% 'Refine',1 returns only the solver's own steps (no interpolated points between them).
+opts45 = odeset('RelTol',1e-3,'AbsTol',1e-6,'Refine',1);   % default tolerances, same as the Python version
+[t45,X45]=ode45(f,[0 Tend],x0,opts45);
+dt45 = diff(t45);                      % the step sizes ode45 chose
+fprintf('ode45: %d adaptive steps (smallest %.1e s, largest %.4f s); Euler and RK4: %d steps of h = %.3f s\n', ...
+        numel(dt45), min(dt45), max(dt45), N, h);
+
+%% Step 4: compare the states over time (position and velocity)
+% Do: run; nothing to fill in.
+% Look for: do the three methods agree at h = 0.005 s? Which one decays more slowly than the other two?
+figure('Name','Integrator comparison'); colororder(S.order);
+axp = subplot(2,1,1); hold(axp,'on');
+plot(axp, tE, XE(:,1),'--','Color',S.col.navy,   'LineWidth',1.3);
+plot(axp, tE, XR(:,1),'-', 'Color',S.col.magenta,'LineWidth',1.3);
+plot(axp, t45,X45(:,1),':o','Color',S.col.teal,  'LineWidth',1.8,'MarkerSize',3,'MarkerFaceColor',S.col.teal);
+ylabel(axp,'position x (m)');
+title(axp,sprintf('Spring-mass-damper, damping ratio \\zeta = %.2f',zeta));
+legend(axp,{'Forward Euler','RK4','ode45 (one marker per step)'},'Location','best','Box','off'); S.apply(axp);
+axv = subplot(2,1,2); hold(axv,'on');
+plot(axv, tE, XE(:,2),'--','Color',S.col.navy,   'LineWidth',1.3);
+plot(axv, tE, XR(:,2),'-', 'Color',S.col.magenta,'LineWidth',1.3);
+plot(axv, t45,X45(:,2),':o','Color',S.col.teal,  'LineWidth',1.8,'MarkerSize',3,'MarkerFaceColor',S.col.teal);
+xlabel(axv,'time (s)'); ylabel(axv,'velocity dx/dt (m/s)'); S.apply(axv);
+
+%% Step 5: where Forward Euler blows up (stability depends on step size)
+% Do: run; then change zeta in Step 0, rerun Steps 0 to 5, and compare the new h_max with the four panels.
+% Look for: which panel's h sits on the stability boundary h_max, and what does its trace do there?
+% Each Euler step multiplies a mode with eigenvalue lambda by (1 + h*lambda). The mode
+% decays only if |1 + h*lambda| < 1, that is h < -2*Re(lambda)/|lambda|^2 for every lambda.
+lam = eig(A);
+h_max = min(-2*real(lam)./abs(lam).^2);
+fprintf('Forward Euler stability limit for zeta = %.2f: h_max = %.4f s\n', zeta, h_max);
+hs=[0.005 0.02 0.04 0.10];
+figure('Name','Euler stability vs step size','Units','inches','Position',[1 1 9 6]);   % matplotlib figsize (9, 6)
+for i=1:numel(hs)
+  hh=hs(i); NN=round(Tend/hh); tt=(0:NN)'*hh; XX=zeros(NN+1,2); XX(1,:)=x0';
+  for n=1:NN, XX(n+1,:)=XX(n,:)+hh*f(tt(n),XX(n,:)')'; end
+  ax=subplot(2,2,i); plot(ax, tt,XX(:,1),'-','Color',S.col.navy,'LineWidth',1.3);
+  title(ax,sprintf('h = %.3f s',hh)); xlabel(ax,'time (s)'); ylabel(ax,'position (m)');
+  S.apply(ax);
+end
+sgtitle(sprintf('Forward Euler: stable only for h < h_{max} = %.3f s',h_max));
+
+% ===================== EQUATION OF MOTION =====================
+function dx = smd_eom(~, x, m, c, k)
+% Spring-mass-damper:  m*x'' + c*x' + k*x = 0
+%   state x = [position; velocity]
+  dx = [ x(2); (-c*x(2) - k*x(1))/m ];
+end
+
+% ---- helper for printing eigenvalues (same text in MATLAB and Python) ----
+function s = eig_str(e)
+% Eigenvalues as text, sorted by real part (positive imaginary part first), 2 decimals.
+  e = e(:);
+  [~,ix] = sortrows([real(e) -imag(e)]); e = e(ix);
+  re = round(real(e),2) + 0;  im = round(imag(e),2) + 0;   % + 0 prints -0.00 as 0.00
+  parts = cell(1,numel(e));
+  for i = 1:numel(e)
+    if im(i) == 0
+      parts{i} = sprintf('%.2f',re(i));
+    else
+      parts{i} = sprintf('%.2f%+.2fi',re(i),im(i));
+    end
+  end
+  s = ['[' strjoin(parts,', ') ']'];
+end
+````
+
+#### Python
+
+[Download w02_integrators_complete.py](code/python/complete/w02_integrators_complete.py){download=""}
+
+````python
+"""Week 2 Activity: Three integrators for one spring-mass-damper
+Course: Mathematical & Computational Foundations for Dynamical Systems,
+        Control & Biomechanics.
+-------------------------------------------------------------------------
+HOW TO USE THIS SCRIPT
+  Run one "# %%" cell at a time and look at each figure, or run the whole file.
+  Two matched versions exist (*_complete.py answer key, *_student.py fill-in);
+  identical once you complete the blanks. The equation of motion is in the
+  function smd_eom near the top (Python needs it defined before it is used, so it
+  sits in the Setup cell above the steps). Figures use daley_style.py.
+-------------------------------------------------------------------------
+"""
+# %% Setup: imports, figure style, and the functions the steps use
+# Run this cell first (Shift+Enter). Rerun it after you edit a function below.
+import sys
+import pathlib
+# locate daley_style.py (the Python folder, one level up). Whole-file runs set
+# __file__; VS Code cells may set __vsc_ipynb_file__; otherwise use the folder
+# the kernel started in (VS Code starts it in the script's folder by default).
+_here = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+_p = pathlib.Path(_here).resolve().parent if _here else pathlib.Path.cwd()
+for _ in range(4):
+    if (_p / "daley_style.py").exists():
+        sys.path.insert(0, str(_p))
+        break
+    _p = _p.parent
+else:
+    raise FileNotFoundError(
+        "daley_style.py not found. The kernel started in %s. Open this week's script "
+        "in VS Code and run the Setup cell, or cd to the script's folder first."
+        % pathlib.Path.cwd())
+
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+from daley_style import apply_style, finish, NAVY, MAGENTA, TEAL
+apply_style()
+
+
+# ===================== EQUATION OF MOTION =====================
+def smd_eom(t, x, m, c, k):
+    """Spring-mass-damper:  m*x'' + c*x' + k*x = 0,  state x = [position; velocity]."""
+    return np.array([x[1], (-c * x[1] - k * x[0]) / m])
+
+
+# ---- helper for printing eigenvalues (same text in MATLAB and Python) ----
+def eig_str(e):
+    """Eigenvalues as text, sorted by real part (positive imaginary part first), 2 decimals."""
+    e = np.asarray(e, dtype=complex).ravel()
+    e = e[np.lexsort((-e.imag, e.real))]
+    re = np.round(e.real, 2) + 0.0     # + 0.0 prints -0.00 as 0.00
+    im = np.round(e.imag, 2) + 0.0
+    parts = ["%.2f" % r if i == 0 else "%.2f%+.2fi" % (r, i) for r, i in zip(re, im)]
+    return "[" + ", ".join(parts) + "]"
+
+
+# %% Step 0: parameters of  m*xdd + c*xd + k*x = 0
+# Do: run as is (zeta = 0.2, under-damped). Later set zeta = 1 (critically damped) or
+# zeta = 2 (over-damped) and rerun Steps 0 to 5.
+# Look for: are the printed eigenvalues a complex pair or two real numbers, and how does that change with zeta?
+m, k = 1, 100                    # mass and stiffness
+zeta = 0.2                       # damping ratio: 0.2 under-damped (default), 1 critically damped, 2 over-damped
+c = zeta * 2 * np.sqrt(k * m)    # damping coefficient from the damping ratio
+x0 = np.array([1.0, 0.0])        # initial state [position; velocity]
+Tend = 2.0
+f = lambda t, x: smd_eom(t, x, m, c, k)   # derivative function (see EOM above)
+
+# The same physics as a linear system xdot = A*x. Its eigenvalues set stability.
+A = np.array([[0, 1], [-k / m, -c / m]])
+print("System eigenvalues: %s" % eig_str(np.linalg.eigvals(A)))
+
+# %% Step 1: Forward Euler (hand-coded)
+# Do: fill in smd_eom (in the Setup cell) and the Forward Euler update, then run.
+# Look for: nothing is plotted yet; XE now holds the Euler solution, one row per time step.
+h = 0.005
+N = round(Tend / h)
+tE = np.arange(N + 1) * h
+XE = np.zeros((N + 1, 2))
+XE[0] = x0
+for n in range(N):
+    XE[n + 1] = XE[n] + h * f(tE[n], XE[n])
+
+# %% Step 2: Classical fourth-order Runge-Kutta (hand-coded)
+# Do: fill in the four slopes s1 to s4 and the weighted update, then run.
+# Look for: nothing is plotted yet; XR now holds the RK4 solution on the same time grid as XE.
+# RK4 samples the slope f four times per step of size h:
+#   s1 = f(t_n,       x_n)
+#   s2 = f(t_n + h/2, x_n + (h/2)*s1)
+#   s3 = f(t_n + h/2, x_n + (h/2)*s2)
+#   s4 = f(t_n + h,   x_n + h*s3)
+#   x_{n+1} = x_n + (h/6)*(s1 + 2*s2 + 2*s3 + s4)
+XR = np.zeros((N + 1, 2))
+XR[0] = x0
+for n in range(N):
+    xn, tn = XR[n], tE[n]
+    s1 = f(tn,         xn)
+    s2 = f(tn + h / 2, xn + h / 2 * s1)
+    s3 = f(tn + h / 2, xn + h / 2 * s2)
+    s4 = f(tn + h,     xn + h * s3)
+    XR[n + 1] = xn + h / 6 * (s1 + 2 * s2 + 2 * s3 + s4)
+
+# %% Step 3: an adaptive solver (scipy solve_ivp, RK45, the ode45 equivalent)
+# Do: run; then tighten rtol (for example to 1e-6) and rerun to see how the step count changes.
+# Look for: how many steps did RK45 take, compared with the N fixed steps of Euler and RK4?
+# sol.t holds only the solver's own steps (no t_eval, so no interpolated points between them).
+sol = solve_ivp(f, [0, Tend], x0, method="RK45", rtol=1e-3, atol=1e-6)   # default tolerances, same as MATLAB
+t45 = sol.t
+X45 = sol.y.T
+dt45 = np.diff(t45)                    # the step sizes RK45 chose
+print("RK45: %d adaptive steps (smallest %.1e s, largest %.4f s); Euler and RK4: %d steps of h = %.3f s"
+      % (len(dt45), dt45.min(), dt45.max(), N, h))
+
+# %% Step 4: compare the states over time (position and velocity)
+# Do: run; nothing to fill in.
+# Look for: do the three methods agree at h = 0.005 s? Which one decays more slowly than the other two?
+fig, (axp, axv) = plt.subplots(2, 1, num="Integrator comparison", sharex=True)
+axp.plot(tE, XE[:, 0], "--", color=NAVY, lw=1.3, label="Forward Euler")
+axp.plot(tE, XR[:, 0], "-", color=MAGENTA, lw=1.3, label="RK4")
+axp.plot(t45, X45[:, 0], ":o", color=TEAL, lw=1.8, ms=3, label="solve_ivp RK45 (one marker per step)")
+axp.set_ylabel("position x (m)")
+axp.set_title(r"Spring-mass-damper, damping ratio $\zeta$ = %.2f" % zeta)
+axp.legend(loc="best")
+axv.plot(tE, XE[:, 1], "--", color=NAVY, lw=1.3)
+axv.plot(tE, XR[:, 1], "-", color=MAGENTA, lw=1.3)
+axv.plot(t45, X45[:, 1], ":o", color=TEAL, lw=1.8, ms=3)
+axv.set_xlabel("time (s)")
+axv.set_ylabel("velocity dx/dt (m/s)")
+fig.tight_layout()
+
+# %% Step 5: where Forward Euler blows up (stability depends on step size)
+# Do: run; then change zeta in Step 0, rerun Steps 0 to 5, and compare the new h_max with the four panels.
+# Look for: which panel's h sits on the stability boundary h_max, and what does its trace do there?
+# Each Euler step multiplies a mode with eigenvalue lambda by (1 + h*lambda). The mode
+# decays only if |1 + h*lambda| < 1, that is h < -2*Re(lambda)/|lambda|^2 for every lambda.
+lam = np.linalg.eigvals(A)
+h_max = np.min(-2 * lam.real / np.abs(lam)**2)
+print("Forward Euler stability limit for zeta = %.2f: h_max = %.4f s" % (zeta, h_max))
+hs = [0.005, 0.02, 0.04, 0.10]
+fig, axes = plt.subplots(2, 2, num="Euler stability vs step size", figsize=(9, 6))
+for hh, ax in zip(hs, axes.ravel()):
+    NN = round(Tend / hh)
+    tt = np.arange(NN + 1) * hh
+    XX = np.zeros((NN + 1, 2))
+    XX[0] = x0
+    for n in range(NN):
+        XX[n + 1] = XX[n] + hh * f(tt[n], XX[n])
+    ax.plot(tt, XX[:, 0], "-", color=NAVY, lw=1.3)
+    ax.set_title("h = %.3f s" % hh)
+    ax.set_xlabel("time (s)")
+    ax.set_ylabel("position (m)")
+fig.suptitle(r"Forward Euler: stable only for h < $h_{max}$ = %.3f s" % h_max)
+fig.tight_layout()
+
+finish("w02_integrators")
+````
+
+:::
+
 ## Module 5: Biomechanical Templates: Passive Walking and Spring-Mass Running {#module-5}
 
 [Module page](modules/05-gait-templates.qmd) | [Download all Module 5 files (zip)](code/zips/module05_gait_templates.zip){download=""}
@@ -566,4 +1135,4 @@ finish("w05a_slip_hopper")
 
 ## Modules in preparation
 
-Answer keys for Module 1, Module 2, Module 3, Module 4, Module 6, Module 7, Module 8, Module 9, Module 10 will be added with their module pages.
+Answer keys for Module 3, Module 4, Module 6, Module 7, Module 8, Module 9, Module 10 will be added with their module pages.

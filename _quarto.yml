@@ -37,8 +37,10 @@ website:
         href: index.qmd
       - section: "Modules"
         contents:
-          - text: "1. Linear algebra (in preparation)"
-          - text: "2. Differential equations (in preparation)"
+          - text: "1. Linear algebra"
+            href: modules/01-linear-algebra.qmd
+          - text: "2. Differential equations"
+            href: modules/02-differential-equations.qmd
           - text: "3. Phase-plane analysis (in preparation)"
           - text: "4. Limit cycles and Hopf (in preparation)"
           - text: "5. Gait templates"

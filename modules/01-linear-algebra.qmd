@@ -1,0 +1,161 @@
+---
+title: "Module 1: Linear Algebra Essentials"
+subtitle: "Matrices as transformations, eigenvectors and the singular value decomposition"
+description: "Geometric intuition for matrices, the eigendecomposition of a two-link arm's inertia matrix, and the singular value decomposition of movement data."
+---
+
+## Overview
+
+Geometric intuition for vectors and matrices, and just enough mechanics to handle eigenvalues, eigenvectors, and the singular value decomposition when they appear later in state-space analysis and muscle synergies.
+
+Goal: build physical intuition for what eigenvalues, eigenvectors, and the SVD indicate about a mechanical system and about movement data.
+
+After this module you can:
+
+- predict how a 2x2 matrix transforms the unit square, and identify the directions that keep their orientation;
+- assemble the joint-space inertia matrix of a two-link arm, and interpret its eigenvectors and eigenvalues as the directions of least and greatest inertia;
+- compute the singular value decomposition (SVD) of a centered data matrix and convert the singular values to fractions of variance;
+- choose the number of components that a data set needs from the cumulative fraction of variance.
+
+| Part | What it involves | Time |
+|---|---|---|
+| Step 1: Prepare | Six short videos | About 75 minutes of video; 2 to 4 hours in total, depending on prior experience |
+| Step 2: Activity | One code template in three steps, worked in MATLAB or Python, with discussion | 45 to 60 minutes of coding, plus discussion |
+| Optional | A recorded workshop on scientific programming | Your choice |
+
+: Parts of Module 1 {.striped}
+
+You need MATLAB (tested with R2025b; this module uses no toolboxes) or Python 3 with NumPy, SciPy and Matplotlib (tested with Python 3.12). Calculus is assumed. No earlier linear algebra is needed.
+
+## Step 1: Prepare
+
+### Watch: Essence of Linear Algebra
+
+3Blue1Brown, [Essence of Linear Algebra](https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab). Animated and geometry-first. Watch the six chapters below, about 75 minutes in total.
+
+| Chapter | Topic | Used in |
+|---|---|---|
+| 1 | [Vectors](https://www.youtube.com/watch?v=fNk_zzaMoSs) | All steps |
+| 2 | [Linear combinations, span, and basis vectors](https://www.youtube.com/watch?v=k7RM-ot2NWY) | Step 3 of the activity |
+| 3 | [Linear transformations and matrices](https://www.youtube.com/watch?v=kYB8IZa5AuE) | Step 1 of the activity |
+| 4 | [Matrix multiplication as composition](https://www.youtube.com/watch?v=XkY2DOUCWMU) | Step 1 of the activity |
+| 13 | [Change of basis](https://www.youtube.com/watch?v=P2LTAUO1TdA) | Steps 2 and 3 of the activity |
+| 14 | [Eigenvectors and eigenvalues](https://www.youtube.com/watch?v=PFDu9oVAE-g) | Step 2 of the activity |
+
+: Chapters of Essence of Linear Algebra assigned in Module 1 {.striped}
+
+Chapter 3 is embedded here because Step 1 of the activity repeats its central demonstration.
+
+{{< video https://www.youtube.com/watch?v=kYB8IZa5AuE title="Linear transformations and matrices, Chapter 3 of Essence of Linear Algebra by 3Blue1Brown" >}}
+
+::: {.discuss}
+A 2x2 matrix is fully described by where it sends the two basis vectors.
+
+- Where does the matrix $\begin{bmatrix} 2 & 1 \\ 0 & 1 \end{bmatrix}$ send each basis vector?
+:::
+
+Chapter 14 introduces the eigenvectors and eigenvalues that Step 2 of the activity computes.
+
+{{< video https://www.youtube.com/watch?v=PFDu9oVAE-g title="Eigenvectors and eigenvalues, Chapter 14 of Essence of Linear Algebra by 3Blue1Brown" >}}
+
+::: {.discuss}
+- For a shear, which vectors stay on their own span?
+- Does a rotation of the plane by 90 degrees have a real eigenvector?
+:::
+
+## Step 2: Activity, matrices, eigenvectors and the SVD
+
+### The three parts of the activity
+
+In Step 1 a matrix is a transformation. The template maps the corners of the unit square with a 2x2 matrix $A$ and plots the square before and after.
+
+In Step 2 you compute the eigendecomposition of the joint-space inertia matrix $M(q)$ of a two-link planar arm. The kinetic energy of the arm is $\tfrac{1}{2}\,\dot{q}^{\mathsf{T}} M(q)\,\dot{q}$, so $M$ determines how much torque a given angular acceleration requires in each direction of joint space. With link masses $m_1$ and $m_2$, upper-arm length $l_1$, joint-to-center-of-mass distances $l_{c1}$ and $l_{c2}$, link inertias $I_1$ and $I_2$ about the centers of mass, and elbow angle $q_2$:
+
+$$
+\begin{aligned}
+M_{11} &= I_1 + I_2 + m_1 l_{c1}^2 + m_2\left(l_1^2 + l_{c2}^2 + 2\,l_1 l_{c2}\cos q_2\right) \\
+M_{12} &= M_{21} = I_2 + m_2\left(l_{c2}^2 + l_1 l_{c2}\cos q_2\right) \\
+M_{22} &= I_2 + m_2\, l_{c2}^2
+\end{aligned}
+$$
+
+The template starts with $m_1 = 2\ \mathrm{kg}$, $m_2 = 1\ \mathrm{kg}$, $l_1 = 0.4\ \mathrm{m}$, $l_{c1} = l_{c2} = 0.2\ \mathrm{m}$, $I_1 = 0.03\ \mathrm{kg\,m^2}$, $I_2 = 0.01\ \mathrm{kg\,m^2}$ and $q_2 = \pi/3$. The eigenvector with the smaller eigenvalue is the direction in joint space that has the least inertia.
+
+In Step 3 you apply the SVD to movement data. The template builds a synthetic electromyography (EMG) data set of 200 time samples by 8 muscles from two activation profiles (two synergies) plus uniform noise with a standard deviation of 0.03, and subtracts the mean of each channel. The SVD of the centered matrix is $D_c = U \Sigma V^{\mathsf{T}}$, and component $i$ accounts for the fraction $\sigma_i^2 / \sum_j \sigma_j^2$ of the variance, where $\sigma_i$ is the $i$-th singular value. Module 8 uses the same analysis on the output of a balance model.
+
+### Get the templates
+
+{{< include ../_includes/downloads-01.md >}}
+
+### Work through `w01_linear_algebra`
+
+::: {.step}
+Step 1, what does a 2x2 matrix do to space?
+
+- Do: define `A` and run; then try a matrix of your own (a rotation, a shear, a reflection).
+- Look for: which edge of the square keeps its direction, and how much is it stretched?
+:::
+
+![Example output of Step 1 with the suggested matrix.](../figures/01/w01_linear_algebra_fig1.png){fig-alt="One panel with x and y axes. A solid outline marks the unit square with corners at (0,0), (1,0), (1,1) and (0,1). A dashed outline marks the same square after multiplication by the matrix: a parallelogram with corners at (0,0), (2,0), (3,1) and (1,1). The bottom edge stays on the x axis and is twice as long."}
+
+::: {.step}
+Step 2, eigendecomposition of a joint-space inertia matrix.
+
+- Do: write `M11`, `M12` and `M22` from the formulas above and assemble `M`; run; then change `q2` and rerun.
+- Look for: how many times larger is the larger eigenvalue? Which joint dominates the cheap direction?
+:::
+
+::: {.discuss}
+- What motion of the arm does each eigenvector correspond to?
+- What does each eigenvalue mean physically?
+:::
+
+::: {.step}
+Step 3, the SVD finds movement primitives (muscle synergies) in data.
+
+- Do: center the data (given), fill in the SVD and the variance fractions, and run.
+- Look for: how many components reach the 95 percent line? Does that match the 2 synergies we built in?
+:::
+
+![Example output of Step 3.](../figures/01/w01_linear_algebra_fig2.png){fig-alt="Two panels. Left: a bar chart of the fraction of variance for each of eight components; component 1 is about 0.62, component 2 is about 0.37 and components 3 to 8 are near zero. Right: the cumulative fraction of variance against the number of components rises from about 0.62 with one component to about 0.99 with two, above a dotted line at 95 percent, and is nearly flat from two to eight components."}
+
+### Check your work
+
+With the starting parameters both languages print:
+
+```text
+Inertia eigenvalues: 0.0282, 0.4218
+Eigenvectors (columns) are the joint-space directions of least/most inertia:
+    0.2353   -0.9719
+   -0.9719   -0.2353
+Variance explained, first three components: 0.62  0.37  0.00
+Components needed to reach 95 percent of the variance: 2 (cumulative 0.99)
+```
+
+The larger inertia eigenvalue is about 15 times the smaller one. The complete code is on the [answer-key page](../answer-keys.qmd#module-1).
+
+::: {.discuss}
+- When a text says the state evolves along the dominant eigenmode, what does that mean physically?
+
+Look ahead: the eigenvalues of a system matrix $A$ will set the stability of every state-space model in the course.
+:::
+
+## Optional: best practices for scientific programming
+
+IMSI 2026 workshop, Best Practices for Scientific Programming (Finley). A compact set of scientific-programming principles, for participants who want to firm up computational habits before the coding modules.
+
+{{< video https://www.youtube.com/watch?v=U-g5AuVbGP8 title="Best Practices for Scientific Programming, IMSI workshop by James Finley, 2026" >}}
+
+[Watch Best Practices for Scientific Programming on YouTube](https://www.youtube.com/watch?v=U-g5AuVbGP8).
+
+## Frequently asked questions
+
+{{< include ../_includes/faq-01.md >}}
+
+## Background reading
+
+Each entry lists an open-access location first where one was found, then the DOI.
+
+### Recommended background reading
+
+{{< include ../_includes/readings-01-background.md >}}

@@ -1,0 +1,194 @@
+---
+title: "Module 2: Differential Equations and Numerical Integration"
+subtitle: "From an equation of motion to a running simulation"
+description: "State vectors, Forward Euler, fourth-order Runge-Kutta and adaptive solvers on a spring-mass-damper, and the step size at which Forward Euler becomes unstable."
+---
+
+## Overview
+
+How to turn a differential equation into a running simulation. The spring-mass-damper and the pendulum are the two models used throughout the course, and numerical integration computes their motion over time.
+
+Goal: implement and compare integrators on one simple system, and identify when a numerical solution becomes unstable.
+
+After this module you can:
+
+- write a second-order equation of motion as a first-order system in a state vector;
+- implement Forward Euler and the classical fourth-order Runge-Kutta method (RK4) by hand;
+- run an adaptive solver (`ode45` in MATLAB, `solve_ivp` in Python) and interpret the step sizes it chooses;
+- predict the largest stable Forward Euler step from the eigenvalues of the system matrix.
+
+| Part | What it involves | Time |
+|---|---|---|
+| Step 1: Prepare | Two videos (about 75 minutes and about 30 minutes) | 2 to 4 hours in total, depending on prior experience |
+| Step 2: Activity | One code template in six steps, worked in MATLAB or Python, with discussion | 45 to 60 minutes of coding, plus discussion |
+
+: Parts of Module 2 {.striped}
+
+You need MATLAB (tested with R2025b; this module uses no toolboxes) or Python 3 with NumPy, SciPy and Matplotlib (tested with Python 3.12). The module uses eigenvalues from Module 1.
+
+## Step 1: Prepare
+
+### Watch: So You Want to Simulate Movement
+
+IMSI workshop, So You Want to Simulate Movement (Hubicki, 2025). Hubicki derives Euler's method from the definition of a derivative, shows how to reduce a second-order ODE (the pendulum) to two first-order equations, introduces the state vector, and live-codes a population model and a one-dimensional spring-mass hopper. This is the single most relevant hour for the whole course. Plan about 75 minutes; the full recording is 1 hour 30 minutes long, and Module 5 uses its segment on the stance-flight switch again.
+
+{{< video https://www.youtube.com/watch?v=U78D5LDGmCI title="So You Want to Simulate Movement, IMSI workshop by Christian Hubicki, 2025" >}}
+
+[Watch So You Want to Simulate Movement on YouTube](https://www.youtube.com/watch?v=U78D5LDGmCI). The [workshop page on the IMSI curriculum site](https://movementscience.github.io/all-modules/simluating-movement.html) lists its summary and learning objectives.
+
+::: {.discuss}
+- Which two quantities make up the state of the pendulum?
+- Why is a second-order equation rewritten as two first-order equations before Euler's method is applied?
+:::
+
+### Watch: a first look at differential equations
+
+3Blue1Brown, [Differential equations, a tourist's guide](https://www.youtube.com/watch?v=p_di4Zn4wz4), chapter 1 of the [Differential Equations series](https://www.3blue1brown.com/topics/differential-equations). Vector fields and phase space intuition. About 30 minutes.
+
+{{< video https://www.youtube.com/watch?v=p_di4Zn4wz4 title="Differential equations, a tourist's guide, chapter 1 of the Differential Equations series by 3Blue1Brown" >}}
+
+::: {.discuss}
+- In the phase-space picture of the pendulum, what does one point represent?
+- What does the arrow drawn at that point represent?
+:::
+
+## Step 2: Activity, three integrators for one spring-mass-damper
+
+### The model
+
+A mass $m$ on a spring of stiffness $k$ with a damper of coefficient $c$:
+
+$$
+m\,\ddot{x} + c\,\dot{x} + k\,x = 0 .
+$$
+
+With the state vector $\mathbf{x} = [x,\ \dot{x}]^{\mathsf{T}}$, the same equation is a first-order linear system:
+
+$$
+\dot{\mathbf{x}} = A\,\mathbf{x}, \qquad A = \begin{bmatrix} 0 & 1 \\ -k/m & -c/m \end{bmatrix} .
+$$
+
+The template starts with $m = 1\ \mathrm{kg}$, $k = 100\ \mathrm{N/m}$ and a damping ratio $\zeta = 0.2$ (under-damped), with $c = 2\zeta\sqrt{k\,m}$. The mass is released from rest at $x = 1\ \mathrm{m}$ and simulated for $2\ \mathrm{s}$.
+
+Forward Euler advances the state by one slope evaluation per step of size $h$, where $f(t, \mathbf{x})$ is the right-hand side of the first-order system:
+
+$$
+\mathbf{x}_{n+1} = \mathbf{x}_n + h\,f(t_n, \mathbf{x}_n) .
+$$
+
+RK4 evaluates the slope four times per step:
+
+$$
+\begin{aligned}
+s_1 &= f(t_n,\ \mathbf{x}_n) \\
+s_2 &= f(t_n + h/2,\ \mathbf{x}_n + (h/2)\,s_1) \\
+s_3 &= f(t_n + h/2,\ \mathbf{x}_n + (h/2)\,s_2) \\
+s_4 &= f(t_n + h,\ \mathbf{x}_n + h\,s_3) \\
+\mathbf{x}_{n+1} &= \mathbf{x}_n + \tfrac{h}{6}\left(s_1 + 2 s_2 + 2 s_3 + s_4\right)
+\end{aligned}
+$$
+
+An adaptive solver changes its step size during the run to keep an estimate of the local error below a tolerance.
+
+Each Forward Euler step multiplies a mode with eigenvalue $\lambda$ by $(1 + h\lambda)$. The mode decays only if $|1 + h\lambda| < 1$, which gives the largest stable step:
+
+$$
+h_{\max} = \min_{\lambda}\ \frac{-2\,\mathrm{Re}(\lambda)}{|\lambda|^2} .
+$$
+
+For the starting parameters the eigenvalues are $-2 \pm 9.80i$, so $h_{\max} = 0.040\ \mathrm{s}$.
+
+### Get the templates
+
+{{< include ../_includes/downloads-02.md >}}
+
+### Work through `w02_integrators`
+
+::: {.step}
+Step 0, parameters of $m\ddot{x} + c\dot{x} + kx = 0$.
+
+- Do: run as is (`zeta = 0.2`, under-damped). Later set `zeta = 1` (critically damped) or `zeta = 2` (over-damped) and rerun Steps 0 to 5.
+- Look for: are the printed eigenvalues a complex pair or two real numbers, and how does that change with `zeta`?
+:::
+
+::: {.step}
+Step 1, Forward Euler (hand-coded).
+
+- Do: fill in `smd_eom` and the Forward Euler update, then run.
+- Look for: nothing is plotted yet; `XE` now holds the Euler solution, one row per time step.
+:::
+
+::: {.step}
+Step 2, classical fourth-order Runge-Kutta (hand-coded).
+
+- Do: fill in the four slopes `s1` to `s4` and the weighted update, then run.
+- Look for: nothing is plotted yet; `XR` now holds the RK4 solution on the same time grid as `XE`.
+:::
+
+::: {.step}
+Step 3, an adaptive solver (`ode45` in MATLAB; `solve_ivp` with RK45 in Python).
+
+- Do: run; then tighten the relative tolerance (`RelTol` in MATLAB, `rtol` in Python; for example to `1e-6`) and rerun to see how the step count changes.
+- Look for: how many steps did the adaptive solver take, compared with the `N` fixed steps of Euler and RK4?
+:::
+
+::: {.step}
+Step 4, compare the states over time (position and velocity).
+
+- Do: run; nothing to fill in.
+- Look for: do the three methods agree at `h = 0.005` s? Which one decays more slowly than the other two?
+:::
+
+![Example output of Step 4 in MATLAB with the starting parameters.](../figures/02/w02_integrators_fig1.png){fig-alt="Two panels against time from 0 to 2 seconds for damping ratio 0.20. Top: position starts at 1 m and oscillates with decaying amplitude, reaching about -0.5 m near 0.3 s. Bottom: velocity oscillates between about -7.5 and 4 m/s and decays. Three solutions are overlaid: Forward Euler (dashed), RK4 (solid) and the adaptive solver (dotted, one marker per step). RK4 and the adaptive solver nearly coincide; the Forward Euler peaks are slightly larger. The adaptive solver's markers are closely spaced at the start and widely spaced later."}
+
+::: {.discuss}
+- Where does the adaptive solver take small steps?
+:::
+
+::: {.step}
+Step 5, where Forward Euler becomes unstable (stability depends on step size).
+
+- Do: run; then change `zeta` in Step 0, rerun Steps 0 to 5, and compare the new `h_max` with the four panels.
+- Look for: which panel's `h` sits on the stability boundary `h_max`, and what does its trace do there?
+:::
+
+![Example output of Step 5 with the starting parameters.](../figures/02/w02_integrators_fig2.png){fig-alt="Four panels of position against time from Forward Euler at four step sizes, under the title Forward Euler: stable only for h less than h max = 0.040 s. At h = 0.005 s the oscillation decays to near zero by 2 s. At h = 0.020 s it decays more slowly. At h = 0.040 s the amplitude stays at about 1 m for the whole run. At h = 0.100 s the amplitude grows to tens of meters."}
+
+::: {.discuss}
+- How does `h_max` follow from the eigenvalues printed in Step 0?
+:::
+
+### Check your work
+
+With the starting parameters MATLAB prints:
+
+```text
+System eigenvalues: [-2.00+9.80i, -2.00-9.80i]
+ode45: 32 adaptive steps (smallest 2.0e-06 s, largest 0.0875 s); Euler and RK4: 400 steps of h = 0.005 s
+Forward Euler stability limit for zeta = 0.20: h_max = 0.0400 s
+```
+
+Python prints the same first and third lines. Its second line differs because the two adaptive solvers choose different steps:
+
+```text
+RK45: 27 adaptive steps (smallest 1.0e-05 s, largest 0.0983 s); Euler and RK4: 400 steps of h = 0.005 s
+```
+
+The complete code is on the [answer-key page](../answer-keys.qmd#module-2).
+
+::: {.discuss}
+- Why does Forward Euler become unstable for stiff systems?
+- What is the trade-off between fixed-step and adaptive solvers for a real-time closed-loop model running against hardware?
+:::
+
+## Frequently asked questions
+
+{{< include ../_includes/faq-02.md >}}
+
+## Background reading
+
+Each entry lists an open-access location first where one was found, then the DOI.
+
+### Recommended background reading
+
+{{< include ../_includes/readings-02-background.md >}}
