@@ -7,8 +7,8 @@
 | 5 | [Biomechanical Templates: Passive Walking and Spring-Mass Running](modules/05-gait-templates.qmd) | Simulate two reduced gait templates and analyze a stride as a limit cycle. |
 | 6 | [State-Space Representation and Feedback Control](modules/06-state-space-feedback.qmd) | Convert a biomechanical ODE to state-space form, test which states are observable from different sensors, and stabilize an inverted pendulum. |
 | 7 | [Coupled Oscillators and Central Pattern Generators](modules/07-oscillators-cpgs.qmd) | Build a CPG step by step and produce a two-leg rhythm. |
-| 8 | Sensorimotor Feedback Control of Balance (in preparation) | Reproduce a postural muscle response with a simple feedback model, then identify synergies in the output. |
-| 9 | Optimal Control and the Cost of Movement (in preparation) | Solve a trajectory-optimization problem by single shooting, using the ready-made IMSI activity. |
-| 10 | Capstone: Integrating Mechanics and Control (in preparation) | Present a comparison of feedforward, feedback, and combined control on the shared pendulum model $J\ddot{\theta} = -mgL\sin\theta - b\dot{\theta} + T(t)$, varying mass, length, and damping to test robustness to changing mechanical properties. |
+| 8 | [Sensorimotor Feedback Control of Balance](modules/08-balance-feedback.qmd) | Reproduce a postural muscle response with a simple feedback model, then identify synergies in the output. |
+| 9 | [Optimal Control and the Cost of Movement](modules/09-optimal-control.qmd) | Solve a trajectory-optimization problem by single shooting, using the ready-made IMSI activity. |
+| 10 | [Capstone: Integrating Mechanics and Control](modules/10-capstone.qmd) | Present a comparison of feedforward, feedback, and combined control on the shared pendulum model $J\ddot{\theta} = -mgL\sin\theta - b\dot{\theta} + T(t)$, varying mass, length, and damping to test robustness to changing mechanical properties. |
 
 : The ten modules in order. Each module uses the material of the modules before it. {.striped}

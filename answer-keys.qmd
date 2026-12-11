@@ -2675,6 +2675,1291 @@ finish("w07b_hopf_oscillator")
 
 :::
 
-## Modules in preparation
+## Module 8: Sensorimotor Feedback Control of Balance {#module-8}
 
-Answer keys for Module 8, Module 9, Module 10 will be added with their module pages.
+[Module page](modules/08-balance-feedback.qmd) | [Download all Module 8 files (zip)](code/zips/module08_balance_feedback.zip){download=""}
+
+### Activity: center-of-mass feedback and synergies
+
+Printed output:
+
+```text
+Variance explained, first three components: 0.78  0.22  0.00
+```
+
+::: {.panel-tabset group="language"}
+
+#### MATLAB
+
+[Download w08_balance_feedback_complete.m](code/matlab/complete/w08_balance_feedback_complete.m){download=""}
+
+````matlab
+%% Week 8 Activity: A center-of-mass feedback model of a postural response
+% Course: Mathematical & Computational Foundations for Dynamical Systems,
+%         Control & Biomechanics.
+% -------------------------------------------------------------------------
+% Following Welch & Ting (2008): the muscle activity in a postural response is
+% reproduced by a delayed, weighted sum of center-of-mass (CoM) acceleration,
+% velocity, and position. That governing feedback law is the local function
+% com_feedback at the bottom. Step 3 recovers synergies with the SVD from
+% Week 1. Figures use daleyStyle.m.
+%   Two matched versions exist (*_complete.m answer key, *_student.m fill-in).
+% -------------------------------------------------------------------------
+clear; close all; clc;
+here = fileparts(mfilename('fullpath'));                 % this file's folder (Run / F5)
+if ~isfile(fullfile(fileparts(here),'daleyStyle.m'))      % Run Section runs a temporary copy,
+  here = fileparts(matlab.desktop.editor.getActiveFilename);  % so ask the Editor for the file
+end
+addpath(fileparts(here));                                % daleyStyle.m is one folder up
+S = daleyStyle();
+
+%% Step 1: a support-surface perturbation and the resulting CoM kinematics
+% Do: run. The perturbation and the CoM motion are prescribed, so the loop is open: muscle activity
+% does not act back on the CoM here.
+% Look for: the order of the peaks (acceleration, then velocity, then position).
+% Prescribe a biphasic CoM acceleration transient; integrate to velocity/position.
+dt=0.001; t=(0:dt:1.5)';
+acc = 3*exp(-((t-0.15)/0.05).^2) - 1.5*exp(-((t-0.35)/0.10).^2);   % m/s^2
+vel = cumtrapz(t,acc);
+pos = cumtrapz(t,vel);
+
+%% Step 2: reconstruct muscle activity as delayed CoM feedback
+% Do: fill in com_feedback (at the bottom), run, then change ka, kv, kp and delay and rerun.
+% Look for: which term shapes the first burst and which the later activity. Why does the delay only
+% shift the burst in this open-loop model?
+ka=1.0; kv=0.5; kp=0.3; delay=0.10;          % gains and sensorimotor delay (s)
+nd=round(delay/dt);
+shift=@(x) [zeros(nd,1); x(1:end-nd)];       % pure sensorimotor time delay
+emg = com_feedback(shift(acc),shift(vel),shift(pos),ka,kv,kp);   % governing law (bottom)
+
+figure('Name','CoM feedback model of a postural response'); colororder(S.order);
+a1=subplot(2,1,1); hold(a1,'on');
+plot(a1,t,acc,'-', 'Color',S.col.navy,   'LineWidth',1.3);
+plot(a1,t,vel,'--','Color',S.col.magenta,'LineWidth',1.3);
+plot(a1,t,pos,'-.','Color',S.col.teal,   'LineWidth',1.3);
+ylabel(a1,'CoM kinematics'); title(a1,'A support-surface perturbation drives CoM motion');
+legend(a1,{'CoM accel','CoM vel','CoM pos'},'Location','best','Box','off'); S.apply(a1);
+a2=subplot(2,1,2); hold(a2,'on');
+plot(a2,t,ka*shift(acc),'--','Color',S.col.navy,   'LineWidth',1.1);
+plot(a2,t,kv*shift(vel),'--','Color',S.col.magenta,'LineWidth',1.1);
+plot(a2,t,kp*shift(pos),'--','Color',S.col.teal,   'LineWidth',1.1);
+plot(a2,t,emg,'-','Color',S.col.orange,'LineWidth',1.8);
+xlabel(a2,'time (s)'); ylabel(a2,'muscle activity');
+title(a2,'A delayed weighted sum of CoM kinematics reproduces the EMG burst');
+legend(a2,{'accel term','vel term','pos term','reconstructed EMG'},'Location','best','Box','off');
+S.apply(a2);
+
+%% Step 3: synergies in the multi-muscle response (SVD, from Week 1)
+% Do: run. The five-muscle data set is built from two synergies plus noise.
+% Look for: how many components carry the variance, and why that number is guaranteed for these data.
+rng(0);
+W=[1 0.2; 0.8 0.3; 0.2 1; 0.1 0.9; 0.5 0.5]';          % 2 synergies x 5 muscles
+temporal=[emg, max(0, 0.7*shift(emg) + 0.2*vel)];      % two temporal drives
+Emg5 = temporal*W + 0.02*randn(numel(t),5);
+[U,Sig,V]=svd(Emg5-mean(Emg5),'econ');
+vex=diag(Sig).^2/sum(diag(Sig).^2);
+figure('Name','Synergies in the postural response');
+ax=axes; bar(ax,vex,'FaceColor',S.col.navy,'EdgeColor','none');
+xlabel(ax,'component'); ylabel(ax,'fraction of variance');
+title(ax,'Two synergies capture most of the multi-muscle response'); S.apply(ax);
+fprintf('Variance explained, first three components: %.2f  %.2f  %.2f\n', vex(1:3));
+
+% ===================== GOVERNING EQUATION (feedback law) =====================
+function emg = com_feedback(accD, velD, posD, ka, kv, kp)
+% CoM feedback law (Welch & Ting 2008): muscle activity is a half-wave-rectified
+% weighted sum of DELAYED CoM acceleration, velocity, and position.
+%   EMG = max(0, ka*acc + kv*vel + kp*pos)
+  emg = max(0, ka*accD + kv*velD + kp*posD);
+end
+````
+
+#### Python
+
+[Download w08_balance_feedback_complete.py](code/python/complete/w08_balance_feedback_complete.py){download=""}
+
+````python
+"""Week 8 Activity: A center-of-mass feedback model of a postural response
+Course: Mathematical & Computational Foundations for Dynamical Systems,
+        Control & Biomechanics.
+-------------------------------------------------------------------------
+Following Welch & Ting (2008): the muscle activity in a postural response is
+reproduced by a delayed, weighted sum of center-of-mass (CoM) acceleration,
+velocity, and position. That governing feedback law is the function com_feedback
+near the top. Step 3 recovers synergies with the SVD from Week 1. Figures use
+daley_style.py. Two matched versions exist (*_complete.py / *_student.py).
+-------------------------------------------------------------------------
+"""
+# %% Setup: imports, figure style, and the functions the steps use
+# Run this cell first (Shift+Enter). Rerun it after you edit a function below.
+import sys
+import pathlib
+# locate daley_style.py (the Python folder, one level up). Whole-file runs set
+# __file__; VS Code cells may set __vsc_ipynb_file__; otherwise use the folder
+# the kernel started in (VS Code starts it in the script's folder by default).
+_here = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+_p = pathlib.Path(_here).resolve().parent if _here else pathlib.Path.cwd()
+for _ in range(4):
+    if (_p / "daley_style.py").exists():
+        sys.path.insert(0, str(_p))
+        break
+    _p = _p.parent
+else:
+    raise FileNotFoundError(
+        "daley_style.py not found. The kernel started in %s. Open this week's script "
+        "in VS Code and run the Setup cell, or cd to the script's folder first."
+        % pathlib.Path.cwd())
+
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import cumulative_trapezoid
+from daley_style import apply_style, finish, NAVY, MAGENTA, TEAL, ORANGE
+apply_style()
+
+
+# ============ GOVERNING EQUATION (feedback law) ============
+def com_feedback(accD, velD, posD, ka, kv, kp):
+    """CoM feedback law (Welch & Ting 2008): muscle activity is a half-wave-rectified
+    weighted sum of DELAYED CoM acceleration, velocity, and position.
+    EMG = max(0, ka*acc + kv*vel + kp*pos)."""
+    return np.maximum(0, ka * accD + kv * velD + kp * posD)
+
+
+# %% Step 1: a support-surface perturbation and the resulting CoM kinematics
+# Do: run. The perturbation and the CoM motion are prescribed, so the loop is open: muscle activity
+# does not act back on the CoM here.
+# Look for: the order of the peaks (acceleration, then velocity, then position).
+# Prescribe a biphasic CoM acceleration transient; integrate to velocity/position.
+dt = 0.001
+t = np.arange(0, 1.5 + dt / 2, dt)
+acc = 3 * np.exp(-((t - 0.15) / 0.05)**2) - 1.5 * np.exp(-((t - 0.35) / 0.10)**2)   # m/s^2
+vel = cumulative_trapezoid(acc, t, initial=0)
+pos = cumulative_trapezoid(vel, t, initial=0)
+
+# %% Step 2: reconstruct muscle activity as delayed CoM feedback
+# Do: fill in com_feedback (in the Setup cell), run, then change ka, kv, kp and delay and rerun.
+# Look for: which term shapes the first burst and which the later activity. Why does the delay only
+# shift the burst in this open-loop model?
+ka, kv, kp, delay = 1.0, 0.5, 0.3, 0.10       # gains and sensorimotor delay (s)
+nd = round(delay / dt)
+shift = lambda x: np.concatenate([np.zeros(nd), x[:len(x) - nd]])   # pure sensorimotor time delay
+emg = com_feedback(shift(acc), shift(vel), shift(pos), ka, kv, kp)  # governing law (top)
+
+fig, (a1, a2) = plt.subplots(2, 1, num="CoM feedback model of a postural response", sharex=True)
+a1.plot(t, acc, "-", color=NAVY, lw=1.3, label="CoM accel")
+a1.plot(t, vel, "--", color=MAGENTA, lw=1.3, label="CoM vel")
+a1.plot(t, pos, "-.", color=TEAL, lw=1.3, label="CoM pos")
+a1.set_ylabel("CoM kinematics")
+a1.set_title("A support-surface perturbation drives CoM motion")
+a1.legend(loc="best")
+a2.plot(t, ka * shift(acc), "--", color=NAVY, lw=1.1, label="accel term")
+a2.plot(t, kv * shift(vel), "--", color=MAGENTA, lw=1.1, label="vel term")
+a2.plot(t, kp * shift(pos), "--", color=TEAL, lw=1.1, label="pos term")
+a2.plot(t, emg, "-", color=ORANGE, lw=1.8, label="reconstructed EMG")
+a2.set_xlabel("time (s)")
+a2.set_ylabel("muscle activity")
+a2.set_title("A delayed weighted sum of CoM kinematics reproduces the EMG burst")
+a2.legend(loc="best")
+fig.tight_layout()
+
+# %% Step 3: synergies in the multi-muscle response (SVD, from Week 1)
+# Do: run. The five-muscle data set is built from two synergies plus noise.
+# Look for: how many components carry the variance, and why that number is guaranteed for these data.
+rng = np.random.default_rng(0)
+W = np.array([[1, 0.2], [0.8, 0.3], [0.2, 1], [0.1, 0.9], [0.5, 0.5]]).T   # 2 synergies x 5 muscles
+temporal = np.column_stack([emg, np.maximum(0, 0.7 * shift(emg) + 0.2 * vel)])   # two temporal drives
+Emg5 = temporal @ W + 0.02 * rng.standard_normal((len(t), 5))
+U, sv, Vt = np.linalg.svd(Emg5 - Emg5.mean(axis=0), full_matrices=False)
+vex = sv**2 / np.sum(sv**2)
+fig, ax = plt.subplots(num="Synergies in the postural response")
+ax.bar(np.arange(1, len(vex) + 1), vex, color=NAVY, edgecolor="none")
+ax.set_xlabel("component")
+ax.set_ylabel("fraction of variance")
+ax.set_title("Two synergies capture most of the multi-muscle response")
+print("Variance explained, first three components: %.2f  %.2f  %.2f" % tuple(vex[:3]))
+
+finish("w08_balance_feedback")
+````
+
+:::
+
+## Module 9: Optimal Control and the Cost of Movement {#module-9}
+
+[Module page](modules/09-optimal-control.qmd) | [Download all Module 9 files (zip)](code/zips/module09_optimal_control.zip){download=""}
+
+### Activity: constrained optimization and single shooting
+
+Printed output:
+
+```text
+Fence: w=5.000, h=5.000 (a square is optimal), area=25.000
+Final position=1.0000 (target 1.00), final speed=0.0000
+Control effort (sum of squared force nodes)=1.3166
+Force nodes: 0.383 0.605 0.363 0.121 -0.121 -0.363 -0.605 -0.383
+```
+
+::: {.panel-tabset group="language"}
+
+#### MATLAB
+
+[Download w09_optimal_control_complete.m](code/matlab/complete/w09_optimal_control_complete.m){download=""}
+
+````matlab
+%% Week 9 Activity: Trajectory optimization by single shooting (stop the car)
+% Course: Mathematical & Computational Foundations for Dynamical Systems,
+%         Control & Biomechanics.
+% -------------------------------------------------------------------------
+% Rebuilds the IMSI 2024 optimal-control activity (Hubicki). Uses the
+% Optimization Toolbox (fmincon). Step 1 is the constrained-optimization
+% warm-up; Step 2 is single-shooting trajectory optimization. The point-mass
+% equation of motion is the local function car_eom at the bottom.
+% Figures use daleyStyle.m.
+%   Two matched versions exist (*_complete.m answer key, *_student.m fill-in).
+% -------------------------------------------------------------------------
+clear; close all; clc;
+here = fileparts(mfilename('fullpath'));                 % this file's folder (Run / F5)
+if ~isfile(fullfile(fileparts(here),'daleyStyle.m'))      % Run Section runs a temporary copy,
+  here = fileparts(matlab.desktop.editor.getActiveFilename);  % so ask the Editor for the file
+end
+addpath(fileparts(here));                                % daleyStyle.m is one folder up
+S = daleyStyle();
+
+%% Step 1: warm-up -- constrained optimization (the "fence" problem)
+% Do: fill in the solver call, then run.
+% Look for: the printed w and h. Why is a square optimal?
+% Maximize the area w*h of a rectangle with fixed perimeter P (minimize -w*h).
+P=20;
+obj1=@(z) -z(1)*z(2);                        % z = [w; h]
+con1=@(z) deal([], 2*(z(1)+z(2)) - P);       % equality constraint: perimeter = P
+opts=optimoptions('fmincon','Display','off');
+zsol=fmincon(obj1,[1;1],[],[],[],[],[0;0],[],con1,opts);
+fprintf('Fence: w=%.3f, h=%.3f (a square is optimal), area=%.3f\n', zsol(1), zsol(2), zsol(1)*zsol(2));
+
+%% Step 2: the dynamic problem -- choose forces so a point mass stops at a target
+% Do: fill in the solver call that chooses the N force nodes, then run.
+% Look for: the force profile (push, then brake) and the printed final position, final speed,
+% control effort and force nodes.
+% Why are the first and last nodes smaller than their neighbors?
+% Point mass (m=1), state [pos; vel]. The force is set at N nodes and
+% interpolated. Minimize control effort subject to pos(Tf)=target, vel(Tf)=0.
+N=8; Tf=3; target=1; Fmax=5;
+objE=@(fn) sum(fn.^2);                       % control effort
+nonl=@(fn) car_constraints(fn,Tf,target);     % final-state constraints
+optsC=optimoptions('fmincon','Display','off','Algorithm','sqp');
+fopt=fmincon(objE, zeros(N,1), [],[],[],[], -Fmax*ones(N,1), Fmax*ones(N,1), nonl, optsC);
+[tt,X]=sim_car(fopt,Tf);
+figure('Name','Stop-the-car trajectory optimization');
+a1=subplot(3,1,1); hold(a1,'on');
+plot(a1,tt,X(:,1),'-','Color',S.col.navy,'LineWidth',1.5);
+yline(a1,target,':','Color',S.col.grey,'LineWidth',1.2);      % target position (informative)
+ylabel(a1,'position'); title(a1,'Optimized trajectory: reach the target and stop'); S.apply(a1);
+a2=subplot(3,1,2); hold(a2,'on');
+plot(a2,tt,X(:,2),'-','Color',S.col.magenta,'LineWidth',1.5);
+yline(a2,0,':','Color',S.col.grey,'LineWidth',1.2);           % rest (informative)
+ylabel(a2,'velocity'); S.apply(a2);
+a3=subplot(3,1,3);                            % force as sim_car applies it: nodes joined by straight lines
+plot(a3,linspace(0,Tf,N),fopt,'-o','Color',S.col.teal,'LineWidth',1.5,'MarkerFaceColor',S.col.teal,'MarkerSize',5);
+ylim(a3,[-1 1]*1.25*max(abs(fopt)));          % margin so the largest nodes clear the axis
+xlabel(a3,'time (s)'); ylabel(a3,'force (nodes)'); S.apply(a3);
+fprintf('Final position=%.4f (target %.2f), final speed=%.4f\n', X(end,1), target, abs(X(end,2)));
+fprintf('Control effort (sum of squared force nodes)=%.4f\n', objE(fopt));
+fprintf('Force nodes: %s\n', sprintf('%.3f ', fopt));
+
+% ===================== EQUATION OF MOTION + helpers =====================
+function dx = car_eom(t, x, force)
+% Point mass (m = 1) driven by a time-varying force:  x'' = force(t)
+%   state x = [position; velocity]
+  dx = [ x(2); force(t) ];
+end
+function [t,X]=sim_car(fn,Tf)
+  N=numel(fn); tn=linspace(0,Tf,N);
+  force=@(tq) interp1(tn,fn,tq,'linear','extrap');
+  % a small MaxStep keeps steps short across the kinks in the force, so the optimizer's
+  % finite-difference gradients stay accurate (same settings as the Python twin)
+  opts=odeset('RelTol',1e-9,'AbsTol',1e-11,'MaxStep',0.002);
+  [t,X]=ode45(@(t,x) car_eom(t,x,force),[0 Tf],[0;0],opts);
+end
+function [c,ceq]=car_constraints(fn,Tf,target)
+  [~,X]=sim_car(fn,Tf);
+  c=[];
+  ceq=[X(end,1)-target; X(end,2)];             % final pos = target, final vel = 0
+end
+````
+
+#### Python
+
+[Download w09_optimal_control_complete.py](code/python/complete/w09_optimal_control_complete.py){download=""}
+
+````python
+"""Week 9 Activity: Trajectory optimization by single shooting (stop the car)
+Course: Mathematical & Computational Foundations for Dynamical Systems,
+        Control & Biomechanics.
+-------------------------------------------------------------------------
+Rebuilds the IMSI 2024 optimal-control activity (Hubicki). The MATLAB version
+uses the Optimization Toolbox (fmincon); here we use scipy.optimize.minimize with
+the SLSQP method, which handles bounds and equality constraints the same way.
+Step 1 is the constrained-optimization warm-up; Step 2 is single-shooting
+trajectory optimization. The point-mass equation of motion is the function
+car_eom near the top. Figures use daley_style.py. Two matched versions exist.
+-------------------------------------------------------------------------
+"""
+# %% Setup: imports, figure style, and the functions the steps use
+# Run this cell first (Shift+Enter). Rerun it after you edit a function below.
+import sys
+import pathlib
+# locate daley_style.py (the Python folder, one level up). Whole-file runs set
+# __file__; VS Code cells may set __vsc_ipynb_file__; otherwise use the folder
+# the kernel started in (VS Code starts it in the script's folder by default).
+_here = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+_p = pathlib.Path(_here).resolve().parent if _here else pathlib.Path.cwd()
+for _ in range(4):
+    if (_p / "daley_style.py").exists():
+        sys.path.insert(0, str(_p))
+        break
+    _p = _p.parent
+else:
+    raise FileNotFoundError(
+        "daley_style.py not found. The kernel started in %s. Open this week's script "
+        "in VS Code and run the Setup cell, or cd to the script's folder first."
+        % pathlib.Path.cwd())
+
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+from scipy.optimize import minimize
+from daley_style import apply_style, finish, NAVY, MAGENTA, TEAL, GREY
+apply_style()
+
+
+# ===================== EQUATION OF MOTION + helpers =====================
+def car_eom(t, x, force):
+    """Point mass (m = 1) driven by a time-varying force:  x'' = force(t).
+    state x = [position; velocity]."""
+    return np.array([x[1], force(t)])
+
+
+def sim_car(fn, Tf):
+    """Integrate the point mass under a piecewise-linear force schedule fn."""
+    tn = np.linspace(0, Tf, len(fn))
+    force = lambda tq: np.interp(tq, tn, fn)   # linear interpolation between force nodes
+    # a small max_step keeps steps short across the kinks in the force, so the optimizer's
+    # finite-difference gradients stay accurate (same settings as the MATLAB twin)
+    return solve_ivp(lambda t, x: car_eom(t, x, force), [0, Tf], [0, 0],
+                     dense_output=True, rtol=1e-9, atol=1e-11, max_step=0.002)
+
+
+def car_constraints(fn, Tf, target):
+    """Final-state equality constraints: final pos = target, final vel = 0."""
+    xf = sim_car(fn, Tf).y[:, -1]
+    return np.array([xf[0] - target, xf[1]])
+
+
+# %% Step 1: warm-up -- constrained optimization (the "fence" problem)
+# Do: fill in the solver call, then run.
+# Look for: the printed w and h. Why is a square optimal?
+# Maximize the area w*h of a rectangle with fixed perimeter P (minimize -w*h).
+P = 20
+obj1 = lambda z: -z[0] * z[1]                        # z = [w, h]
+con1 = {"type": "eq", "fun": lambda z: 2 * (z[0] + z[1]) - P}   # perimeter = P
+res1 = minimize(obj1, [1, 1], method="SLSQP", bounds=[(0, None), (0, None)], constraints=[con1])
+zsol = res1.x
+print("Fence: w=%.3f, h=%.3f (a square is optimal), area=%.3f"
+      % (zsol[0], zsol[1], zsol[0] * zsol[1]))
+
+# %% Step 2: the dynamic problem -- choose forces so a point mass stops at a target
+# Do: fill in the solver call that chooses the N force nodes, then run.
+# Look for: the force profile (push, then brake) and the printed final position, final speed,
+# control effort and force nodes.
+# Why are the first and last nodes smaller than their neighbors?
+# Point mass (m=1), state [pos; vel]. The force is set at N nodes and interpolated.
+# Minimize control effort subject to pos(Tf)=target, vel(Tf)=0.
+N, Tf, target, Fmax = 8, 3, 1, 5
+objE = lambda fn: np.sum(fn**2)                      # control effort
+nonl = {"type": "eq", "fun": lambda fn: car_constraints(fn, Tf, target)}
+bounds = [(-Fmax, Fmax)] * N
+resC = minimize(objE, np.zeros(N), method="SLSQP", bounds=bounds, constraints=[nonl],
+                options={"ftol": 1e-9, "maxiter": 300})
+fopt = resC.x
+sol = sim_car(fopt, Tf)
+tt = np.linspace(0, Tf, 400)
+X = sol.sol(tt).T
+fig, (a1, a2, a3) = plt.subplots(3, 1, num="Stop-the-car trajectory optimization", sharex=True)
+a1.plot(tt, X[:, 0], "-", color=NAVY, lw=1.5)
+a1.axhline(target, ls=":", color=GREY, lw=1.2)       # target position (informative)
+a1.set_ylabel("position")
+a1.set_title("Optimized trajectory: reach the target and stop")
+a2.plot(tt, X[:, 1], "-", color=MAGENTA, lw=1.5)
+a2.axhline(0, ls=":", color=GREY, lw=1.2)            # rest (informative)
+a2.set_ylabel("velocity")
+# force as sim_car applies it: nodes joined by straight lines
+a3.plot(np.linspace(0, Tf, N), fopt, "-o", color=TEAL, lw=1.5, mfc=TEAL, ms=5)
+a3.set_ylim(np.array([-1, 1]) * 1.25 * np.max(np.abs(fopt)))   # margin so the largest nodes clear the axis
+a3.set_xlabel("time (s)")
+a3.set_ylabel("force (nodes)")
+fig.tight_layout()
+print("Final position=%.4f (target %.2f), final speed=%.4f"
+      % (X[-1, 0], target, abs(X[-1, 1])))
+print("Control effort (sum of squared force nodes)=%.4f" % objE(fopt))
+print("Force nodes: %s" % "".join("%.3f " % f for f in fopt))
+
+finish("w09_optimal_control")
+````
+
+:::
+
+## Module 10: Capstone: Integrating Mechanics and Control {#module-10}
+
+[Module page](modules/10-capstone.qmd) | [Download all Module 10 files (zip)](code/zips/module10_capstone.zip){download=""}
+
+### Activity 1: feedforward, feedback and combined control
+
+Printed output:
+
+```text
+Step 2: RMS tracking error (rad) and RMS command change from sensor noise (N m)
+controller          error, process   error, sensor  command change
+CPG (feedforward)           0.0457          0.0005          0.0000
+Reflex (feedback)           0.0058          0.0172          0.2889
+Combined                    0.0090          0.0125          0.1312
+
+Step 3: RMS tracking error (rad) with changed mechanics, no noise
+plant                CPG    Reflex  Combined
+nominal           0.0005    0.0048    0.0000
+mass x1.3         0.0834    0.0103    0.0177
+length x1.2       0.0690    0.0084    0.0122
+damping x3        0.0844    0.0087    0.0152
+inertia x1.5      0.2465    0.0054    0.0294
+```
+
+::: {.panel-tabset group="language"}
+
+#### MATLAB
+
+[Download w10_capstone_cpg_reflex_complete.m](code/matlab/complete/w10_capstone_cpg_reflex_complete.m){download=""}
+
+````matlab
+%% Week 10 Capstone: CPG vs reflex vs combined control of a pendulum
+% Course: Mathematical & Computational Foundations for Dynamical Systems,
+%         Control & Biomechanics.
+% -------------------------------------------------------------------------
+% Reproduces, in the simplest model, the Ryu & Kuo (2021) trade-off. All three
+% controllers try to hold the same target rhythm theta_ref(t):
+%   * CPG (pure feedforward): the exact inverse-dynamics torque that produces
+%     theta_ref with no noise (an idealized, well-tuned CPG, blind to the state);
+%   * Reflex (pure feedback): a PD correction toward theta_ref from the measured
+%     (noisy) state;
+%   * Combined: the feedforward plus a modest amount of feedback.
+%
+% Two vulnerabilities appear, and the figure is built to show WHERE each one
+% shows up, which is the key point:
+%   * Process noise (a disturbance torque) drifts the feedforward CPG off the
+%     rhythm in the MOTION; feedback rejects it.
+%   * Sensor noise corrupts the feedback controller's COMMAND; the limb's
+%     inertia filters much of that out of the motion, so with a strongly
+%     stabilized limb most of the cost of sensor noise appears in erratic
+%     commands and less of it in theta.
+% Step 3 adds a third test: the plant's mechanics change while every controller
+% keeps the nominal model, an error the feedforward CPG cannot correct.
+% Sensor noise is band-limited to the movement timescale (proprioceptive noise
+% is low-frequency), the regime where feedback actually chases it.
+%
+% The pendulum equation of motion is the local function pendulum_torque_eom.
+% Figures use daleyStyle.m. Two matched versions exist (complete / student).
+% The companion w10b sweeps the feedback gain to find the optimal intermediate value.
+% -------------------------------------------------------------------------
+clear; close all; clc;
+here = fileparts(mfilename('fullpath'));                 % this file's folder (Run / F5)
+if ~isfile(fullfile(fileparts(here),'daleyStyle.m'))      % Run Section runs a temporary copy,
+  here = fileparts(matlab.desktop.editor.getActiveFilename);  % so ask the Editor for the file
+end
+addpath(fileparts(here));                                % daleyStyle.m is one folder up
+S = daleyStyle();
+
+%% Step 0: model, target rhythm, and the three controllers
+% Do: fill in Tff, the feedforward torque; the three controllers below are built from it and from the
+% PD error signal fb.
+% Look for: Tff uses the nominal mass, length, damping and inertia. What would happen to the CPG if the
+% real pendulum differed? (Step 3 tests this.)
+% Lp is the distance from the pivot to the center of mass; J is the moment of inertia about the pivot.
+% A rigid body needs J >= m*Lp^2 (parallel-axis theorem, J = Icm + m*Lp^2). Here m*Lp^2 = 0.0625,
+% so Icm = 0.0375 kg m^2: a compact segment with its mass spread about the center of mass.
+m=4; g=9.81; Lp=0.125; b=0.10; J=0.10;    % pendulum: mass (kg), Lp (m), damping (N m s/rad), J (kg m^2)
+assert(J >= m*Lp^2, 'J must be at least m*Lp^2 (parallel-axis theorem).');
+freq=1.0; A=0.2;                               % target rhythm: frequency (Hz), amplitude (rad)
+Lr=20; Lc=6;                                % feedback gain: pure reflex (high), combined (modest)
+kp0=1.0; kd0=0.2;                           % feedback shape (position, velocity)
+dt=0.001; tout=(0:dt:12)';                  % time / noise grid (fixed step)
+% target rhythm and its derivatives
+ref  =@(t) A*sin(2*pi*freq*t);
+dref =@(t) A*2*pi*freq*cos(2*pi*freq*t);
+ddref=@(t) -A*(2*pi*freq)^2*sin(2*pi*freq*t);
+Tff=@(t) J*ddref(t) + b*dref(t) + m*g*Lp*sin(ref(t));
+fb =@(xm,t) kp0*(xm(1)-ref(t)) + kd0*(xm(2)-dref(t));    % PD error signal (uses measured state xm)
+% three controllers, each a torque law T(t, measured-state):
+cpg    =@(t,xm) Tff(t);                     % pure feedforward
+reflex =@(t,xm) -Lr*fb(xm,t);               % pure feedback
+comb   =@(t,xm) Tff(t) - Lc*fb(xm,t);       % feedforward + modest feedback
+ctrls={cpg,reflex,comb}; names={'CPG (feedforward)','Reflex (feedback)','Combined'};
+cols=[S.col.navy; S.col.magenta; S.col.teal];
+x0=[0; A*2*pi*freq];                           % start on the reference
+R = ref(tout);
+i0=round(0.25*numel(tout));                 % RMS measures skip the first 25 percent of the run (start-up)
+rms_after=@(e) sqrt(mean(e(i0+1:end).^2));  % RMS of a signal after its first i0 samples
+
+%% Step 0b: noise (fixed realizations, reused so panels are comparable)
+% Do: run. One noise realization is reused for every controller, so the panels compare like with like.
+sigProc=1.5;                                % process (disturbance torque) noise std, broadband
+sigSensor=0.03; tauS=0.08;                  % sensor noise std (rad, rad/s), band-limited to movement timescale
+z=reshape(randn_lcg(3*numel(tout),1),[],3);  % one stream of standard normal draws (seed 1), split into 3 columns
+nP=sigProc*z(:,1);
+n1=lowpass1(z(:,2),dt,tauS); n1=sigSensor*n1/std(n1);
+n2=lowpass1(z(:,3),dt,tauS); n2=sigSensor*n2/std(n2);
+
+%% Step 1: nominal behaviour (no noise) -- all three hold the rhythm
+% Do: fill in the simulate call for the noise-free case, then run.
+% Look for: all three controllers hold the rhythm when nothing disturbs them.
+figure('Name','Three controllers, nominal'); colororder(S.order);
+TC0=cell(3,1);                              % noise-free commands, kept for Step 2
+for i=1:3
+  [th,Tc]=simulate(ctrls{i},0,0, x0,tout,m,g,Lp,b,J,nP,n1,n2);
+  TC0{i}=Tc;
+  ax=subplot(3,1,i); hold(ax,'on');
+  plot(ax,tout,R,':','Color',S.col.grey,'LineWidth',1.2);
+  plot(ax,tout,th,'-','Color',cols(i,:),'LineWidth',1.3);
+  ylabel(ax,'\theta'); ylim(ax,[-0.5 0.5]); title(ax,names{i}); S.apply(ax);
+end
+xlabel('time (s)'); sgtitle('Nominal: all three hold the target rhythm (grey dotted)');
+
+%% Step 2: process noise vs sensor noise, and where each vulnerability shows up
+% Do: run.
+% Look for: process noise shows in the motion (panel 1); sensor noise shows in the command (panel 3)
+% more than in the motion (panel 2). Which controller is hurt by which noise? The printed table gives
+% each controller's RMS tracking error under each noise and how much sensor noise changes its command.
+figure('Name','Robustness: process noise vs sensor noise'); colororder(S.order);
+
+% Panel 1 -- process noise (disturbance torque): the CPG drifts, feedback holds.
+eP=zeros(1,3); eS=zeros(1,3); dTc=zeros(1,3);   % RMS: error (process), error (sensor), command change (sensor)
+a1=subplot(3,1,1); hold(a1,'on'); plot(a1,tout,R,':','Color',S.col.grey,'LineWidth',1.2);
+for i=1:3
+  [th,~]=simulate(ctrls{i},1,0, x0,tout,m,g,Lp,b,J,nP,n1,n2);
+  eP(i)=rms_after(th-R);
+  plot(a1,tout,th,'Color',cols(i,:),'LineWidth',1.1);
+end
+ylabel(a1,'\theta'); ylim(a1,[-0.6 0.6]);
+title(a1,'Process noise, motion: the feedforward CPG drifts off the rhythm; feedback holds');
+legend(a1,[{'reference'} names],'Location','eastoutside','Box','off'); S.apply(a1);
+
+% Panels 2 and 3 use the sensor-noise runs (motion and command).
+TC=cell(3,1);
+a2=subplot(3,1,2); hold(a2,'on'); plot(a2,tout,R,':','Color',S.col.grey,'LineWidth',1.2);
+for i=1:3
+  [th,Tc]=simulate(ctrls{i},0,1, x0,tout,m,g,Lp,b,J,nP,n1,n2); TC{i}=Tc;
+  eS(i)=rms_after(th-R); dTc(i)=rms_after(Tc-TC0{i});   % command change = noisy minus noise-free command
+  plot(a2,tout,th,'Color',cols(i,:),'LineWidth',1.1);
+end
+ylabel(a2,'\theta'); ylim(a2,[-0.6 0.6]);
+title(a2,'Sensor noise, motion: the limb inertia filters part of it, so all three stay near the rhythm');
+legend(a2,[{'reference'} names],'Location','eastoutside','Box','off'); S.apply(a2);
+
+% Panel 3 -- the same sensor-noise runs, but the COMMANDS.
+a3=subplot(3,1,3); hold(a3,'on');
+for i=1:3, plot(a3,tout,TC{i},'Color',cols(i,:),'LineWidth',1.0); end
+xlabel(a3,'time (s)'); ylabel(a3,'command T');
+title(a3,'Sensor noise, command: the reflex command is corrupted; the CPG command stays clean');
+legend(a3,names,'Location','eastoutside','Box','off'); S.apply(a3);
+fprintf('Step 2: RMS tracking error (rad) and RMS command change from sensor noise (N m)\n');
+fprintf('%-18s %15s %15s %15s\n','controller','error, process','error, sensor','command change');
+for i=1:3, fprintf('%-18s %15.4f %15.4f %15.4f\n',names{i},eP(i),eS(i),dTc(i)); end
+
+%% Step 3: changing mechanics (the plant changes, the controllers keep the nominal model)
+% Do: run. Each row runs the three controllers with no noise on a plant with one parameter changed,
+% while every controller (and Tff) keeps the nominal values. Try your own factors in cases.
+% Look for: which controller tolerates changed mechanics, and why the feedforward CPG does not
+% (its torque is computed from the nominal values).
+% Each factor scales one coefficient of the equation of motion. The plant stays a possible rigid body
+% (J >= m*Lp^2) for a mass factor up to 1.6 or a length factor up to 1.26.
+cases={'nominal',[1 1 1 1]; 'mass x1.3',[1.3 1 1 1]; 'length x1.2',[1 1.2 1 1];
+       'damping x3',[1 1 3 1]; 'inertia x1.5',[1 1 1 1.5]};     % factors on [m Lp b J]
+fprintf('\nStep 3: RMS tracking error (rad) with changed mechanics, no noise\n');
+fprintf('%-14s %9s %9s %9s\n','plant','CPG','Reflex','Combined');
+for c=1:size(cases,1)
+  f=cases{c,2}; e=zeros(1,3);
+  for i=1:3
+    th=simulate(ctrls{i},0,0, x0,tout,m*f(1),g,Lp*f(2),b*f(3),J*f(4),nP,n1,n2);   % changed plant
+    e(i)=rms_after(th-R);
+  end
+  fprintf('%-14s %9.4f %9.4f %9.4f\n',cases{c,1},e);
+end
+
+% ===================== EQUATION OF MOTION =====================
+function dx = pendulum_torque_eom(x, m,g,Lp,b,J,T)
+% Actuated pendulum:  J*theta'' = -m*g*Lp*sin(theta) - b*theta' + T
+%   Lp = distance from the pivot to the center of mass; J = inertia about the pivot.
+%   state x = [theta; thetadot],  T = applied torque
+  dx = [ x(2); (-m*g*Lp*sin(x(1)) - b*x(2) + T)/J ];
+end
+
+% ---- one run: fixed-step RK4; returns the motion and the commanded torque ----
+function [th,Tcmd] = simulate(ctrl, procOn, sensOn, x0,tout,m,g,Lp,b,J,nP,n1,n2)
+  dt=tout(2)-tout(1); N=numel(tout); x=x0; th=zeros(N,1); Tcmd=zeros(N,1);
+  for k=1:N
+    t=tout(k);
+    xm = x + sensOn*[n1(k); n2(k)];        % measured (noisy) state seen by the controller
+    Tc = ctrl(t,xm);                        % controller command
+    Tt = Tc + procOn*nP(k);                 % plant torque (add disturbance if process noise on)
+    th(k)=x(1); Tcmd(k)=Tc;                 % record the state at time t and the command, then step
+    f1=pendulum_torque_eom(x,         m,g,Lp,b,J,Tt);
+    f2=pendulum_torque_eom(x+dt/2*f1, m,g,Lp,b,J,Tt);
+    f3=pendulum_torque_eom(x+dt/2*f2, m,g,Lp,b,J,Tt);
+    f4=pendulum_torque_eom(x+dt*f3,   m,g,Lp,b,J,Tt);
+    x = x + dt/6*(f1+2*f2+2*f3+f4);
+  end
+end
+
+% ---- first-order low-pass filter (no toolbox needed) ----
+function y = lowpass1(u,dt,tau)
+% y[k] = y[k-1] + (dt/tau)*(u[k] - y[k-1])   -> smooths white noise to a low-frequency signal
+  a=dt/tau; y=zeros(size(u));
+  for k=2:numel(u), y(k)=y(k-1)+a*(u(k)-y(k-1)); end
+end
+
+% ---- standard normal draws: Park-Miller generator + Box-Muller transform ----
+function z = randn_lcg(n, seed)
+% Gives identical noise in MATLAB and Python (randn and numpy draw different streams).
+% x(k+1) = 16807*x(k) mod (2^31 - 1); integers stay below 2^53, so double arithmetic is exact.
+  p=2^31-1; x=seed; u=zeros(2*n,1);
+  for k=1:2*n
+    x=mod(16807*x,p); u(k)=x/p;            % uniform on (0,1)
+  end
+  z=sqrt(-2*log(u(1:2:end))).*cos(2*pi*u(2:2:end));   % Box-Muller: pairs of uniforms -> one normal
+end
+````
+
+#### Python
+
+[Download w10_capstone_cpg_reflex_complete.py](code/python/complete/w10_capstone_cpg_reflex_complete.py){download=""}
+
+````python
+"""Week 10 Capstone: CPG vs reflex vs combined control of a pendulum
+Course: Mathematical & Computational Foundations for Dynamical Systems,
+        Control & Biomechanics.
+-------------------------------------------------------------------------
+Reproduces, in the simplest model, the Ryu & Kuo (2021) trade-off. All three
+controllers try to hold the same target rhythm theta_ref(t):
+  * CPG (pure feedforward): the exact inverse-dynamics torque that produces
+    theta_ref with no noise (an idealized, well-tuned CPG, blind to the state);
+  * Reflex (pure feedback): a PD correction toward theta_ref from the measured
+    (noisy) state;
+  * Combined: the feedforward plus a modest amount of feedback.
+
+Two vulnerabilities appear, and the figure is built to show WHERE each one shows
+up, which is the key point:
+  * Process noise (a disturbance torque) drifts the feedforward CPG off the
+    rhythm in the MOTION; feedback rejects it.
+  * Sensor noise corrupts the feedback controller's COMMAND; the limb's
+    inertia filters much of that out of the motion, so with a strongly
+    stabilized limb most of the cost of sensor noise appears in erratic
+    commands and less of it in theta.
+Step 3 adds a third test: the plant's mechanics change while every controller
+keeps the nominal model, an error the feedforward CPG cannot correct.
+Sensor noise is band-limited to the movement timescale (proprioceptive noise is
+low-frequency), the regime where feedback actually chases it.
+
+The pendulum equation of motion is the function pendulum_torque_eom. Figures use
+daley_style.py. Two matched versions exist (complete / student). The companion
+w10b sweeps the feedback gain to find the optimal intermediate value.
+-------------------------------------------------------------------------
+"""
+# %% Setup: imports, figure style, and the functions the steps use
+# Run this cell first (Shift+Enter). Rerun it after you edit a function below.
+import sys
+import pathlib
+# locate daley_style.py (the Python folder, one level up). Whole-file runs set
+# __file__; VS Code cells may set __vsc_ipynb_file__; otherwise use the folder
+# the kernel started in (VS Code starts it in the script's folder by default).
+_here = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+_p = pathlib.Path(_here).resolve().parent if _here else pathlib.Path.cwd()
+for _ in range(4):
+    if (_p / "daley_style.py").exists():
+        sys.path.insert(0, str(_p))
+        break
+    _p = _p.parent
+else:
+    raise FileNotFoundError(
+        "daley_style.py not found. The kernel started in %s. Open this week's script "
+        "in VS Code and run the Setup cell, or cd to the script's folder first."
+        % pathlib.Path.cwd())
+
+import numpy as np
+import matplotlib.pyplot as plt
+from daley_style import apply_style, finish, NAVY, MAGENTA, TEAL, GREY
+apply_style()
+
+
+# ===================== EQUATION OF MOTION =====================
+def pendulum_torque_eom(x, m, g, Lp, b, J, T):
+    """Actuated pendulum:  J*theta'' = -m*g*Lp*sin(theta) - b*theta' + T
+    state x = [theta; thetadot],  T = applied torque.
+    Lp = distance from the pivot to the center of mass; J = inertia about the pivot."""
+    return np.array([x[1], (-m * g * Lp * np.sin(x[0]) - b * x[1] + T) / J])
+
+
+# ---- one run: fixed-step RK4; returns the motion and the commanded torque ----
+def simulate(ctrl, procOn, sensOn, x0, tout, m, g, Lp, b, J, nP, n1, n2):
+    dt = tout[1] - tout[0]
+    N = len(tout)
+    x = np.array(x0, dtype=float)
+    th = np.zeros(N)
+    Tcmd = np.zeros(N)
+    for k in range(N):
+        t = tout[k]
+        xm = x + sensOn * np.array([n1[k], n2[k]])   # measured (noisy) state seen by the controller
+        Tc = ctrl(t, xm)                              # controller command
+        Tt = Tc + procOn * nP[k]                      # plant torque (add disturbance if process noise on)
+        th[k] = x[0]                                  # record the state at time t and the command, then step
+        Tcmd[k] = Tc
+        f1 = pendulum_torque_eom(x, m, g, Lp, b, J, Tt)
+        f2 = pendulum_torque_eom(x + dt / 2 * f1, m, g, Lp, b, J, Tt)
+        f3 = pendulum_torque_eom(x + dt / 2 * f2, m, g, Lp, b, J, Tt)
+        f4 = pendulum_torque_eom(x + dt * f3, m, g, Lp, b, J, Tt)
+        x = x + dt / 6 * (f1 + 2 * f2 + 2 * f3 + f4)
+    return th, Tcmd
+
+
+# ---- first-order low-pass filter (smooths white noise to a low-frequency signal) ----
+def lowpass1(u, dt, tau):
+    a = dt / tau
+    y = np.zeros_like(u)
+    for k in range(1, len(u)):
+        y[k] = y[k - 1] + a * (u[k] - y[k - 1])
+    return y
+
+
+# ---- standard normal draws: Park-Miller generator + Box-Muller transform ----
+def randn_lcg(n, seed):
+    """Gives identical noise in MATLAB and Python (randn and numpy draw different streams).
+    x(k+1) = 16807*x(k) mod (2^31 - 1); Python integers are exact, as are MATLAB doubles here."""
+    p = 2**31 - 1
+    x = seed
+    u = np.zeros(2 * n)
+    for k in range(2 * n):
+        x = (16807 * x) % p
+        u[k] = x / p                                  # uniform on (0,1)
+    return np.sqrt(-2 * np.log(u[0::2])) * np.cos(2 * np.pi * u[1::2])   # Box-Muller: pairs of uniforms -> one normal
+
+
+# %% Step 0: model, target rhythm, and the three controllers
+# Do: fill in Tff, the feedforward torque; the three controllers below are built from it and from the
+# PD error signal fb.
+# Look for: Tff uses the nominal mass, length, damping and inertia. What would happen to the CPG if the
+# real pendulum differed? (Step 3 tests this.)
+# Lp is the distance from the pivot to the center of mass; J is the moment of inertia about the pivot.
+# A rigid body needs J >= m*Lp^2 (parallel-axis theorem, J = Icm + m*Lp^2). Here m*Lp^2 = 0.0625,
+# so Icm = 0.0375 kg m^2: a compact segment with its mass spread about the center of mass.
+m, g, Lp, b, J = 4, 9.81, 0.125, 0.10, 0.10   # pendulum: mass (kg), Lp (m), damping (N m s/rad), J (kg m^2)
+assert J >= m * Lp**2, "J must be at least m*Lp^2 (parallel-axis theorem)."
+freq, A = 1.0, 0.2                           # target rhythm: frequency (Hz), amplitude (rad)
+Lr, Lc = 20, 6                               # feedback gain: pure reflex (high), combined (modest)
+kp0, kd0 = 1.0, 0.2                          # feedback shape (position, velocity)
+dt = 0.001
+tout = np.arange(0, 12 + dt / 2, dt)         # time / noise grid (fixed step)
+# target rhythm and its derivatives
+ref = lambda t: A * np.sin(2 * np.pi * freq * t)
+dref = lambda t: A * 2 * np.pi * freq * np.cos(2 * np.pi * freq * t)
+ddref = lambda t: -A * (2 * np.pi * freq)**2 * np.sin(2 * np.pi * freq * t)
+Tff = lambda t, m=m, Lp=Lp, b=b, J=J: J * ddref(t) + b * dref(t) + m * g * Lp * np.sin(ref(t))
+fb = lambda xm, t: kp0 * (xm[0] - ref(t)) + kd0 * (xm[1] - dref(t))   # PD error signal
+# three controllers, each a torque law T(t, measured-state):
+cpg = lambda t, xm: Tff(t)                   # pure feedforward
+reflex = lambda t, xm: -Lr * fb(xm, t)       # pure feedback
+comb = lambda t, xm: Tff(t) - Lc * fb(xm, t)  # feedforward + modest feedback
+ctrls = [cpg, reflex, comb]
+names = ["CPG (feedforward)", "Reflex (feedback)", "Combined"]
+cols = [NAVY, MAGENTA, TEAL]
+x0 = np.array([0.0, A * 2 * np.pi * freq])    # start on the reference
+R = ref(tout)
+i0 = round(0.25 * len(tout))                  # RMS measures skip the first 25 percent of the run (start-up)
+rms_after = lambda e: np.sqrt(np.mean(e[i0:]**2))   # RMS of a signal after its first i0 samples
+
+# %% Step 0b: noise (fixed realizations, reused so panels are comparable)
+# Do: run. One noise realization is reused for every controller, so the panels compare like with like.
+sigProc = 1.5                                 # process (disturbance torque) noise std, broadband
+sigSensor, tauS = 0.03, 0.08                  # sensor noise std (rad, rad/s), band-limited to movement timescale
+z = randn_lcg(3 * len(tout), 1).reshape(3, -1)   # one stream of standard normal draws (seed 1), split into 3 rows
+nP = sigProc * z[0]
+n1 = lowpass1(z[1], dt, tauS); n1 = sigSensor * n1 / np.std(n1, ddof=1)   # ddof=1 matches MATLAB's std
+n2 = lowpass1(z[2], dt, tauS); n2 = sigSensor * n2 / np.std(n2, ddof=1)
+
+# %% Step 1: nominal behaviour (no noise) -- all three hold the rhythm
+# Do: fill in the simulate call for the noise-free case, then run.
+# Look for: all three controllers hold the rhythm when nothing disturbs them.
+fig, axes = plt.subplots(3, 1, num="Three controllers, nominal", sharex=True, figsize=(7.5, 6))
+TC0 = [None, None, None]                      # noise-free commands, kept for Step 2
+for i, ax in enumerate(axes):
+    th, Tc = simulate(ctrls[i], 0, 0, x0, tout, m, g, Lp, b, J, nP, n1, n2)
+    TC0[i] = Tc
+    ax.plot(tout, R, ":", color=GREY, lw=1.2)
+    ax.plot(tout, th, "-", color=cols[i], lw=1.3)
+    ax.set_ylabel(r"$\theta$")
+    ax.set_ylim(-0.5, 0.5)
+    ax.set_title(names[i])
+axes[-1].set_xlabel("time (s)")
+fig.suptitle("Nominal: all three hold the target rhythm (grey dotted)")
+fig.tight_layout()
+
+# %% Step 2: process noise vs sensor noise, and where each vulnerability shows up
+# Do: run.
+# Look for: process noise shows in the motion (panel 1); sensor noise shows in the command (panel 3)
+# more than in the motion (panel 2). Which controller is hurt by which noise? The printed table gives
+# each controller's RMS tracking error under each noise and how much sensor noise changes its command.
+fig, (a1, a2, a3) = plt.subplots(3, 1, num="Robustness: process noise vs sensor noise",
+                                 sharex=True, figsize=(10, 7))
+
+# Panel 1 -- process noise (disturbance torque): the CPG drifts, feedback holds.
+eP, eS, dTc = np.zeros(3), np.zeros(3), np.zeros(3)   # RMS: error (process), error (sensor), command change (sensor)
+a1.plot(tout, R, ":", color=GREY, lw=1.2)
+for i in range(3):
+    th, _ = simulate(ctrls[i], 1, 0, x0, tout, m, g, Lp, b, J, nP, n1, n2)
+    eP[i] = rms_after(th - R)
+    a1.plot(tout, th, color=cols[i], lw=1.1)
+a1.set_ylabel(r"$\theta$")
+a1.set_ylim(-0.6, 0.6)
+a1.set_title("Process noise, motion: the feedforward CPG drifts off the rhythm; feedback holds")
+a1.legend(["reference"] + names, loc="center left", bbox_to_anchor=(1.01, 0.5))
+
+# Panels 2 and 3 use the sensor-noise runs (motion and command).
+TC = [None, None, None]
+a2.plot(tout, R, ":", color=GREY, lw=1.2)
+for i in range(3):
+    th, Tc = simulate(ctrls[i], 0, 1, x0, tout, m, g, Lp, b, J, nP, n1, n2)
+    TC[i] = Tc
+    eS[i] = rms_after(th - R)
+    dTc[i] = rms_after(Tc - TC0[i])                 # command change = noisy minus noise-free command
+    a2.plot(tout, th, color=cols[i], lw=1.1)
+a2.set_ylabel(r"$\theta$")
+a2.set_ylim(-0.6, 0.6)
+a2.set_title("Sensor noise, motion: the limb inertia filters part of it, so all three stay near the rhythm")
+a2.legend(["reference"] + names, loc="center left", bbox_to_anchor=(1.01, 0.5))
+
+# Panel 3 -- the same sensor-noise runs, but the COMMANDS.
+for i in range(3):
+    a3.plot(tout, TC[i], color=cols[i], lw=1.0)
+a3.set_xlabel("time (s)")
+a3.set_ylabel("command T")
+a3.set_title("Sensor noise, command: the reflex command is corrupted; the CPG command stays clean")
+a3.legend(names, loc="center left", bbox_to_anchor=(1.01, 0.5))
+fig.tight_layout()
+print("Step 2: RMS tracking error (rad) and RMS command change from sensor noise (N m)")
+print("%-18s %15s %15s %15s" % ("controller", "error, process", "error, sensor", "command change"))
+for i in range(3):
+    print("%-18s %15.4f %15.4f %15.4f" % (names[i], eP[i], eS[i], dTc[i]))
+
+# %% Step 3: changing mechanics (the plant changes, the controllers keep the nominal model)
+# Do: run. Each row runs the three controllers with no noise on a plant with one parameter changed,
+# while every controller (and Tff) keeps the nominal values. Try your own factors in cases.
+# Look for: which controller tolerates changed mechanics, and why the feedforward CPG does not
+# (its torque is computed from the nominal values).
+# Each factor scales one coefficient of the equation of motion. The plant stays a possible rigid body
+# (J >= m*Lp^2) for a mass factor up to 1.6 or a length factor up to 1.26.
+cases = [("nominal", [1, 1, 1, 1]), ("mass x1.3", [1.3, 1, 1, 1]), ("length x1.2", [1, 1.2, 1, 1]),
+         ("damping x3", [1, 1, 3, 1]), ("inertia x1.5", [1, 1, 1, 1.5])]   # factors on [m, Lp, b, J]
+print("\nStep 3: RMS tracking error (rad) with changed mechanics, no noise")
+print("%-14s %9s %9s %9s" % ("plant", "CPG", "Reflex", "Combined"))
+for label, f in cases:
+    e = np.zeros(3)
+    for i in range(3):
+        th, _ = simulate(ctrls[i], 0, 0, x0, tout, m * f[0], g, Lp * f[1], b * f[2], J * f[3], nP, n1, n2)  # changed plant
+        e[i] = rms_after(th - R)
+    print("%-14s %9.4f %9.4f %9.4f" % (label, e[0], e[1], e[2]))
+
+finish("w10_capstone_cpg_reflex")
+````
+
+:::
+
+### Activity 2: the feedback gain sweep
+
+Printed output:
+
+```text
+Optimal feedback gain (minimizes total cost): L = 8.0
+L =  0.0: total cost 0.0886 (process only 0.0886, sensor only 0.0005)
+L =  8.0: total cost 0.0196 (process only 0.0133, sensor only 0.0138)
+L = 25.0: total cost 0.0258 (process only 0.0150, sensor only 0.0210)
+```
+
+::: {.panel-tabset group="language"}
+
+#### MATLAB
+
+[Download w10b_feedback_gain_sweep_complete.m](code/matlab/complete/w10b_feedback_gain_sweep_complete.m){download=""}
+
+````matlab
+%% Week 10 Capstone (variant B): the optimal feedback gain
+% Course: Mathematical & Computational Foundations for Dynamical Systems,
+%         Control & Biomechanics.
+% -------------------------------------------------------------------------
+% Companion to w10_capstone_cpg_reflex. Here the feedback gain L is an explicit
+% swept parameter, so we can reproduce the central Ryu & Kuo (2021) result in the
+% simplest possible model: pure feedforward (L = 0) is vulnerable to process
+% noise, high feedback gain amplifies sensor noise, and an ENERGETIC-style cost
+% (tracking error plus control effort) is minimized at an INTERMEDIATE gain.
+%
+% The task is to track a desired rhythm theta_ref(t). The controller blends:
+%   * a feedforward "internal model": the exact inverse dynamics that would
+%     produce theta_ref with no noise (the CPG analogue, blind to disturbances);
+%   * sensory feedback of gain L: a PD correction toward theta_ref computed from
+%     the NOISY measured state (so it chases sensor noise, which costs effort).
+%
+% Two modeling choices make the trade-off appear at realistic gains, matching the
+% physics: process noise is a broadband disturbance torque (feedback rejects its
+% low-frequency part), and sensor noise is band-limited to the movement timescale
+% (so higher gain lets more of it into the commands). The cost weights control
+% effort, the analogue of the energetic cost Ryu & Kuo minimize.
+%
+% The pendulum equation of motion is the local function pendulum_torque_eom.
+% Figures use daleyStyle.m. Two matched versions exist (complete / student).
+% -------------------------------------------------------------------------
+clear; close all; clc;
+here = fileparts(mfilename('fullpath'));                 % this file's folder (Run / F5)
+if ~isfile(fullfile(fileparts(here),'daleyStyle.m'))      % Run Section runs a temporary copy,
+  here = fileparts(matlab.desktop.editor.getActiveFilename);  % so ask the Editor for the file
+end
+addpath(fileparts(here));                                % daleyStyle.m is one folder up
+S = daleyStyle();
+
+%% Step 0: model, task, and noise
+% Do: run. This sets the model, the task and one noise realization reused for every gain.
+% Lp is the distance from the pivot to the center of mass; J is the moment of inertia about the pivot.
+% A rigid body needs J >= m*Lp^2 (parallel-axis theorem, J = Icm + m*Lp^2). Here m*Lp^2 = 0.0625,
+% so Icm = 0.0375 kg m^2: a compact segment with its mass spread about the center of mass.
+m=4; g=9.81; Lp=0.125; b=0.05; J=0.10;    % pendulum: mass (kg), Lp (m), damping (N m s/rad), J (kg m^2)
+assert(J >= m*Lp^2, 'J must be at least m*Lp^2 (parallel-axis theorem).');
+freq=1.0; A=0.2;                               % desired rhythm: frequency (Hz), amplitude (rad)
+kp0=1.0; kd0=0.2;                           % feedback shape (position, velocity), scaled by L
+Ttot=15; dt=0.001; tvec=(0:dt:Ttot)';      % long run for stable error statistics
+sigProc=2.0;                                % process (disturbance torque) noise std, broadband
+sigSensor=0.03;                             % sensor noise std (rad and rad/s)
+tauS=0.06;                                  % sensor-noise correlation time (s): low-frequency,
+                                            % on the movement timescale, where feedback gain trades off
+rho=2e-3;                                   % weight on control effort in the cost (energetic analogue)
+% one fixed noise realization, reused for every gain so the curves are smooth
+z=reshape(randn_lcg(3*numel(tvec),1),[],3);                      % one stream of standard normal draws (seed 1), 3 columns
+nP=sigProc*z(:,1);                                               % process: broadband disturbance torque
+n1=lowpass1(z(:,2),dt,tauS); n1=sigSensor*n1/std(n1);            % sensor: band-limited to movement timescale
+n2=lowpass1(z(:,3),dt,tauS); n2=sigSensor*n2/std(n2);
+
+%% Step 1: sweep the feedback gain under process-only, sensor-only, and both
+% Do: fill in the PD feedback torque in run_trial (at the bottom), then run the sweep.
+% Look for: the printed optimal gain, then the total, process-only and sensor-only costs at L = 0,
+% at the optimal L and at the largest L.
+% Cost = sqrt( mean(tracking error^2) + rho*mean(feedback effort^2) ).
+gains=linspace(0,25,26);
+costProc=zeros(size(gains)); costSens=costProc; costBoth=costProc;
+for i=1:numel(gains)
+  L=gains(i);
+  [ep,fp]=run_trial(L,1,0, m,g,Lp,b,J,freq,A,kp0,kd0,dt,tvec,nP,n1,n2); costProc(i)=hypot(ep,sqrt(rho)*fp);
+  [es,fs]=run_trial(L,0,1, m,g,Lp,b,J,freq,A,kp0,kd0,dt,tvec,nP,n1,n2); costSens(i)=hypot(es,sqrt(rho)*fs);
+  [eb,fb]=run_trial(L,1,1, m,g,Lp,b,J,freq,A,kp0,kd0,dt,tvec,nP,n1,n2); costBoth(i)=hypot(eb,sqrt(rho)*fb);
+end
+[cmin,imin]=min(costBoth); Lopt=gains(imin);
+fprintf('Optimal feedback gain (minimizes total cost): L = %.1f\n', Lopt);
+for j=[1 imin numel(gains)]                 % no feedback, the optimum, the largest gain
+  fprintf('L = %4.1f: total cost %.4f (process only %.4f, sensor only %.4f)\n', ...
+          gains(j), costBoth(j), costProc(j), costSens(j));
+end
+
+%% Step 2: the performance curve (the Ryu & Kuo optimality result)
+% Do: run.
+% Look for: which curve rises with gain, which falls, and where the total cost is lowest.
+figure('Name','Optimal feedback gain'); colororder(S.order);
+ax=axes; hold(ax,'on');
+plot(ax,gains,costProc,'-o', 'Color',S.col.navy,   'LineWidth',1.5,'MarkerFaceColor',S.col.navy,'MarkerSize',3);
+plot(ax,gains,costSens,'--s','Color',S.col.magenta,'LineWidth',1.5,'MarkerSize',3);
+plot(ax,gains,costBoth,'-.^','Color',S.col.teal,   'LineWidth',1.8,'MarkerSize',3);
+plot(ax,Lopt,cmin,'p','Color',S.col.orange,'MarkerFaceColor',S.col.orange,'MarkerSize',13);
+xlabel(ax,'feedback gain L'); ylabel(ax,'cost (tracking error + control effort)');
+title(ax,'Feedforward loses to process noise; feedback loses to sensor noise; best is intermediate');
+legend(ax,{'process noise only','sensor noise only','both (total cost)','optimal L'},'Location','north','Box','off');
+S.apply(ax);
+
+%% Step 3: what the two extremes cost (drift at low gain, effort at high gain)
+% Do: run.
+% Look for: the low-gain failure in the motion (drift) and the high-gain failure in the command (jitter).
+Lhi=gains(end);
+[~,~,th0]    =run_trial(0,   1,1, m,g,Lp,b,J,freq,A,kp0,kd0,dt,tvec,nP,n1,n2);
+[~,~,thO,tO] =run_trial(Lopt,1,1, m,g,Lp,b,J,freq,A,kp0,kd0,dt,tvec,nP,n1,n2);
+[~,~,~,  tH] =run_trial(Lhi, 1,1, m,g,Lp,b,J,freq,A,kp0,kd0,dt,tvec,nP,n1,n2);
+ref=A*sin(2*pi*freq*tvec);
+figure('Name','What the extremes cost'); colororder(S.order);
+a1=subplot(2,1,1); hold(a1,'on');
+plot(a1,tvec,ref,':','Color',S.col.grey,   'LineWidth',1.2);
+plot(a1,tvec,th0,'-','Color',S.col.navy,   'LineWidth',1.1);
+plot(a1,tvec,thO,'--','Color',S.col.teal,  'LineWidth',1.1);
+ylabel(a1,'\theta (rad)'); ylim(a1,[-0.6 0.6]);
+title(a1,'Motion: pure feedforward (L=0) drifts under process noise; L_{opt} tracks the reference');
+legend(a1,{'reference','L = 0','L = L_{opt}'},'Location','eastoutside','Box','off'); S.apply(a1);
+a2=subplot(2,1,2); hold(a2,'on');
+plot(a2,tvec,tH,'-','Color',S.col.magenta,'LineWidth',1.0);   % large gain first, so L_opt draws on top
+plot(a2,tvec,tO,'-','Color',S.col.teal,   'LineWidth',1.0);
+xlabel(a2,'time (s)'); ylabel(a2,'feedback torque');
+title(a2,'Command: high gain chases sensor noise, so its control effort is large and jittery');
+legend(a2,{'L large','L = L_{opt}'},'Location','eastoutside','Box','off'); S.apply(a2);
+
+% ===================== EQUATION OF MOTION =====================
+function dx = pendulum_torque_eom(x, m,g,Lp,b,J,T)
+% Actuated pendulum:  J*theta'' = -m*g*Lp*sin(theta) - b*theta' + T
+%   Lp = distance from the pivot to the center of mass; J = inertia about the pivot.
+%   state x = [theta; thetadot],  T = applied torque
+  dx = [ x(2); (-m*g*Lp*sin(x(1)) - b*x(2) + T)/J ];
+end
+
+% ---- one trial: fixed-step RK4; returns RMS tracking error, RMS feedback effort, trace ----
+function [err,eff,th,tfb] = run_trial(L,procOn,sensOn, m,g,Lp,b,J,freq,A,kp0,kd0,dt,tvec,nP,n1,n2)
+  w=2*pi*freq; N=numel(tvec);
+  x=[0; A*w];                        % start on the reference (theta_ref(0)=0, dref(0)=A*w)
+  th=zeros(N,1); tfb=zeros(N,1);
+  for k=1:N
+    t=tvec(k);
+    r=A*sin(w*t); dr=A*w*cos(w*t); ddr=-A*w^2*sin(w*t);
+    % feedforward = exact inverse dynamics of the reference (the CPG's internal model)
+    Tff = J*ddr + b*dr + m*g*Lp*sin(r);
+    % feedback toward the reference using the NOISY measured state, gain L
+    xm = x + sensOn*[n1(k); n2(k)];
+    Tfb = -L*( kp0*(xm(1)-r) + kd0*(xm(2)-dr) );
+    Tt = Tff + Tfb + procOn*nP(k);   % plant torque (add disturbance if process noise on)
+    th(k)=x(1); tfb(k)=Tfb;          % record the state at time t and the feedback torque, then step
+    % fixed-step RK4 with control/noise held over the step (zero-order hold)
+    f1=pendulum_torque_eom(x,         m,g,Lp,b,J,Tt);
+    f2=pendulum_torque_eom(x+dt/2*f1, m,g,Lp,b,J,Tt);
+    f3=pendulum_torque_eom(x+dt/2*f2, m,g,Lp,b,J,Tt);
+    f4=pendulum_torque_eom(x+dt*f3,   m,g,Lp,b,J,Tt);
+    x = x + dt/6*(f1+2*f2+2*f3+f4);
+  end
+  i0=round(0.25*N);                  % drop the first i0 samples (the initial transient)
+  err=sqrt(mean((th(i0+1:end)-A*sin(w*tvec(i0+1:end))).^2));
+  eff=sqrt(mean(tfb(i0+1:end).^2));
+end
+
+% ---- first-order low-pass filter (no toolbox needed) ----
+function y = lowpass1(u,dt,tau)
+% y[k] = y[k-1] + (dt/tau)*(u[k] - y[k-1])   -> smooths white noise to a low-frequency signal
+% y starts at 0, so the first raw sample does not enter unfiltered (no start-up spike)
+  a=dt/tau; y=zeros(size(u));
+  for k=2:numel(u), y(k)=y(k-1)+a*(u(k)-y(k-1)); end
+end
+
+% ---- standard normal draws: Park-Miller generator + Box-Muller transform ----
+function z = randn_lcg(n, seed)
+% Gives identical noise in MATLAB and Python (randn and numpy draw different streams).
+% x(k+1) = 16807*x(k) mod (2^31 - 1); integers stay below 2^53, so double arithmetic is exact.
+  p=2^31-1; x=seed; u=zeros(2*n,1);
+  for k=1:2*n
+    x=mod(16807*x,p); u(k)=x/p;            % uniform on (0,1)
+  end
+  z=sqrt(-2*log(u(1:2:end))).*cos(2*pi*u(2:2:end));   % Box-Muller: pairs of uniforms -> one normal
+end
+````
+
+#### Python
+
+[Download w10b_feedback_gain_sweep_complete.py](code/python/complete/w10b_feedback_gain_sweep_complete.py){download=""}
+
+````python
+"""Week 10 Capstone (variant B): the optimal feedback gain
+Course: Mathematical & Computational Foundations for Dynamical Systems,
+        Control & Biomechanics.
+-------------------------------------------------------------------------
+Companion to w10_capstone_cpg_reflex. Here the feedback gain L is an explicit
+swept parameter, so we can reproduce the central Ryu & Kuo (2021) result in the
+simplest possible model: pure feedforward (L = 0) is vulnerable to process noise,
+high feedback gain amplifies sensor noise, and an ENERGETIC-style cost (tracking
+error plus control effort) is minimized at an INTERMEDIATE gain.
+
+The task is to track a desired rhythm theta_ref(t). The controller blends:
+  * a feedforward "internal model": the exact inverse dynamics that would produce
+    theta_ref with no noise (the CPG analogue, blind to disturbances);
+  * sensory feedback of gain L: a PD correction toward theta_ref computed from the
+    NOISY measured state (so it chases sensor noise, which costs effort).
+
+Two modeling choices make the trade-off appear at realistic gains: process noise
+is a broadband disturbance torque (feedback rejects its low-frequency part), and
+sensor noise is band-limited to the movement timescale (so higher gain lets more
+of it into the commands). The cost weights control effort, the analogue of the
+energetic cost Ryu & Kuo minimize.
+
+The pendulum equation of motion is the function pendulum_torque_eom. Figures use
+daley_style.py. Two matched versions exist (complete / student).
+-------------------------------------------------------------------------
+"""
+# %% Setup: imports, figure style, and the functions the steps use
+# Run this cell first (Shift+Enter). Rerun it after you edit a function below.
+import sys
+import pathlib
+# locate daley_style.py (the Python folder, one level up). Whole-file runs set
+# __file__; VS Code cells may set __vsc_ipynb_file__; otherwise use the folder
+# the kernel started in (VS Code starts it in the script's folder by default).
+_here = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+_p = pathlib.Path(_here).resolve().parent if _here else pathlib.Path.cwd()
+for _ in range(4):
+    if (_p / "daley_style.py").exists():
+        sys.path.insert(0, str(_p))
+        break
+    _p = _p.parent
+else:
+    raise FileNotFoundError(
+        "daley_style.py not found. The kernel started in %s. Open this week's script "
+        "in VS Code and run the Setup cell, or cd to the script's folder first."
+        % pathlib.Path.cwd())
+
+import numpy as np
+import matplotlib.pyplot as plt
+from daley_style import apply_style, finish, NAVY, MAGENTA, TEAL, ORANGE, GREY
+apply_style()
+
+
+# ===================== EQUATION OF MOTION =====================
+def pendulum_torque_eom(x, m, g, Lp, b, J, T):
+    """Actuated pendulum:  J*theta'' = -m*g*Lp*sin(theta) - b*theta' + T
+    state x = [theta; thetadot],  T = applied torque.
+    Lp = distance from the pivot to the center of mass; J = inertia about the pivot."""
+    return np.array([x[1], (-m * g * Lp * np.sin(x[0]) - b * x[1] + T) / J])
+
+
+# ---- one trial: fixed-step RK4; returns RMS tracking error, RMS effort, and traces ----
+def run_trial(L, procOn, sensOn, m, g, Lp, b, J, freq, A, kp0, kd0, dt, tvec, nP, n1, n2):
+    w = 2 * np.pi * freq
+    N = len(tvec)
+    x = np.array([0.0, A * w])                # start on the reference
+    th = np.zeros(N)
+    tfb = np.zeros(N)
+    for k in range(N):
+        t = tvec[k]
+        r = A * np.sin(w * t)
+        dr = A * w * np.cos(w * t)
+        ddr = -A * w**2 * np.sin(w * t)
+        # feedforward = exact inverse dynamics of the reference (the CPG's internal model)
+        Tff = J * ddr + b * dr + m * g * Lp * np.sin(r)
+        xm = x + sensOn * np.array([n1[k], n2[k]])   # noisy measured state
+        Tfb = -L * (kp0 * (xm[0] - r) + kd0 * (xm[1] - dr))
+        Tt = Tff + Tfb + procOn * nP[k]              # plant torque (disturbance if process noise on)
+        th[k] = x[0]                                 # record the state at time t and the feedback torque, then step
+        tfb[k] = Tfb
+        f1 = pendulum_torque_eom(x, m, g, Lp, b, J, Tt)
+        f2 = pendulum_torque_eom(x + dt / 2 * f1, m, g, Lp, b, J, Tt)
+        f3 = pendulum_torque_eom(x + dt / 2 * f2, m, g, Lp, b, J, Tt)
+        f4 = pendulum_torque_eom(x + dt * f3, m, g, Lp, b, J, Tt)
+        x = x + dt / 6 * (f1 + 2 * f2 + 2 * f3 + f4)
+    i0 = round(0.25 * N)                        # drop the first i0 samples (the initial transient)
+    err = np.sqrt(np.mean((th[i0:] - A * np.sin(w * tvec[i0:]))**2))
+    eff = np.sqrt(np.mean(tfb[i0:]**2))
+    return err, eff, th, tfb
+
+
+# ---- first-order low-pass filter (smooths white noise to a low-frequency signal) ----
+def lowpass1(u, dt, tau):
+    # y starts at 0, so the first raw sample does not enter unfiltered (no start-up spike)
+    a = dt / tau
+    y = np.zeros_like(u)
+    for k in range(1, len(u)):
+        y[k] = y[k - 1] + a * (u[k] - y[k - 1])
+    return y
+
+
+# ---- standard normal draws: Park-Miller generator + Box-Muller transform ----
+def randn_lcg(n, seed):
+    """Gives identical noise in MATLAB and Python (randn and numpy draw different streams).
+    x(k+1) = 16807*x(k) mod (2^31 - 1); Python integers are exact, as are MATLAB doubles here."""
+    p = 2**31 - 1
+    x = seed
+    u = np.zeros(2 * n)
+    for k in range(2 * n):
+        x = (16807 * x) % p
+        u[k] = x / p                                  # uniform on (0,1)
+    return np.sqrt(-2 * np.log(u[0::2])) * np.cos(2 * np.pi * u[1::2])   # Box-Muller: pairs of uniforms -> one normal
+
+
+# %% Step 0: model, task, and noise
+# Do: run. This sets the model, the task and one noise realization reused for every gain.
+# Lp is the distance from the pivot to the center of mass; J is the moment of inertia about the pivot.
+# A rigid body needs J >= m*Lp^2 (parallel-axis theorem, J = Icm + m*Lp^2). Here m*Lp^2 = 0.0625,
+# so Icm = 0.0375 kg m^2: a compact segment with its mass spread about the center of mass.
+m, g, Lp, b, J = 4, 9.81, 0.125, 0.05, 0.10   # pendulum: mass (kg), Lp (m), damping (N m s/rad), J (kg m^2)
+assert J >= m * Lp**2, "J must be at least m*Lp^2 (parallel-axis theorem)."
+freq, A = 1.0, 0.2                           # desired rhythm: frequency (Hz), amplitude (rad)
+kp0, kd0 = 1.0, 0.2                          # feedback shape (position, velocity), scaled by L
+Ttot, dt = 15, 0.001
+tvec = np.arange(0, Ttot + dt / 2, dt)       # long run for stable error statistics
+sigProc = 2.0                                # process (disturbance torque) noise std, broadband
+sigSensor = 0.03                             # sensor noise std (rad and rad/s)
+tauS = 0.06                                  # sensor-noise correlation time (s): low-frequency
+rho = 2e-3                                   # weight on control effort in the cost (energetic analogue)
+# one fixed noise realization, reused for every gain so the curves are smooth
+z = randn_lcg(3 * len(tvec), 1).reshape(3, -1)                      # one stream of standard normal draws (seed 1), 3 rows
+nP = sigProc * z[0]                                                 # process: broadband disturbance torque
+n1 = lowpass1(z[1], dt, tauS); n1 = sigSensor * n1 / np.std(n1, ddof=1)   # sensor: band-limited; ddof=1 matches MATLAB's std
+n2 = lowpass1(z[2], dt, tauS); n2 = sigSensor * n2 / np.std(n2, ddof=1)
+
+# %% Step 1: sweep the feedback gain under process-only, sensor-only, and both
+# Do: fill in the PD feedback torque in run_trial (in the Setup cell), then run the sweep.
+# Look for: the printed optimal gain, then the total, process-only and sensor-only costs at L = 0,
+# at the optimal L and at the largest L.
+# Cost = sqrt( mean(tracking error^2) + rho*mean(feedback effort^2) ).
+gains = np.linspace(0, 25, 26)
+costProc = np.zeros_like(gains)
+costSens = np.zeros_like(gains)
+costBoth = np.zeros_like(gains)
+for i, L in enumerate(gains):
+    ep, fp, _, _ = run_trial(L, 1, 0, m, g, Lp, b, J, freq, A, kp0, kd0, dt, tvec, nP, n1, n2)
+    costProc[i] = np.hypot(ep, np.sqrt(rho) * fp)
+    es, fs, _, _ = run_trial(L, 0, 1, m, g, Lp, b, J, freq, A, kp0, kd0, dt, tvec, nP, n1, n2)
+    costSens[i] = np.hypot(es, np.sqrt(rho) * fs)
+    eb, fb, _, _ = run_trial(L, 1, 1, m, g, Lp, b, J, freq, A, kp0, kd0, dt, tvec, nP, n1, n2)
+    costBoth[i] = np.hypot(eb, np.sqrt(rho) * fb)
+imin = int(np.argmin(costBoth))
+cmin, Lopt = costBoth[imin], gains[imin]
+print("Optimal feedback gain (minimizes total cost): L = %.1f" % Lopt)
+for j in [0, imin, len(gains) - 1]:         # no feedback, the optimum, the largest gain
+    print("L = %4.1f: total cost %.4f (process only %.4f, sensor only %.4f)"
+          % (gains[j], costBoth[j], costProc[j], costSens[j]))
+
+# %% Step 2: the performance curve (the Ryu & Kuo optimality result)
+# Do: run.
+# Look for: which curve rises with gain, which falls, and where the total cost is lowest.
+fig, ax = plt.subplots(num="Optimal feedback gain")
+ax.plot(gains, costProc, "-o", color=NAVY, lw=1.5, mfc=NAVY, ms=3, label="process noise only")
+ax.plot(gains, costSens, "--s", color=MAGENTA, lw=1.5, ms=3, label="sensor noise only")
+ax.plot(gains, costBoth, "-.^", color=TEAL, lw=1.8, ms=3, label="both (total cost)")
+ax.plot(Lopt, cmin, "*", color=ORANGE, mfc=ORANGE, ms=16, label="optimal L")
+ax.set_xlabel("feedback gain L")
+ax.set_ylabel("cost (tracking error + control effort)")
+ax.set_title("Feedforward loses to process noise; feedback loses to sensor noise; best is intermediate")
+ax.legend(loc="upper center")
+
+# %% Step 3: what the two extremes cost (drift at low gain, effort at high gain)
+# Do: run.
+# Look for: the low-gain failure in the motion (drift) and the high-gain failure in the command (jitter).
+Lhi = gains[-1]
+_, _, th0, _ = run_trial(0, 1, 1, m, g, Lp, b, J, freq, A, kp0, kd0, dt, tvec, nP, n1, n2)
+_, _, thO, tO = run_trial(Lopt, 1, 1, m, g, Lp, b, J, freq, A, kp0, kd0, dt, tvec, nP, n1, n2)
+_, _, _, tH = run_trial(Lhi, 1, 1, m, g, Lp, b, J, freq, A, kp0, kd0, dt, tvec, nP, n1, n2)
+ref = A * np.sin(2 * np.pi * freq * tvec)
+fig, (a1, a2) = plt.subplots(2, 1, num="What the extremes cost", sharex=True, figsize=(10, 5.5))
+a1.plot(tvec, ref, ":", color=GREY, lw=1.2, label="reference")
+a1.plot(tvec, th0, "-", color=NAVY, lw=1.1, label="L = 0")
+a1.plot(tvec, thO, "--", color=TEAL, lw=1.1, label="L = $L_{opt}$")
+a1.set_ylabel(r"$\theta$ (rad)")
+a1.set_ylim(-0.6, 0.6)
+a1.set_title("Motion: pure feedforward (L=0) drifts under process noise; $L_{opt}$ tracks the reference")
+a1.legend(loc="center left", bbox_to_anchor=(1.01, 0.5))
+a2.plot(tvec, tH, "-", color=MAGENTA, lw=1.0, label="L large")   # large gain first, so L_opt draws on top
+a2.plot(tvec, tO, "-", color=TEAL, lw=1.0, label="L = $L_{opt}$")
+a2.set_xlabel("time (s)")
+a2.set_ylabel("feedback torque")
+a2.set_title("Command: high gain chases sensor noise, so its control effort is large and jittery")
+a2.legend(loc="center left", bbox_to_anchor=(1.01, 0.5))
+fig.tight_layout()
+
+finish("w10b_feedback_gain_sweep")
+````
+
+:::

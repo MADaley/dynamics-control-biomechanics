@@ -1,0 +1,1 @@
+- Ryu, H. X., and Kuo, A. D. (2021), An optimality principle for locomotor central pattern generators, Scientific Reports 11:13140. [Free full text at PubMed Central](https://pmc.ncbi.nlm.nih.gov/articles/PMC8222298/). [doi:10.1038/s41598-021-91714-1](https://doi.org/10.1038/s41598-021-91714-1). Assigned background reading for the capstone. Open access.

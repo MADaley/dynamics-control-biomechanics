@@ -1,0 +1,241 @@
+---
+title: "Module 10: Capstone"
+subtitle: "Integrating mechanics and control"
+description: "One pendulum driven by a feedforward CPG, a feedback reflex and their combination, compared under process noise, sensor noise and changed mechanics."
+---
+
+## Overview
+
+One comparison study that uses the whole toolkit. Drive a single pendulum three ways, with a feedforward CPG, a feedback reflex, and a tuned combination of the two, and find out which survives noise and changing mechanics. This reproduces, in the simplest possible model, the central result of Ryu and Kuo (2021).
+
+Goal: present a comparison of feedforward, feedback, and combined control on the shared pendulum model $J\ddot{\theta} = -mgL\sin\theta - b\dot{\theta} + T(t)$, varying mass, length, and damping to test robustness to changing mechanical properties.
+
+After this module you can:
+
+- compute a feedforward torque by inverse dynamics and add a proportional-derivative (PD) feedback torque to it;
+- show in simulation where process noise and sensor noise each appear, in the motion or in the command;
+- test a controller on a plant whose mass, length, damping or inertia differs from the nominal model;
+- sweep a feedback gain and find the gain that minimizes a cost of tracking error plus control effort.
+
+| Part | What it involves | Time |
+|---|---|---|
+| Step 1: Prepare | One article | Read the abstract, Figure 1 and one section |
+| Step 2: Activity 1 | One code template in five steps, worked in MATLAB or Python | 45 to 60 minutes |
+| Step 3: Activity 2 | One companion template in four steps | 30 to 45 minutes |
+| Step 4: Present and discuss | One or two figures and three discussion topics | Depends on the group |
+
+: Parts of Module 10 {.striped}
+
+You need MATLAB (tested with R2025b; this module uses no toolboxes) or Python 3 with NumPy, SciPy and Matplotlib (tested with Python 3.12). Both scripts draw the same noise in MATLAB and Python, so the two languages print the same numbers. The module uses the pendulum of Module 3, feedback control from Module 6 and the CPG of Module 7.
+
+## Step 1: Prepare
+
+### Read: an optimality principle for central pattern generators
+
+Ryu and Kuo (2021), [An optimality principle for locomotor central pattern generators](https://doi.org/10.1038/s41598-021-91714-1) (open access). Read the abstract, Figure 1, and the section on why pure feedforward and pure feedback are both susceptible to noise. The insight: a pure CPG (feedforward) is vulnerable to environmental disturbance, a pure reflex (feedback) is vulnerable to sensor noise, and a tuned combination set by the noise ratio beats either extreme. Reference code is public at [hansolxryu/CPG_biped_walker_Ryu_Kuo](https://github.com/hansolxryu/CPG_biped_walker_Ryu_Kuo).
+
+## Step 2: Activity 1, feedforward, feedback and combined control
+
+### The shared pendulum model
+
+Every option uses the same simple system: a gravity-loaded pendulum with an active torque actuator at the pivot,
+
+$$
+J\,\ddot{\theta} = -m g L_p \sin\theta - b\,\dot{\theta} + T(t) ,
+$$
+
+where $L_p$ is the distance from the pivot to the center of mass and $J$ is the moment of inertia about the pivot. The template uses $m = 4\ \mathrm{kg}$, $L_p = 0.125\ \mathrm{m}$, $b = 0.10\ \mathrm{N\,m\,s/rad}$ and $J = 0.10\ \mathrm{kg\,m^2}$. The target rhythm is $\theta_{\mathrm{ref}}(t) = A \sin(2\pi f t)$ with $A = 0.2\ \mathrm{rad}$ and $f = 1\ \mathrm{Hz}$.
+
+The three controllers:
+
+1. Pure CPG (feedforward): the exact inverse-dynamics torque of the target rhythm, computed from the nominal mass, length, damping, and inertia: an idealized CPG, perfectly tuned and blind to the pendulum state,
+   $T_{\mathrm{ff}}(t) = J\,\ddot{\theta}_{\mathrm{ref}} + b\,\dot{\theta}_{\mathrm{ref}} + m g L_p \sin\theta_{\mathrm{ref}}$.
+2. Pure reflex (feedback): a PD law that tracks the target rhythm from the measured (noisy) state $\theta_m$, $\dot{\theta}_m$,
+   $T = -L_r\,e$ with $e = k_p\,(\theta_m - \theta_{\mathrm{ref}}) + k_d\,(\dot{\theta}_m - \dot{\theta}_{\mathrm{ref}})$.
+3. Combined CPG plus feedback: the feedforward torque plus modest PD feedback, $T = T_{\mathrm{ff}} - L_c\,e$.
+
+The template uses $k_p = 1.0$, $k_d = 0.2$, $L_r = 20$ and $L_c = 6$. Process noise is a broadband random disturbance torque with a standard deviation of $1.5\ \mathrm{N\,m}$. Sensor noise has a standard deviation of 0.03 (rad and rad/s) and is low-pass filtered with a time constant of $0.08\ \mathrm{s}$, on the timescale of the movement. Step 3 changes the mass, length, damping, and inertia of the plant while the controllers keep the nominal values, standing in for limb properties that change with fatigue, growth, or pathology.
+
+### Get the templates
+
+{{< include ../_includes/downloads-10.md >}}
+
+### Work through `w10_capstone_cpg_reflex`
+
+::: {.step}
+Step 0, model, target rhythm, and the three controllers.
+
+- Do: fill in `Tff`, the feedforward torque; the three controllers are built from it and from the PD error signal `fb`.
+- Look for: `Tff` uses the nominal mass, length, damping and inertia. What would happen to the CPG if the real pendulum differed? (Step 3 tests this.)
+:::
+
+::: {.step}
+Step 0b, noise (fixed realizations, reused so panels are comparable).
+
+- Do: run. One noise realization is reused for every controller, so the panels compare like with like.
+:::
+
+::: {.step}
+Step 1, nominal behaviour (no noise): all three hold the rhythm.
+
+- Do: fill in the `simulate` call for the noise-free case, then run.
+- Look for: all three controllers hold the rhythm when nothing disturbs them.
+:::
+
+![Example output of Step 1.](../figures/10/w10_capstone_cpg_reflex_fig1.png){fig-alt="Three panels of pendulum angle against time from 0 to 12 seconds, one for each controller: CPG (feedforward), Reflex (feedback) and Combined. In each panel the angle follows the dotted target rhythm, a sine wave of amplitude 0.2 rad at 1 Hz."}
+
+::: {.step}
+Step 2, process noise vs sensor noise, and where each vulnerability shows up.
+
+- Do: run.
+- Look for: process noise shows in the motion (panel 1); sensor noise shows in the command (panel 3) more than in the motion (panel 2). Which controller is hurt by which noise? The printed table gives each controller's RMS tracking error under each noise and how much sensor noise changes its command.
+:::
+
+![Example output of Step 2.](../figures/10/w10_capstone_cpg_reflex_fig2.png){fig-alt="Three panels against time from 0 to 12 seconds, each with traces for the three controllers. Top, angle under process noise: the CPG trace departs from the reference by up to about 0.1 rad, and the Reflex and Combined traces stay on the reference. Middle, angle under sensor noise: all three traces stay near the reference. Bottom, torque command under sensor noise: the CPG command is a smooth sine wave, the Reflex command fluctuates rapidly between about -1 and 1 N m, and the Combined command fluctuates with about half that range."}
+
+::: {.step}
+Step 3, changing mechanics (the plant changes, the controllers keep the nominal model).
+
+- Do: run. Each row runs the three controllers with no noise on a plant with one parameter changed, while every controller (and `Tff`) keeps the nominal values. Try your own factors in `cases`.
+- Look for: which controller tolerates changed mechanics, and why the feedforward CPG does not (its torque is computed from the nominal values).
+:::
+
+### Check your work
+
+Both languages print:
+
+```text
+Step 2: RMS tracking error (rad) and RMS command change from sensor noise (N m)
+controller          error, process   error, sensor  command change
+CPG (feedforward)           0.0457          0.0005          0.0000
+Reflex (feedback)           0.0058          0.0172          0.2889
+Combined                    0.0090          0.0125          0.1312
+
+Step 3: RMS tracking error (rad) with changed mechanics, no noise
+plant                CPG    Reflex  Combined
+nominal           0.0005    0.0048    0.0000
+mass x1.3         0.0834    0.0103    0.0177
+length x1.2       0.0690    0.0084    0.0122
+damping x3        0.0844    0.0087    0.0152
+inertia x1.5      0.2465    0.0054    0.0294
+```
+
+The header of the script explains why sensor noise appears in the command and hardly at all in the motion when the limb is strongly stabilized. The complete code is on the [answer-key page](../answer-keys.qmd#module-10).
+
+## Step 3: Activity 2, the feedback gain sweep
+
+### The cost
+
+In `w10b_feedback_gain_sweep` the controller is the feedforward torque plus PD feedback with gain $L$, $T = T_{\mathrm{ff}} - L\,e$, and $L$ is swept from pure feedforward ($L = 0$) to high-gain feedback added to the feedforward ($L = 25$). For each gain the script computes
+
+$$
+\text{cost} = \sqrt{\ \overline{(\theta - \theta_{\mathrm{ref}})^2} + \rho\ \overline{T_{\mathrm{fb}}^2}\ } ,
+$$
+
+the root of the mean squared tracking error plus $\rho$ times the mean squared feedback torque, with $\rho = 2 \times 10^{-3}$. This script uses $b = 0.05\ \mathrm{N\,m\,s/rad}$, process noise with a standard deviation of $2.0\ \mathrm{N\,m}$ and a sensor-noise time constant of $0.06\ \mathrm{s}$; the other values match Activity 1.
+
+### Work through `w10b_feedback_gain_sweep`
+
+::: {.step}
+Step 0, model, task, and noise.
+
+- Do: run. This sets the model, the task and one noise realization reused for every gain.
+:::
+
+::: {.step}
+Step 1, sweep the feedback gain under process-only, sensor-only, and both.
+
+- Do: fill in the PD feedback torque in `run_trial`, then run the sweep.
+- Look for: the printed optimal gain, then the total, process-only and sensor-only costs at `L = 0`, at the optimal `L` and at the largest `L`.
+:::
+
+::: {.step}
+Step 2, the performance curve (the Ryu and Kuo optimality result).
+
+- Do: run.
+- Look for: which curve rises with gain, which falls, and where the total cost is lowest.
+:::
+
+![Example output of Step 2.](../figures/10/w10b_feedback_gain_sweep_fig1.png){fig-alt="Cost against feedback gain L from 0 to 25, with three curves. The process-noise-only cost falls from 0.089 at L = 0 to about 0.013 near L = 10 and then rises slightly to 0.015. The sensor-noise-only cost rises from near zero at L = 0 to 0.021 at L = 25. The total cost with both noises falls from 0.089 to a minimum of 0.020, marked by a star at L = 8, and rises to 0.026 at L = 25."}
+
+::: {.step}
+Step 3, what the two extremes cost (drift at low gain, effort at high gain).
+
+- Do: run.
+- Look for: the low-gain failure in the motion (drift) and the high-gain failure in the command (jitter).
+:::
+
+![Example output of Step 3.](../figures/10/w10b_feedback_gain_sweep_fig2.png){fig-alt="Two panels against time from 0 to 15 seconds. Top, angle: with L = 0 the trace departs from the dotted reference, with peaks between about 0.1 and 0.33 rad, and with the optimal L the trace stays close to the reference of amplitude 0.2 rad. Bottom, feedback torque: with the largest L the torque fluctuates rapidly between about -1.5 and 2 N m, and with the optimal L it fluctuates within about -0.7 to 0.7 N m."}
+
+### Check your work
+
+Both languages print:
+
+```text
+Optimal feedback gain (minimizes total cost): L = 8.0
+L =  0.0: total cost 0.0886 (process only 0.0886, sensor only 0.0005)
+L =  8.0: total cost 0.0196 (process only 0.0133, sensor only 0.0138)
+L = 25.0: total cost 0.0258 (process only 0.0150, sensor only 0.0210)
+```
+
+The total cost is lowest at an intermediate gain, the Ryu and Kuo (2021) result in your own pendulum.
+
+## Step 4: Present and discuss
+
+Present your comparison with one or two figures.
+
+::: {.discuss}
+- Which controller wins under which conditions, and why?
+:::
+
+::: {.discuss}
+Fictive locomotion is rhythmic motor output recorded from a spinal cord isolated from movement and from sensory input.
+
+- Where in nature do we see near-pure CPG behavior (fictive locomotion), near-pure reflex behavior (withdrawal and postural reflexes), and combined behavior (everyday locomotion)?
+
+For the next two questions, recall that the feedforward torque is computed from the nominal mass, length, and damping.
+
+- Which controller best tolerated changing mechanics?
+- What does that imply for how the nervous system handles growth, fatigue, and injury?
+:::
+
+::: {.discuss}
+- Which paper or model in your own research area can you now read or build that you could not before?
+- What would a Part II cover: nonlinear control, optimal estimation (the Kalman filter that Ryu and Kuo formally derive), system identification, or multi-segment musculoskeletal models?
+:::
+
+## Extensions
+
+### Replace the idealized feedforward with a neural oscillator
+
+Replace the idealized feedforward with the Matsuoka oscillator from Module 7, entrained by a sensory feedback term.
+
+### Option B (muscle-driven variant)
+
+Replace the abstract torque with a pair of antagonist muscles, each producing force as an activation times a maximum force (use a flat force-length-velocity curve for a first pass). Net torque is the moment arm times the flexor-minus-extensor force difference. Drive activation from either the CPG or a stretch-reflex rule, and run the same comparisons as Activity 1. Then write the linearized dynamics in state-space form and reuse the Module 6 controllability and observability tests to compare single-muscle and antagonist-pair actuation.
+
+### Option C (physics-engine variant)
+
+Re-implement the Activity 1 comparison in a physics engine for anyone heading toward robotics or large musculoskeletal simulation. A damped-pendulum model is about twenty lines of MuJoCo XML, and the controller callback is where the CPG or reflex code from Activity 1 plugs in. Start from the [DeepMind MuJoCo Python tutorial notebook](https://github.com/google-deepmind/mujoco/blob/main/python/tutorial.ipynb).
+
+## Looking ahead
+
+The IMSI 2026 workshop Biophysical Muscle Models (Ryu) is a useful next step for anyone who wants to replace the flat force curve of Option B with a physiologically grounded muscle model.
+
+{{< video https://www.youtube.com/watch?v=VfILeD4jD04 title="Biophysical Muscle Models, IMSI Summer Institute 2026, by Hansol Ryu" >}}
+
+## Frequently asked questions
+
+{{< include ../_includes/faq-10.md >}}
+
+## Background reading
+
+Each entry lists an open-access location first where one was found, then the DOI.
+
+### Assigned reading
+
+{{< include ../_includes/readings-10-assigned.md >}}
+
+### Recommended background reading
+
+{{< include ../_includes/readings-10-background.md >}}

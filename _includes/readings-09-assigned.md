@@ -1,0 +1,1 @@
+- Kuo, A. D. (2002), Energetics of actively powered locomotion using the simplest walking model, Journal of Biomechanical Engineering 124(1):113-120. [doi:10.1115/1.1427703](https://doi.org/10.1115/1.1427703). Assigned reading, revisited in this module for its energetic argument.

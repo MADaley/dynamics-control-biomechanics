@@ -1,0 +1,142 @@
+---
+title: "Module 8: Sensorimotor Feedback Control of Balance"
+subtitle: "Center-of-mass feedback and muscle synergies"
+description: "A delayed center-of-mass feedback law that reproduces the muscle activity of a postural response, and the SVD applied to a multi-muscle response."
+---
+
+## Overview
+
+How the nervous system stabilizes the body with delayed, noisy sensory feedback. A center-of-mass feedback law reproduces the muscle activity of a postural response, and low-dimensional muscle synergies (the SVD idea from Module 1) organize the output.
+
+Goal: reproduce a postural muscle response with a simple feedback model, then identify synergies in the output.
+
+After this module you can:
+
+- write the center-of-mass (CoM) feedback law of Welch and Ting (2008) and explain the role of each gain and of the delay;
+- reproduce the shape of a postural electromyography (EMG) burst from prescribed CoM kinematics;
+- apply the SVD to a multi-muscle data set and report the variance explained by each component;
+- state what an open-loop model with prescribed CoM motion cannot show about delay and stability.
+
+| Part | What it involves | Time |
+|---|---|---|
+| Step 1: Prepare | One recorded workshop and one review article | The recording is 1 hour 25 minutes long; about 30 minutes for the article |
+| Step 2: Activity | One code template in three steps, worked in MATLAB or Python, with discussion | 45 to 60 minutes of coding, plus discussion |
+
+: Parts of Module 8 {.striped}
+
+You need MATLAB (tested with R2025b; this module uses no toolboxes) or Python 3 with NumPy, SciPy and Matplotlib (tested with Python 3.12). The module uses the SVD from Module 1 and feedback control from Module 6.
+
+## Step 1: Prepare
+
+### Watch: The Brain and Balance
+
+IMSI workshop, The Brain and Balance (Ting, 2025). Ting builds the center-of-mass sensorimotor response model that maps CoM acceleration, velocity, and position to muscle activity, and covers sensory integration, neural loop delays, and the ankle, hip, and stepping strategies. The recording is 1 hour 25 minutes long.
+
+{{< video https://www.youtube.com/watch?v=cIybWaUAAEk title="IMSI Workshop: The brain and balance, Summer 2025, by Lena Ting" >}}
+
+::: {.discuss}
+- Which three CoM signals does the sensorimotor response model combine?
+- Why does the muscle response begin some time after the perturbation?
+:::
+
+### Read: muscle synergies for posture and movement
+
+Skim Ting and McKay (2007), [Neuromechanics of muscle synergies for posture and movement](https://doi.org/10.1016/j.conb.2008.01.002) (accepted version at [PubMed Central](https://pmc.ncbi.nlm.nih.gov/articles/PMC4350235/)): the synergy framework in brief. About 30 minutes.
+
+## Step 2: Activity, center-of-mass feedback and synergies
+
+### The model
+
+The template prescribes a support-surface perturbation as a biphasic CoM acceleration transient over $1.5\ \mathrm{s}$,
+
+$$
+a(t) = 3\,e^{-\left((t - 0.15)/0.05\right)^2} - 1.5\,e^{-\left((t - 0.35)/0.10\right)^2}\ \ \mathrm{m/s^2},
+$$
+
+and integrates it to the CoM velocity $v(t)$ and position $p(t)$. The perturbation and the CoM motion are prescribed, so the loop is open: muscle activity does not act back on the CoM.
+
+Following Welch and Ting (2008), muscle activity is a half-wave-rectified weighted sum of the delayed CoM acceleration, velocity and position, with delay $\tau$:
+
+$$
+\mathrm{EMG}(t) = \max\!\big(0,\ k_a\,a(t - \tau) + k_v\,v(t - \tau) + k_p\,p(t - \tau)\big) .
+$$
+
+The template starts with $k_a = 1.0$, $k_v = 0.5$, $k_p = 0.3$ and $\tau = 0.10\ \mathrm{s}$.
+
+Step 3 builds a five-muscle response from two synergies, each a fixed set of five muscle weights multiplied by one time course, plus noise with a standard deviation of 0.02. The SVD of the centered data gives the fraction of variance explained by each component, as in Module 1.
+
+### Get the templates
+
+{{< include ../_includes/downloads-08.md >}}
+
+### Work through `w08_balance_feedback`
+
+::: {.step}
+Step 1, a support-surface perturbation and the resulting CoM kinematics.
+
+- Do: run. The perturbation and the CoM motion are prescribed, so the loop is open: muscle activity does not act back on the CoM here.
+- Look for: the order of the peaks (acceleration, then velocity, then position).
+:::
+
+::: {.step}
+Step 2, reconstruct muscle activity as delayed CoM feedback.
+
+- Do: fill in `com_feedback`, run, then change `ka`, `kv`, `kp` and `delay` and rerun.
+- Look for: which term shapes the first burst and which the later activity. Why does the delay only shift the burst in this open-loop model?
+:::
+
+![Example output of Steps 1 and 2 with the starting gains and delay.](../figures/08/w08_balance_feedback_fig1.png){fig-alt="Two panels against time from 0 to 1.5 seconds. Top: the CoM acceleration rises to a peak of 3 at 0.15 seconds, falls to -1.5 at 0.35 seconds and returns to zero by about 0.6 seconds; the CoM velocity has a small peak of about 0.25 near 0.25 seconds, and the CoM position stays near zero. Bottom: the reconstructed EMG is a single burst that peaks at 3 at 0.25 seconds, 0.10 seconds after the acceleration peak, and follows the delayed acceleration term; the delayed velocity and position terms are small, and the negative part of the acceleration term is removed by the rectification."}
+
+::: {.step}
+Step 3, synergies in the multi-muscle response (SVD, from Module 1).
+
+- Do: run. The five-muscle data set is built from two synergies plus noise.
+- Look for: how many components carry the variance, and why that number is guaranteed for these data.
+:::
+
+![Example output of Step 3.](../figures/08/w08_balance_feedback_fig2.png){fig-alt="Bar chart of the fraction of variance explained by each of five components. The first bar is 0.78, the second 0.22, and the third to fifth are near zero."}
+
+::: {.discuss}
+- What would real EMG need to show before those components can be called neural synergies?
+:::
+
+### Check your work
+
+With the starting parameters both languages print:
+
+```text
+Variance explained, first three components: 0.78  0.22  0.00
+```
+
+The complete code is on the [answer-key page](../answer-keys.qmd#module-8).
+
+::: {.discuss}
+Feedback here uses delayed, task-level signals (CoM), not joint-by-joint control.
+
+- How does that compare with the CPG of Module 7 and the LQR of Module 6?
+- What does a delay do to stability?
+
+In the template the CoM motion is prescribed, so the delay only shifts the burst in time; reason about a closed loop, in which the delayed muscle response acts back on the CoM motion.
+:::
+
+## Optional: sensory feedback beyond the center of mass
+
+IMSI workshop, Sensorimotor Feedback Control in Movement (Finley and Sharp, 2024). Extends the feedback-control view to vestibular and visual contributions. The recording is 1 hour 34 minutes long.
+
+{{< video https://www.youtube.com/watch?v=oF_kEXJJbjI title="IMSI Workshop on Sensory Feedback (Finley and Sharp, 2024)" >}}
+
+## Frequently asked questions
+
+{{< include ../_includes/faq-08.md >}}
+
+## Background reading
+
+Each entry lists an open-access location first where one was found, then the DOI.
+
+### Assigned reading
+
+{{< include ../_includes/readings-08-assigned.md >}}
+
+### Recommended background reading
+
+{{< include ../_includes/readings-08-background.md >}}

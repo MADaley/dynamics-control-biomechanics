@@ -51,9 +51,12 @@ website:
             href: modules/06-state-space-feedback.qmd
           - text: "7. Oscillators and CPGs"
             href: modules/07-oscillators-cpgs.qmd
-          - text: "8. Balance feedback (in preparation)"
-          - text: "9. Optimal control (in preparation)"
-          - text: "10. Capstone (in preparation)"
+          - text: "8. Balance feedback"
+            href: modules/08-balance-feedback.qmd
+          - text: "9. Optimal control"
+            href: modules/09-optimal-control.qmd
+          - text: "10. Capstone"
+            href: modules/10-capstone.qmd
       - text: "Answer keys"
         href: answer-keys.qmd
       - text: "About and license"

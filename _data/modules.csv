@@ -6,6 +6,6 @@ module,title,page,goal
 5,Biomechanical Templates: Passive Walking and Spring-Mass Running,05-gait-templates,Simulate two reduced gait templates and analyze a stride as a limit cycle.
 6,State-Space Representation and Feedback Control,06-state-space-feedback,"Convert a biomechanical ODE to state-space form, test which states are observable from different sensors, and stabilize an inverted pendulum."
 7,Coupled Oscillators and Central Pattern Generators,07-oscillators-cpgs,Build a CPG step by step and produce a two-leg rhythm.
-8,Sensorimotor Feedback Control of Balance,,"Reproduce a postural muscle response with a simple feedback model, then identify synergies in the output."
-9,Optimal Control and the Cost of Movement,,"Solve a trajectory-optimization problem by single shooting, using the ready-made IMSI activity."
-10,Capstone: Integrating Mechanics and Control,,"Present a comparison of feedforward, feedback, and combined control on the shared pendulum model $J\ddot{\theta} = -mgL\sin\theta - b\dot{\theta} + T(t)$, varying mass, length, and damping to test robustness to changing mechanical properties."
+8,Sensorimotor Feedback Control of Balance,08-balance-feedback,"Reproduce a postural muscle response with a simple feedback model, then identify synergies in the output."
+9,Optimal Control and the Cost of Movement,09-optimal-control,"Solve a trajectory-optimization problem by single shooting, using the ready-made IMSI activity."
+10,Capstone: Integrating Mechanics and Control,10-capstone,"Present a comparison of feedforward, feedback, and combined control on the shared pendulum model $J\ddot{\theta} = -mgL\sin\theta - b\dot{\theta} + T(t)$, varying mass, length, and damping to test robustness to changing mechanical properties."

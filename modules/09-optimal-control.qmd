@@ -1,0 +1,146 @@
+---
+title: "Module 9: Optimal Control and the Cost of Movement"
+subtitle: "Constrained optimization and single shooting"
+description: "Pose a movement as an optimization problem with decision variables, a cost and constraints, and solve a point-mass stopping problem by single shooting."
+---
+
+## Overview
+
+Instead of specifying a controller, specify a cost and let the optimizer find the control. This is the language of much of modern motor-control theory, and it connects the LQR of Module 6 to the energetic reasoning behind the capstone.
+
+Goal: solve a trajectory-optimization problem by single shooting, using the ready-made IMSI activity.
+
+After this module you can:
+
+- pose an optimization problem as decision variables, a cost and constraints;
+- solve a constrained optimization problem with `fmincon` (MATLAB) or `scipy.optimize.minimize` (Python);
+- set up single shooting: force nodes as decision variables, a simulation inside the constraint function, and conditions on the final state;
+- explain how the choice of cost changes the optimal force profile.
+
+| Part | What it involves | Time |
+|---|---|---|
+| Step 1: Prepare | One recorded workshop, three short lectures and one article to skim | The workshop recording is 1 hour 26 minutes long (about 2 hours with pauses); 26 minutes of lectures (about 40 minutes with pauses); about 20 minutes for the article |
+| Step 2: Activity | One code template in two steps, worked in MATLAB or Python, with discussion | 45 to 60 minutes of coding, plus discussion |
+
+: Parts of Module 9 {.striped}
+
+You need MATLAB with the Optimization Toolbox (tested with R2025b; the template calls `fmincon`) or Python 3 with NumPy, SciPy and Matplotlib (tested with Python 3.12). The Python version uses `scipy.optimize.minimize` with the SLSQP method, so it needs no toolbox. Both reach the same solution. The module uses numerical integration from Module 2 and LQR from Module 6.
+
+## Step 1: Prepare
+
+### Watch: Optimal Control and Reinforcement Learning
+
+IMSI workshop, Optimal Control and Reinforcement Learning (Hubicki, 2024): the main preparation, and the source of the activity. The recording is 1 hour 26 minutes long; with pauses, plan on about 2 hours. Hubicki sets up an optimization problem as decision variables, a cost and constraints, using a fence that must enclose the most area, and solves it with `fmincon`. He then poses the gas-pedal problem, a point mass that must stop at a target, and solves it by single shooting. At the end he compares single shooting with direct collocation. The `w09_optimal_control` template rebuilds both exercises, so coding along is optional. Note one difference for the discussion: the workshop's cost is the final time, with limits on the force, and the template's cost is the control effort over a fixed 3 s.
+
+{{< video https://www.youtube.com/watch?v=RmFdYEhDQ7s title="IMSI Workshop on Optimal Control (Hubicki, 2024)" >}}
+
+::: {.discuss}
+- In the fence problem, what are the decision variables, the cost and the constraint?
+:::
+
+### Watch: three lectures on state estimation
+
+Steve Brunton, [Control Bootcamp](https://www.youtube.com/playlist?list=PLMrJAkhIeNNR20Mz-VpzgfQs5zrYi085m), lectures 17, 18 and 22. The three videos run 26 minutes; plan on about 40 minutes.
+
+| Lecture | Title |
+|---|---|
+| 17 | [Full-State Estimation](https://www.youtube.com/watch?v=MZJMi-6_4UU) |
+| 18 | [The Kalman Filter](https://www.youtube.com/watch?v=s_9InuQAx-g) |
+| 22 | [Linear Quadratic Gaussian (LQG)](https://www.youtube.com/watch?v=H4_hFazBGxU) |
+
+: Assigned lectures from Control Bootcamp {.striped}
+
+In lecture 17 Brunton builds an estimator: a copy of the model that predicts the state, corrected by the difference between the measured and the predicted sensor signals. In lecture 18 he introduces the Kalman filter, whose correction gain is optimal for given levels of disturbance and sensor noise, and in lecture 22 he joins that estimator to the LQR of Module 6. Ryu and Kuo (2021) propose this structure for the CPG, an idea taken up at the end of this module and tested in Module 10.
+
+### Read: the cost of walking
+
+Skim Kuo (2002), [Energetics of actively powered locomotion using the simplest walking model](https://doi.org/10.1115/1.1427703), again with an energetic eye: the simplest walking model predicts a metabolic cost of transport, an optimal-control result about the cost of movement rather than a fixed controller. About 20 minutes.
+
+## Step 2: Activity, constrained optimization and single shooting
+
+### The two problems
+
+The fence problem: choose the width $w$ and height $h$ of a rectangle to maximize the area $w h$ with the perimeter fixed at $P = 20$,
+
+$$
+\min_{w,\,h}\ -w\,h \quad \text{subject to} \quad 2\,(w + h) = P, \quad w \ge 0,\ h \ge 0 .
+$$
+
+The stopping problem: a point mass with $m = 1$ and state $[x,\ \dot{x}]$ obeys $\ddot{x} = F(t)$. The force is set at $N = 8$ nodes, equally spaced over a fixed time $T_f = 3\ \mathrm{s}$, and interpolated linearly between them. The optimizer chooses the node values $F_k$ to minimize the control effort, with the mass starting at rest at $x = 0$ and required to stop at the target $x = 1$:
+
+$$
+\min_{F_1,\dots,F_N}\ \sum_{k=1}^{N} F_k^2 \quad \text{subject to} \quad x(T_f) = 1, \quad \dot{x}(T_f) = 0, \quad |F_k| \le 5 .
+$$
+
+Each evaluation of the constraints integrates the equation of motion with the adaptive solver from Module 2. This is single shooting, the entry point to trajectory optimization.
+
+### Get the templates
+
+{{< include ../_includes/downloads-09.md >}}
+
+### Work through `w09_optimal_control`
+
+::: {.step}
+Step 1, warm-up: constrained optimization (the "fence" problem).
+
+- Do: fill in the solver call, then run.
+- Look for: the printed `w` and `h`. Why is a square optimal?
+:::
+
+::: {.step}
+Step 2, the dynamic problem: choose forces so a point mass stops at a target.
+
+- Do: fill in the solver call that chooses the `N` force nodes, then run.
+- Look for: the force profile (push, then brake) and the printed final position, final speed, control effort and force nodes. Why are the first and last nodes smaller than their neighbors?
+:::
+
+![Example output of Step 2.](../figures/09/w09_optimal_control_fig1.png){fig-alt="Three panels against time from 0 to 3 seconds. Top: the position rises along an S-shaped curve from 0 to the target of 1, marked by a dotted line, and is level at 3 seconds. Middle: the velocity rises from 0 to a peak of about 0.53 at 1.5 seconds and returns to 0 at 3 seconds. Bottom: the eight force nodes, joined by straight lines, start at 0.38, rise to 0.61 at the second node, decrease in equal steps through zero to -0.61 at the seventh node and end at -0.38."}
+
+Making the final time a decision variable, as in the workshop, is an extension.
+
+### Check your work
+
+Both languages print:
+
+```text
+Fence: w=5.000, h=5.000 (a square is optimal), area=25.000
+Final position=1.0000 (target 1.00), final speed=0.0000
+Control effort (sum of squared force nodes)=1.3166
+Force nodes: 0.383 0.605 0.363 0.121 -0.121 -0.363 -0.605 -0.383
+```
+
+The complete code is on the [answer-key page](../answer-keys.qmd#module-9).
+
+::: {.discuss}
+LQR (Module 6) was optimal control with a quadratic cost solved in closed form; this is the general, numerical version.
+
+- What does a choice of cost (effort, time, accuracy) assume about what the nervous system minimizes?
+- Where does the push-off cost of Kuo (2002) fit?
+
+Compare the two car problems: in the workshop the cost is the final time, and the optimal force switches between its limits (bang-bang); in the template the cost is the control effort, and the force ramps from push to brake.
+
+- Why does each cost lead to its force profile?
+
+Ryu and Kuo (2021) propose that a CPG can be read as the optimal state estimator inside such a controller (the estimator of Brunton lectures 17, 18 and 22). Module 10 tests this idea on a pendulum.
+:::
+
+## Supporting resources
+
+- IMSI workshop, So You Want to Simulate Movement (Hubicki, 2026): the second IMSI workshop by Hubicki, moving from the simulation basics of the 2025 session into optimal-control and trajectory-optimization tooling. [Recording on YouTube](https://www.youtube.com/watch?v=NjUxmHTegy4), 1 hour 27 minutes long.
+- [CMU 16-745, Optimal Control](https://optimalcontrol.ri.cmu.edu/lectures/): a more rigorous graduate treatment for anyone who wants depth.
+
+## Frequently asked questions
+
+{{< include ../_includes/faq-09.md >}}
+
+## Background reading
+
+Each entry lists an open-access location first where one was found, then the DOI.
+
+### Assigned reading
+
+{{< include ../_includes/readings-09-assigned.md >}}
+
+### Recommended background reading
+
+{{< include ../_includes/readings-09-background.md >}}
