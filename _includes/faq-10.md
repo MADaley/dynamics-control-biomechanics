@@ -28,7 +28,7 @@ Growth, fatigue and injury all change the mechanics of the body. A plausible imp
 <details class="faq">
 <summary>Does a controller have to correct every deviation from the target rhythm?</summary>
 
-No. The passive mechanics of the limb remove part of a deviation with no action from the controller. A hanging pendulum with damping is passively stable: under feedforward control alone, a small deviation $e$ from the target rhythm obeys approximately $J\ddot{e} + b\dot{e} + mgLe = 0$, the equation of a damped oscillator. For light damping, the deviation decays with time constant $2J/b$, so gravity and damping return the limb toward the rhythm after a brief disturbance.
+No. The passive mechanics of the limb remove part of a deviation with no action from the controller. A hanging pendulum with damping is passively stable: under feedforward control alone, a small deviation $e$ from the target rhythm approximately satisfies $J\ddot{e} + b\dot{e} + mgLe = 0$, the equation of a damped oscillator. For light damping, the deviation decays with time constant $2J/b$, so gravity and damping return the limb toward the rhythm after a brief disturbance.
 
 Feedback becomes necessary when this passive decay is too slow for the task, or when the mechanics are passively unstable. An inverted pendulum, the usual simple model of standing balance, is the standard example: gravity makes a small deviation from upright grow.
 

@@ -149,7 +149,7 @@ Step 4, compare the states over time (position and velocity).
 Step 5, where Forward Euler becomes unstable (stability depends on step size).
 
 - Do: run; then change `zeta` in Step 0, rerun Steps 0 to 5, and compare the new `h_max` with the four panels.
-- Look for: which panel's `h` sits on the stability boundary `h_max`, and what does its trace do there?
+- Look for: which panel's `h` equals the stability limit `h_max`, and what happens to the amplitude of its trace?
 :::
 
 ![Example output of Step 5 with the starting parameters.](../figures/02/w02_integrators_fig2.png){fig-alt="Four panels of position against time from Forward Euler at four step sizes, under the title Forward Euler: stable only for h less than h max = 0.040 s. At h = 0.005 s the oscillation decays to near zero by 2 s. At h = 0.020 s it decays more slowly. At h = 0.040 s the amplitude stays at about 1 m for the whole run. At h = 0.100 s the amplitude grows to tens of meters."}

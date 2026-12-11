@@ -66,7 +66,7 @@ for i=1:3
 end
 ylabel(axth,'\theta (rad)'); title(axth,'State: a heavy angle weight returns fastest; a heavy velocity weight, slowest');
 legend(axth,names,'Location','best','Box','off'); S.apply(axth);
-xlabel(axu,'time (s)'); ylabel(axu,'control torque u'); title(axu,'Input: the heavy angle weight demands the most torque');
+xlabel(axu,'time (s)'); ylabel(axu,'control torque u'); title(axu,'Input: the heavy angle weight requires the most torque');
 S.apply(axu);
 
 % ===================== EQUATION OF MOTION (closed loop) =====================

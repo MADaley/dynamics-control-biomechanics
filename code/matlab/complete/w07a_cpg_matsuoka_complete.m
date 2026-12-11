@@ -20,7 +20,7 @@ S = daleyStyle();
 %% Step 1: two coupled phase oscillators lock in phase
 % Do: fill in coupled_phase_eom (at the bottom), then run.
 % Look for: does the phase difference keep drifting or settle? Compare each K with the printed threshold.
-% The phase difference dphi = theta2 - theta1 obeys dphi' = (w2 - w1) - 2K sin(dphi),
+% The phase difference dphi = theta2 - theta1 satisfies dphi' = (w2 - w1) - 2K sin(dphi),
 % so the pair locks once 2K >= |w2 - w1|, at sin(dphi*) = (w2 - w1)/(2K).
 w1=1.0; w2=1.2; Kvals=[0 0.05 0.2];
 opts=odeset('RelTol',1e-7,'AbsTol',1e-9);                % same tolerances as the Python version
@@ -38,7 +38,7 @@ fprintf('Locking threshold K* = |w2 - w1|/2 = %.2f. Predicted locked difference 
 
 %% Step 2: a single two-neuron Matsuoka oscillator (states over time)
 % Do: fill in matsuoka_eom (at the bottom), then run; the parameter table at the end of the step runs on its own.
-% Look for: the two neurons take turns (a half-center rhythm); then read the table.
+% Look for: the two neurons alternate (a half-center rhythm); then read the table.
 tau1=1; tau2=2; a=2.5; bb=2.5; c=1;   % rise, adaptation, inhibition, fatigue, tonic drive
 [t,Sm]=ode45(@(t,s) matsuoka_eom(t,s,tau1,tau2,a,bb,c),linspace(0,40,3000),[0.1 0 -0.1 0],opts);
 y1=max(0,Sm(:,1)); y2=max(0,Sm(:,3));

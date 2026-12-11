@@ -12,7 +12,7 @@ Feedforward control is the broader category: any motor command issued independen
 
 In a phase-amplitude oscillator, frequency and amplitude are explicit parameters: the phase (position within the cycle) advances at a set frequency $\nu$ and the amplitude $r$ converges to a set value $R$. When $\nu$ or $R$ changes, the output follows smoothly. A robot can change speed or gait through few command signals, as reviewed by Ijspeert (2008). This form gives no information about how neurons generate the rhythm.
 
-A Matsuoka oscillator models that mechanism: two neurons inhibit each other and fatigue, so they take turns. Frequency and amplitude emerge from the neuron parameters: the period scales with the time constants $\tau_1$ and $\tau_2$ when both are scaled together, and the output amplitude is proportional to the tonic drive $c$. The inhibition weight $a$ and fatigue weight $b$ determine whether the pair oscillates; with inhibition too strong, one neuron stays on.
+A Matsuoka oscillator models that mechanism: two neurons inhibit each other and fatigue, so they alternate. Frequency and amplitude emerge from the neuron parameters: the period scales with the time constants $\tau_1$ and $\tau_2$ when both are scaled together, and the output amplitude is proportional to the tonic drive $c$. The inhibition weight $a$ and fatigue weight $b$ determine whether the pair oscillates; with inhibition too strong, one neuron stays on.
 
 </details>
 

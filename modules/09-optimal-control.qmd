@@ -66,7 +66,7 @@ $$
 \min_{w,\,h}\ -w\,h \quad \text{subject to} \quad 2\,(w + h) = P, \quad w \ge 0,\ h \ge 0 .
 $$
 
-The stopping problem: a point mass with $m = 1$ and state $[x,\ \dot{x}]$ obeys $\ddot{x} = F(t)$. The force is set at $N = 8$ nodes, equally spaced over a fixed time $T_f = 3\ \mathrm{s}$, and interpolated linearly between them. The optimizer chooses the node values $F_k$ to minimize the control effort, with the mass starting at rest at $x = 0$ and required to stop at the target $x = 1$:
+The stopping problem: a point mass with $m = 1$ and state $[x,\ \dot{x}]$ has the equation of motion $\ddot{x} = F(t)$. The force is set at $N = 8$ nodes, equally spaced over a fixed time $T_f = 3\ \mathrm{s}$, and interpolated linearly between them. The optimizer chooses the node values $F_k$ to minimize the control effort, with the mass starting at rest at $x = 0$ and required to stop at the target $x = 1$:
 
 $$
 \min_{F_1,\dots,F_N}\ \sum_{k=1}^{N} F_k^2 \quad \text{subject to} \quad x(T_f) = 1, \quad \dot{x}(T_f) = 0, \quad |F_k| \le 5 .

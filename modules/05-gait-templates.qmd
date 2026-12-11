@@ -150,7 +150,7 @@ In the map for $\omega^2$ the slope is $\cos^2 2\alpha$.
 
 - What makes this passive gait self-stable?
 - What does that slope indicate about a small error in speed?
-- Why does a longer step lose a larger fraction of the wheel's energy at each collision?
+- Why is a larger fraction of the wheel's energy lost at each collision when the step is longer?
 :::
 
 ## Step 3: Activity 2, the spring-mass hopper

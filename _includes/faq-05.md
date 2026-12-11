@@ -17,7 +17,7 @@ A wheel that keeps rolling converges to one steady rolling speed, a limit cycle 
 </details>
 
 <details class="faq">
-<summary>Why do shorter steps lose less energy at each collision?</summary>
+<summary>Why is less energy lost at each collision when the steps are shorter?</summary>
 
 A shorter step turns the center-of-mass velocity through a smaller angle at foot contact. The velocity is perpendicular to the pivoting stance leg, so at contact it must turn through the angle between the legs, $2\alpha$. In the rimless wheel only the component along the new direction remains: $\omega^+ = \omega^- \cos(2\alpha)$, so the collision loss is a fraction $\sin^2(2\alpha)$ of the kinetic energy, complete at 90 degrees between the legs.
 

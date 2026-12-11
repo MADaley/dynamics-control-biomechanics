@@ -127,9 +127,9 @@ axv.set_xlabel("time (s)")
 axv.set_ylabel("velocity dx/dt (m/s)")
 fig.tight_layout()
 
-# %% Step 5: where Forward Euler blows up (stability depends on step size)
+# %% Step 5: where Forward Euler becomes unstable (stability depends on step size)
 # Do: run; then change zeta in Step 0, rerun Steps 0 to 5, and compare the new h_max with the four panels.
-# Look for: which panel's h sits on the stability boundary h_max, and what does its trace do there?
+# Look for: which panel's h equals the stability limit h_max, and what happens to the amplitude of its trace?
 # Each Euler step multiplies a mode with eigenvalue lambda by (1 + h*lambda). The mode
 # decays only if |1 + h*lambda| < 1, that is h < -2*Re(lambda)/|lambda|^2 for every lambda.
 lam = np.linalg.eigvals(A)

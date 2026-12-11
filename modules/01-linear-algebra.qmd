@@ -102,7 +102,7 @@ Step 1, what does a 2x2 matrix do to space?
 Step 2, eigendecomposition of a joint-space inertia matrix.
 
 - Do: write `M11`, `M12` and `M22` from the formulas above and assemble `M`; run; then change `q2` and rerun.
-- Look for: how many times larger is the larger eigenvalue? Which joint dominates the cheap direction?
+- Look for: how many times larger is the larger eigenvalue? Which joint dominates the direction of least inertia?
 :::
 
 ::: {.discuss}

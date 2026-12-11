@@ -91,7 +91,7 @@ def phase_diff_deg(t, mA, mB):
 # %% Step 1: two coupled phase oscillators lock in phase
 # Do: fill in coupled_phase_eom (in the Setup cell), then run.
 # Look for: does the phase difference keep drifting or settle? Compare each K with the printed threshold.
-# The phase difference dphi = theta2 - theta1 obeys dphi' = (w2 - w1) - 2K sin(dphi),
+# The phase difference dphi = theta2 - theta1 satisfies dphi' = (w2 - w1) - 2K sin(dphi),
 # so the pair locks once 2K >= |w2 - w1|, at sin(dphi*) = (w2 - w1)/(2K).
 w1, w2 = 1.0, 1.2
 Kvals = [0, 0.05, 0.2]
@@ -111,7 +111,7 @@ print("Locking threshold K* = |w2 - w1|/2 = %.2f. Predicted locked difference at
 
 # %% Step 2: a single two-neuron Matsuoka oscillator (states over time)
 # Do: fill in matsuoka_eom (in the Setup cell), then run; the parameter table at the end of the step runs on its own.
-# Look for: the two neurons take turns (a half-center rhythm); then read the table.
+# Look for: the two neurons alternate (a half-center rhythm); then read the table.
 tau1, tau2, a, bb, c = 1, 2, 2.5, 2.5, 1   # rise, adaptation, inhibition, fatigue, tonic drive
 s = solve_ivp(lambda t, y: matsuoka_eom(t, y, tau1, tau2, a, bb, c), [0, 40],
               [0.1, 0, -0.1, 0], t_eval=np.linspace(0, 40, 3000), rtol=1e-7, atol=1e-9)

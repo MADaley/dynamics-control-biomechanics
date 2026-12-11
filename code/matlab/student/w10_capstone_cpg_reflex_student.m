@@ -5,7 +5,7 @@
 % Reproduces, in the simplest model, the Ryu & Kuo (2021) trade-off. All three
 % controllers try to hold the same target rhythm theta_ref(t):
 %   * CPG (pure feedforward): the exact inverse-dynamics torque that produces
-%     theta_ref with no noise (an idealized, well-tuned CPG, blind to the state);
+%     theta_ref with no noise (an idealized, well-tuned CPG that receives no state information);
 %   * Reflex (pure feedback): a PD correction toward theta_ref from the measured
 %     (noisy) state;
 %   * Combined: the feedforward plus a modest amount of feedback.
@@ -21,7 +21,7 @@
 % Step 3 adds a third test: the plant's mechanics change while every controller
 % keeps the nominal model, an error the feedforward CPG cannot correct.
 % Sensor noise is band-limited to the movement timescale (proprioceptive noise
-% is low-frequency), the regime where feedback actually chases it.
+% is low-frequency), the regime where the feedback torque follows it.
 %
 % The pendulum equation of motion is the local function pendulum_torque_eom.
 % Figures use daleyStyle.m. Two matched versions exist (complete / student).
@@ -95,7 +95,7 @@ xlabel('time (s)'); sgtitle('Nominal: all three hold the target rhythm (grey dot
 %% Step 2: process noise vs sensor noise, and where each vulnerability shows up
 % Do: run.
 % Look for: process noise shows in the motion (panel 1); sensor noise shows in the command (panel 3)
-% more than in the motion (panel 2). Which controller is hurt by which noise? The printed table gives
+% more than in the motion (panel 2). Which controller is affected most by which noise? The printed table gives
 % each controller's RMS tracking error under each noise and how much sensor noise changes its command.
 figure('Name','Robustness: process noise vs sensor noise'); colororder(S.order);
 

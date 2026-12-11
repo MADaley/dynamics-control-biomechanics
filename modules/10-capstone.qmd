@@ -6,7 +6,7 @@ description: "One pendulum driven by a feedforward CPG, a feedback reflex and th
 
 ## Overview
 
-One comparison study that uses the whole toolkit. Drive a single pendulum three ways, with a feedforward CPG, a feedback reflex, and a tuned combination of the two, and find out which survives noise and changing mechanics. This reproduces, in the simplest possible model, the central result of Ryu and Kuo (2021).
+One comparison study that uses the whole toolkit. Drive a single pendulum three ways, with a feedforward CPG, a feedback reflex, and a tuned combination of the two, and find out which one tolerates noise and changing mechanics. This reproduces, in the simplest possible model, the central result of Ryu and Kuo (2021).
 
 Goal: present a comparison of feedforward, feedback, and combined control on the shared pendulum model $J\ddot{\theta} = -mgL\sin\theta - b\dot{\theta} + T(t)$, varying mass, length, and damping to test robustness to changing mechanical properties.
 
@@ -32,7 +32,7 @@ You need MATLAB (tested with R2025b; this module uses no toolboxes) or Python 3 
 
 ### Read: an optimality principle for central pattern generators
 
-Ryu and Kuo (2021), [An optimality principle for locomotor central pattern generators](https://doi.org/10.1038/s41598-021-91714-1) (open access). Read the abstract, Figure 1, and the section on why pure feedforward and pure feedback are both susceptible to noise. The insight: a pure CPG (feedforward) is vulnerable to environmental disturbance, a pure reflex (feedback) is vulnerable to sensor noise, and a tuned combination set by the noise ratio beats either extreme. Reference code is public at [hansolxryu/CPG_biped_walker_Ryu_Kuo](https://github.com/hansolxryu/CPG_biped_walker_Ryu_Kuo).
+Ryu and Kuo (2021), [An optimality principle for locomotor central pattern generators](https://doi.org/10.1038/s41598-021-91714-1) (open access). Read the abstract, Figure 1, and the section on why pure feedforward and pure feedback are both susceptible to noise. The insight: a pure CPG (feedforward) is vulnerable to environmental disturbance, a pure reflex (feedback) is vulnerable to sensor noise, and a tuned combination set by the noise ratio performs better than either extreme. Reference code is public at [hansolxryu/CPG_biped_walker_Ryu_Kuo](https://github.com/hansolxryu/CPG_biped_walker_Ryu_Kuo).
 
 ## Step 2: Activity 1, feedforward, feedback and combined control
 
@@ -48,7 +48,7 @@ where $L_p$ is the distance from the pivot to the center of mass and $J$ is the 
 
 The three controllers:
 
-1. Pure CPG (feedforward): the exact inverse-dynamics torque of the target rhythm, computed from the nominal mass, length, damping, and inertia: an idealized CPG, perfectly tuned and blind to the pendulum state,
+1. Pure CPG (feedforward): the exact inverse-dynamics torque of the target rhythm, computed from the nominal mass, length, damping, and inertia: an idealized CPG, perfectly tuned, that receives no information about the pendulum state,
    $T_{\mathrm{ff}}(t) = J\,\ddot{\theta}_{\mathrm{ref}} + b\,\dot{\theta}_{\mathrm{ref}} + m g L_p \sin\theta_{\mathrm{ref}}$.
 2. Pure reflex (feedback): a PD law that tracks the target rhythm from the measured (noisy) state $\theta_m$, $\dot{\theta}_m$,
    $T = -L_r\,e$ with $e = k_p\,(\theta_m - \theta_{\mathrm{ref}}) + k_d\,(\dot{\theta}_m - \dot{\theta}_{\mathrm{ref}})$.
@@ -88,7 +88,7 @@ Step 1, nominal behaviour (no noise): all three hold the rhythm.
 Step 2, process noise vs sensor noise, and where each vulnerability shows up.
 
 - Do: run.
-- Look for: process noise shows in the motion (panel 1); sensor noise shows in the command (panel 3) more than in the motion (panel 2). Which controller is hurt by which noise? The printed table gives each controller's RMS tracking error under each noise and how much sensor noise changes its command.
+- Look for: process noise shows in the motion (panel 1); sensor noise shows in the command (panel 3) more than in the motion (panel 2). Which controller is affected most by which noise? The printed table gives each controller's RMS tracking error under each noise and how much sensor noise changes its command.
 :::
 
 ![Example output of Step 2.](../figures/10/w10_capstone_cpg_reflex_fig2.png){fig-alt="Three panels against time from 0 to 12 seconds, each with traces for the three controllers. Top, angle under process noise: the CPG trace departs from the reference by up to about 0.1 rad, and the Reflex and Combined traces stay on the reference. Middle, angle under sensor noise: all three traces stay near the reference. Bottom, torque command under sensor noise: the CPG command is a smooth sine wave, the Reflex command fluctuates rapidly between about -1 and 1 N m, and the Combined command fluctuates with about half that range."}
@@ -185,7 +185,7 @@ The total cost is lowest at an intermediate gain, the Ryu and Kuo (2021) result 
 Present your comparison with one or two figures.
 
 ::: {.discuss}
-- Which controller wins under which conditions, and why?
+- Which controller performs best under which conditions, and why?
 :::
 
 ::: {.discuss}

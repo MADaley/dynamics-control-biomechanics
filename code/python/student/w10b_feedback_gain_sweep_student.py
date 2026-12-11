@@ -10,9 +10,9 @@ error plus control effort) is minimized at an INTERMEDIATE gain.
 
 The task is to track a desired rhythm theta_ref(t). The controller blends:
   * a feedforward "internal model": the exact inverse dynamics that would produce
-    theta_ref with no noise (the CPG analogue, blind to disturbances);
+    theta_ref with no noise (the CPG analogue, which receives no information about disturbances);
   * sensory feedback of gain L: a PD correction toward theta_ref computed from the
-    NOISY measured state (so it chases sensor noise, which costs effort).
+    NOISY measured state (so it follows sensor noise, which costs effort).
 
 Two modeling choices make the trade-off appear at realistic gains: process noise
 is a broadband disturbance torque (feedback rejects its low-frequency part), and
@@ -167,7 +167,7 @@ ax.plot(gains, costBoth, "-.^", color=TEAL, lw=1.8, ms=3, label="both (total cos
 ax.plot(Lopt, cmin, "*", color=ORANGE, mfc=ORANGE, ms=16, label="optimal L")
 ax.set_xlabel("feedback gain L")
 ax.set_ylabel("cost (tracking error + control effort)")
-ax.set_title("Feedforward loses to process noise; feedback loses to sensor noise; best is intermediate")
+ax.set_title("Process noise raises the cost at low gain; sensor noise raises it at high gain")
 ax.legend(loc="upper center")
 
 # %% Step 3: what the two extremes cost (drift at low gain, effort at high gain)
@@ -190,7 +190,7 @@ a2.plot(tvec, tH, "-", color=MAGENTA, lw=1.0, label="L large")   # large gain fi
 a2.plot(tvec, tO, "-", color=TEAL, lw=1.0, label="L = $L_{opt}$")
 a2.set_xlabel("time (s)")
 a2.set_ylabel("feedback torque")
-a2.set_title("Command: high gain chases sensor noise, so its control effort is large and jittery")
+a2.set_title("Command: at high gain the feedback torque follows sensor noise (large, jittery effort)")
 a2.legend(loc="center left", bbox_to_anchor=(1.01, 0.5))
 fig.tight_layout()
 

@@ -91,7 +91,7 @@ Step 2, reconstruct muscle activity as delayed CoM feedback.
 Step 3, synergies in the multi-muscle response (SVD, from Module 1).
 
 - Do: run. The five-muscle data set is built from two synergies plus noise.
-- Look for: how many components carry the variance, and why that number is guaranteed for these data.
+- Look for: how many components account for the variance, and why that number is guaranteed for these data.
 :::
 
 ![Example output of Step 3.](../figures/08/w08_balance_feedback_fig2.png){fig-alt="Bar chart of the fraction of variance explained by each of five components. The first bar is 0.78, the second 0.22, and the third to fifth are near zero."}

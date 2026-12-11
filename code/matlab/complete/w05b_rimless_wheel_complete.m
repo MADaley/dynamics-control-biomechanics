@@ -58,7 +58,7 @@ end
 % Do: run; nothing to fill in.
 % Look for: where does the return map cross the identity line? Does the speed approach that point with each step?
 % The return map samples the speed once per step, just after each collision (a Poincare
-% section). A fixed point omega* satisfies omega(n+1) = omega(n): it sits on the identity line.
+% section). A fixed point omega* satisfies omega(n+1) = omega(n): it lies on the identity line.
 wPrev=[omega0; omegas(1:end-1)];       % speed entering each step (the first one is omega0)
 figure('Name','Rimless wheel: convergence to steady rolling','Units','inches','Position',[1 1 13 4]);   % matplotlib figsize (13, 4)
 a1=subplot(1,3,1);

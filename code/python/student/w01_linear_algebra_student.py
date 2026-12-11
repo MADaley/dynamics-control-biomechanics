@@ -59,7 +59,7 @@ ax.legend(loc="best")
 
 # %% Step 2: Eigen-decomposition of a joint-space inertia matrix
 # Do: write M11, M12 and M22 from the formulas below and assemble M; run; then change q2 and rerun.
-# Look for: how many times larger is the larger eigenvalue? Which joint dominates the cheap direction?
+# Look for: how many times larger is the larger eigenvalue? Which joint dominates the direction of least inertia?
 # Two-link planar arm. The configuration-space inertia (mass) matrix M(q)
 # says how hard it is to accelerate each joint in a given posture.
 # Link masses m1, m2; upper-arm length l1; joint-to-center-of-mass distances
@@ -76,7 +76,7 @@ print("Inertia eigenvalues: %.4f, %.4f" % (evals[0], evals[1]))
 print("Eigenvectors (columns) are the joint-space directions of least/most inertia:")
 for row in V:
     print("  %8.4f  %8.4f" % tuple(row))       # one row of V per line
-# The eigenvector with the smaller eigenvalue is the "cheap" direction to accelerate.
+# The eigenvector with the smaller eigenvalue is the direction of least inertia.
 
 # %% Step 3: The SVD finds movement primitives (muscle synergies) in data
 # Do: center the data (given), fill in the SVD and the variance fractions, and run.
@@ -113,7 +113,7 @@ ax2.set_xticks(comp)
 ax2.set_ylim(0, 1.02)
 ax2.set_xlabel("number of components")
 ax2.set_ylabel("cumulative fraction of variance")
-ax2.set_title("Two components capture most of the variance")
+ax2.set_title("Two components account for most of the variance")
 fig.tight_layout()
 print("Variance explained, first three components: %.2f  %.2f  %.2f" % tuple(varExpl[:3]))
 print("Components needed to reach 95 percent of the variance: %d (cumulative %.2f)" % (n95, cumExpl[n95 - 1]))

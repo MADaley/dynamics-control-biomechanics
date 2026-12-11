@@ -138,7 +138,7 @@ axth.set_title("State: a heavy angle weight returns fastest; a heavy velocity we
 axth.legend(names, loc="best")
 axu.set_xlabel("time (s)")
 axu.set_ylabel("control torque u")
-axu.set_title("Input: the heavy angle weight demands the most torque")
+axu.set_title("Input: the heavy angle weight requires the most torque")
 fig.tight_layout()
 
 finish("w06_statespace_lqr")

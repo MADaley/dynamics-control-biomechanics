@@ -35,7 +35,7 @@ A computer needs only the equations of motion to draw the vector field. The Jaco
 </details>
 
 <details class="faq">
-<summary>What do the real and imaginary parts of an eigenvalue say about a fixed point?</summary>
+<summary>What do the real and imaginary parts of an eigenvalue indicate about a fixed point?</summary>
 
 Near a fixed point, small deviations evolve as sums of terms $e^{\lambda t}$, where each $\lambda = \alpha \pm i\beta$ is an eigenvalue of the Jacobian at that point. The real part $\alpha$ sets growth or decay: a deviation shrinks when $\alpha$ is negative and grows when $\alpha$ is positive. The imaginary part $\beta$ is the angular frequency of oscillation, since $e^{i\beta t} = \cos\beta t + i\sin\beta t$. A fixed point is stable when every eigenvalue (every pole, in control engineering terms) has a negative real part.
 

@@ -4,7 +4,7 @@ Course: Mathematical & Computational Foundations for Dynamical Systems,
 -------------------------------------------------------------------------
 A Hopf-type oscillator written directly in phase and amplitude (not Cartesian
 x-y), the form Ijspeert uses for locomotor CPGs (Ijspeert et al. 2007, Science;
-Ijspeert 2008 review). The phase carries the rhythm and the amplitude is a
+Ijspeert 2008 review). The phase sets the timing of the rhythm and the amplitude is a
 separately controlled state that critically damps to a set value R:
 
     theta' = 2*pi*nu
@@ -66,7 +66,7 @@ def hopf_pair_eom(t, s, a, R, nu, w, Delta):
     return np.array([dth1, rd1, drd1, dth2, rd2, drd2])
 
 
-# %% Step 1: a single oscillator -- amplitude converges to R, phase carries the rhythm
+# %% Step 1: a single oscillator -- amplitude converges to R, phase advances at the set frequency
 # Do: before the meeting, run the complete version and look at the figures; the fill-ins are optional.
 # Look for: r rises to R and stays there, and the phase portrait spirals out to a circle of radius R.
 a, R, nu = 8, 1.0, 1.0                     # convergence rate, amplitude, frequency (Hz)

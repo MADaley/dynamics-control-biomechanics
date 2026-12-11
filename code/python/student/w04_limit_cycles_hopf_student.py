@@ -87,7 +87,7 @@ fig.tight_layout()
 # Do: fill in hopf_polar_eom (in the Setup cell), then run.
 # Look for: at which mu do the inside and outside starts end on the same circle, and what is its radius?
 # Polar form:  r' = mu*r - r^3,  theta' = omega. For mu > 0 a limit cycle of
-# radius sqrt(mu) is born. Integrate in (r,theta), then plot in x-y.
+# radius sqrt(mu) appears. Integrate in (r,theta), then plot in x-y.
 omega = 1.0
 muvals = [-0.5, 0, 0.25, 1.0]
 fig, axes = plt.subplots(2, 2, num="Hopf bifurcation", figsize=(8, 7))
@@ -100,7 +100,7 @@ for mu, ax in zip(muvals, axes.ravel()):
     ax.set_xlabel("x")
     ax.set_ylabel("y")
     ax.set_title(r"$\mu$ = %.2f" % mu)
-fig.suptitle(r"Supercritical Hopf: a limit cycle of radius $\sqrt{\mu}$ is born at $\mu$ = 0")
+fig.suptitle(r"Supercritical Hopf: a limit cycle of radius $\sqrt{\mu}$ appears at $\mu$ = 0")
 fig.tight_layout()
 
 # %% Step 4: the amplitude r(t) as a state over time (convergence to sqrt(mu))
@@ -120,7 +120,7 @@ ax.set_title(r"Amplitude converges to $\sqrt{\mu}$ from inside and outside the c
 
 # %% Step 5: the Hopf bifurcation diagram (steady amplitude versus mu)
 # Do: run; nothing to fill in. Each mu is simulated from r0 = 1.5 out to t = 200.
-# Look for: do the simulated amplitudes fall on the stable branches? Why does the point at mu = 0 sit above zero?
+# Look for: do the simulated amplitudes fall on the stable branches? Why is the point at mu = 0 above zero?
 # The steady states of r' = mu*r - r^3 are r = 0 and r = sqrt(mu). The branch r = 0 is
 # stable for mu < 0 and unstable for mu > 0; the branch r = sqrt(mu) (the limit cycle)
 # exists and is stable for mu > 0.

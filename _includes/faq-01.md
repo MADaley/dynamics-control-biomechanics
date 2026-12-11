@@ -19,7 +19,7 @@ A second route, which returns the same components, computes the eigenvectors and
 <details class="faq">
 <summary>How should the data matrix be arranged for PCA, and what kinds of variables can go in?</summary>
 
-Put each observation in a row and each variable in a column, the layout that MATLAB `pca` expects. An observation can be a time sample, a stride, a trial, an individual or a species, and a variable can be a joint angle, an EMG channel, a morphometric trait or a clinical score. In the course template, the rows are time samples and the columns are eight EMG channels. The layout matters because PCA subtracts the mean of each column: a transposed matrix is centered along the other dimension and returns a different decomposition.
+Put each observation in a row and each variable in a column, the layout that MATLAB `pca` requires. An observation can be a time sample, a stride, a trial, an individual or a species, and a variable can be a joint angle, an EMG channel, a morphometric trait or a clinical score. In the course template, the rows are time samples and the columns are eight EMG channels. The layout matters because PCA subtracts the mean of each column: a transposed matrix is centered along the other dimension and returns a different decomposition.
 
 Pool all individuals, trials and conditions in one matrix so that every observation is expressed in the same components. Labels such as individual and speed stay outside the matrix and are used afterward to compare the scores. PCA assumes continuous variables; multiple correspondence analysis is the counterpart for categorical variables.
 

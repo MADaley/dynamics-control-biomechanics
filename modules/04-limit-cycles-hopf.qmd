@@ -121,7 +121,7 @@ Step 4, the amplitude r(t) as a state over time (convergence to sqrt(mu)).
 Step 5, the Hopf bifurcation diagram (steady amplitude versus `mu`).
 
 - Do: run; nothing to fill in. Each `mu` is simulated from `r0 = 1.5` out to `t = 200`.
-- Look for: do the simulated amplitudes fall on the stable branches? Why does the point at `mu = 0` sit above zero?
+- Look for: do the simulated amplitudes fall on the stable branches? Why is the point at `mu = 0` above zero?
 :::
 
 ![Example output of Step 5.](../figures/04/w04_limit_cycles_hopf_fig5.png){fig-alt="Bifurcation diagram of steady amplitude r against mu from -0.5 to 1. A thick line marks the stable branches from theory: r = 0 for mu below 0, and r equal to the square root of mu for mu above 0, rising to 1 at mu = 1. A dotted line marks the unstable branch r = 0 for mu above 0. Dots for the simulated amplitude at t = 200 lie on the stable branches, except the dot at mu = 0, which is slightly above zero."}

@@ -84,7 +84,7 @@ fig.tight_layout()
 
 # %% Step 3: synergies in the multi-muscle response (SVD, from Week 1)
 # Do: run. The five-muscle data set is built from two synergies plus noise.
-# Look for: how many components carry the variance, and why that number is guaranteed for these data.
+# Look for: how many components account for the variance, and why that number is guaranteed for these data.
 rng = np.random.default_rng(0)
 W = np.array([[1, 0.2], [0.8, 0.3], [0.2, 1], [0.1, 0.9], [0.5, 0.5]]).T   # 2 synergies x 5 muscles
 temporal = np.column_stack([emg, np.maximum(0, 0.7 * shift(emg) + 0.2 * vel)])   # two temporal drives
@@ -95,7 +95,7 @@ fig, ax = plt.subplots(num="Synergies in the postural response")
 ax.bar(np.arange(1, len(vex) + 1), vex, color=NAVY, edgecolor="none")
 ax.set_xlabel("component")
 ax.set_ylabel("fraction of variance")
-ax.set_title("Two synergies capture most of the multi-muscle response")
+ax.set_title("Two synergies account for most of the multi-muscle response")
 print("Variance explained, first three components: %.2f  %.2f  %.2f" % tuple(vex[:3]))
 
 finish("w08_balance_feedback")

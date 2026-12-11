@@ -56,7 +56,7 @@ Step 2 changes the amplitude and frequency mid-run and the output follows smooth
 The complete and fill-in versions are in the [download table](#get-the-templates) below, and the complete code is also on the [answer-key page](../answer-keys.qmd#module-7).
 
 ::: {.step}
-Step 1, a single oscillator: amplitude converges to R, phase carries the rhythm.
+Step 1, a single oscillator: amplitude converges to R, phase advances at the set frequency.
 
 - Do: run the complete version and look at the figures; the fill-ins are optional.
 - Look for: r rises to R and stays there, and the phase portrait spirals out to a circle of radius R.
@@ -92,7 +92,7 @@ $$
 \dot{\theta}_i = \omega_i + K \sin(\theta_j - \theta_i) .
 $$
 
-The phase difference $\Delta\phi = \theta_2 - \theta_1$ obeys
+The phase difference $\Delta\phi = \theta_2 - \theta_1$ satisfies
 
 $$
 \dot{\Delta\phi} = (\omega_2 - \omega_1) - 2K \sin\Delta\phi ,
@@ -137,7 +137,7 @@ Step 1, two coupled phase oscillators lock in phase.
 Step 2, a single two-neuron Matsuoka oscillator (states over time).
 
 - Do: fill in `matsuoka_eom`, then run; the parameter table at the end of the step runs on its own.
-- Look for: the two neurons take turns (a half-center rhythm); then read the table.
+- Look for: the two neurons alternate (a half-center rhythm); then read the table.
 :::
 
 ![Example output of Step 2.](../figures/07/w07a_cpg_matsuoka_fig2.png){fig-alt="Two panels against time from 0 to 40. Top: the outputs of the two neurons alternate; each rises to about 0.5 while the other is at zero, with a period of about 9. Bottom: the motor output, the difference of the two neuron outputs, oscillates between about -0.5 and 0.5 with the same period."}

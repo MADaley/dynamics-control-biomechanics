@@ -41,7 +41,7 @@ S.apply(ax);
 
 %% Step 2: Eigen-decomposition of a joint-space inertia matrix
 % Do: write M11, M12 and M22 from the formulas below and assemble M; run; then change q2 and rerun.
-% Look for: how many times larger is the larger eigenvalue? Which joint dominates the cheap direction?
+% Look for: how many times larger is the larger eigenvalue? Which joint dominates the direction of least inertia?
 % Two-link planar arm. The configuration-space inertia (mass) matrix M(q)
 % says how hard it is to accelerate each joint in a given posture.
 % Link masses m1, m2; upper-arm length l1; joint-to-center-of-mass distances
@@ -57,7 +57,7 @@ error('FILL IN: write M11, M12 and M22 from the three formulas above, then the s
 fprintf('Inertia eigenvalues: %.4f, %.4f\n', D(1,1), D(2,2));
 disp('Eigenvectors (columns) are the joint-space directions of least/most inertia:');
 fprintf('  %8.4f  %8.4f\n', V.');       % one row of V per line
-% The eigenvector with the smaller eigenvalue is the "cheap" direction to accelerate.
+% The eigenvector with the smaller eigenvalue is the direction of least inertia.
 
 %% Step 3: The SVD finds movement primitives (muscle synergies) in data
 % Do: center the data (given), fill in the SVD and the variance fractions, and run.
@@ -88,6 +88,6 @@ text(ax2, 0.6, 0.95, '95%', 'Color',S.col.grey, ...
      'HorizontalAlignment','left','VerticalAlignment','bottom');
 xlim(ax2,[0.5 numel(varExpl)+0.5]); ylim(ax2,[0 1.02]); xticks(ax2,1:numel(varExpl));
 xlabel(ax2,'number of components'); ylabel(ax2,'cumulative fraction of variance');
-title(ax2,'Two components capture most of the variance'); S.apply(ax2);
+title(ax2,'Two components account for most of the variance'); S.apply(ax2);
 fprintf('Variance explained, first three components: %.2f  %.2f  %.2f\n', varExpl(1:3));
 fprintf('Components needed to reach 95 percent of the variance: %d (cumulative %.2f)\n', n95, cumExpl(n95));

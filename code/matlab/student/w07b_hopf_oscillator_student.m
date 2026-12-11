@@ -4,7 +4,7 @@
 % -------------------------------------------------------------------------
 % A Hopf-type oscillator written directly in phase and amplitude (not Cartesian
 % x-y), the form Ijspeert uses for locomotor CPGs (Ijspeert et al. 2007,
-% Science; Ijspeert 2008 review). The phase carries the rhythm and the amplitude
+% Science; Ijspeert 2008 review). The phase sets the timing of the rhythm and the amplitude
 % is a separately controlled state that critically damps to a set value R:
 %
 %     theta' = 2*pi*nu
@@ -24,7 +24,7 @@ end
 addpath(fileparts(here));                                % daleyStyle.m is one folder up
 S = daleyStyle();
 
-%% Step 1: a single oscillator -- amplitude converges to R, phase carries the rhythm
+%% Step 1: a single oscillator -- amplitude converges to R, phase advances at the set frequency
 % Do: before the meeting, run the complete version and look at the figures; the fill-ins are optional.
 % Look for: r rises to R and stays there, and the phase portrait spirals out to a circle of radius R.
 a=8; R=1.0; nu=1.0;                       % convergence rate, amplitude, frequency (Hz)

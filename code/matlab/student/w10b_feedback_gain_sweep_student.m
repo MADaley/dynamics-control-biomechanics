@@ -10,9 +10,9 @@
 %
 % The task is to track a desired rhythm theta_ref(t). The controller blends:
 %   * a feedforward "internal model": the exact inverse dynamics that would
-%     produce theta_ref with no noise (the CPG analogue, blind to disturbances);
+%     produce theta_ref with no noise (the CPG analogue, which receives no information about disturbances);
 %   * sensory feedback of gain L: a PD correction toward theta_ref computed from
-%     the NOISY measured state (so it chases sensor noise, which costs effort).
+%     the NOISY measured state (so it follows sensor noise, which costs effort).
 %
 % Two modeling choices make the trade-off appear at realistic gains, matching the
 % physics: process noise is a broadband disturbance torque (feedback rejects its
@@ -82,7 +82,7 @@ plot(ax,gains,costSens,'--s','Color',S.col.magenta,'LineWidth',1.5,'MarkerSize',
 plot(ax,gains,costBoth,'-.^','Color',S.col.teal,   'LineWidth',1.8,'MarkerSize',3);
 plot(ax,Lopt,cmin,'p','Color',S.col.orange,'MarkerFaceColor',S.col.orange,'MarkerSize',13);
 xlabel(ax,'feedback gain L'); ylabel(ax,'cost (tracking error + control effort)');
-title(ax,'Feedforward loses to process noise; feedback loses to sensor noise; best is intermediate');
+title(ax,'Process noise raises the cost at low gain; sensor noise raises it at high gain');
 legend(ax,{'process noise only','sensor noise only','both (total cost)','optimal L'},'Location','north','Box','off');
 S.apply(ax);
 
@@ -106,7 +106,7 @@ a2=subplot(2,1,2); hold(a2,'on');
 plot(a2,tvec,tH,'-','Color',S.col.magenta,'LineWidth',1.0);   % large gain first, so L_opt draws on top
 plot(a2,tvec,tO,'-','Color',S.col.teal,   'LineWidth',1.0);
 xlabel(a2,'time (s)'); ylabel(a2,'feedback torque');
-title(a2,'Command: high gain chases sensor noise, so its control effort is large and jittery');
+title(a2,'Command: at high gain the feedback torque follows sensor noise (large, jittery effort)');
 legend(a2,{'L large','L = L_{opt}'},'Location','eastoutside','Box','off'); S.apply(a2);
 
 % ===================== EQUATION OF MOTION =====================

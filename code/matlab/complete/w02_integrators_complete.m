@@ -85,9 +85,9 @@ plot(axv, tE, XR(:,2),'-', 'Color',S.col.magenta,'LineWidth',1.3);
 plot(axv, t45,X45(:,2),':o','Color',S.col.teal,  'LineWidth',1.8,'MarkerSize',3,'MarkerFaceColor',S.col.teal);
 xlabel(axv,'time (s)'); ylabel(axv,'velocity dx/dt (m/s)'); S.apply(axv);
 
-%% Step 5: where Forward Euler blows up (stability depends on step size)
+%% Step 5: where Forward Euler becomes unstable (stability depends on step size)
 % Do: run; then change zeta in Step 0, rerun Steps 0 to 5, and compare the new h_max with the four panels.
-% Look for: which panel's h sits on the stability boundary h_max, and what does its trace do there?
+% Look for: which panel's h equals the stability limit h_max, and what happens to the amplitude of its trace?
 % Each Euler step multiplies a mode with eigenvalue lambda by (1 + h*lambda). The mode
 % decays only if |1 + h*lambda| < 1, that is h < -2*Re(lambda)/|lambda|^2 for every lambda.
 lam = eig(A);

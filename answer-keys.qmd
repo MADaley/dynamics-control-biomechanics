@@ -74,7 +74,7 @@ S.apply(ax);
 
 %% Step 2: Eigen-decomposition of a joint-space inertia matrix
 % Do: write M11, M12 and M22 from the formulas below and assemble M; run; then change q2 and rerun.
-% Look for: how many times larger is the larger eigenvalue? Which joint dominates the cheap direction?
+% Look for: how many times larger is the larger eigenvalue? Which joint dominates the direction of least inertia?
 % Two-link planar arm. The configuration-space inertia (mass) matrix M(q)
 % says how hard it is to accelerate each joint in a given posture.
 % Link masses m1, m2; upper-arm length l1; joint-to-center-of-mass distances
@@ -92,7 +92,7 @@ M = [M11 M12; M12 M22];
 fprintf('Inertia eigenvalues: %.4f, %.4f\n', D(1,1), D(2,2));
 disp('Eigenvectors (columns) are the joint-space directions of least/most inertia:');
 fprintf('  %8.4f  %8.4f\n', V.');       % one row of V per line
-% The eigenvector with the smaller eigenvalue is the "cheap" direction to accelerate.
+% The eigenvector with the smaller eigenvalue is the direction of least inertia.
 
 %% Step 3: The SVD finds movement primitives (muscle synergies) in data
 % Do: center the data (given), fill in the SVD and the variance fractions, and run.
@@ -124,7 +124,7 @@ text(ax2, 0.6, 0.95, '95%', 'Color',S.col.grey, ...
      'HorizontalAlignment','left','VerticalAlignment','bottom');
 xlim(ax2,[0.5 numel(varExpl)+0.5]); ylim(ax2,[0 1.02]); xticks(ax2,1:numel(varExpl));
 xlabel(ax2,'number of components'); ylabel(ax2,'cumulative fraction of variance');
-title(ax2,'Two components capture most of the variance'); S.apply(ax2);
+title(ax2,'Two components account for most of the variance'); S.apply(ax2);
 fprintf('Variance explained, first three components: %.2f  %.2f  %.2f\n', varExpl(1:3));
 fprintf('Components needed to reach 95 percent of the variance: %d (cumulative %.2f)\n', n95, cumExpl(n95));
 ````
@@ -194,7 +194,7 @@ ax.legend(loc="best")
 
 # %% Step 2: Eigen-decomposition of a joint-space inertia matrix
 # Do: write M11, M12 and M22 from the formulas below and assemble M; run; then change q2 and rerun.
-# Look for: how many times larger is the larger eigenvalue? Which joint dominates the cheap direction?
+# Look for: how many times larger is the larger eigenvalue? Which joint dominates the direction of least inertia?
 # Two-link planar arm. The configuration-space inertia (mass) matrix M(q)
 # says how hard it is to accelerate each joint in a given posture.
 # Link masses m1, m2; upper-arm length l1; joint-to-center-of-mass distances
@@ -213,7 +213,7 @@ print("Inertia eigenvalues: %.4f, %.4f" % (evals[0], evals[1]))
 print("Eigenvectors (columns) are the joint-space directions of least/most inertia:")
 for row in V:
     print("  %8.4f  %8.4f" % tuple(row))       # one row of V per line
-# The eigenvector with the smaller eigenvalue is the "cheap" direction to accelerate.
+# The eigenvector with the smaller eigenvalue is the direction of least inertia.
 
 # %% Step 3: The SVD finds movement primitives (muscle synergies) in data
 # Do: center the data (given), fill in the SVD and the variance fractions, and run.
@@ -250,7 +250,7 @@ ax2.set_xticks(comp)
 ax2.set_ylim(0, 1.02)
 ax2.set_xlabel("number of components")
 ax2.set_ylabel("cumulative fraction of variance")
-ax2.set_title("Two components capture most of the variance")
+ax2.set_title("Two components account for most of the variance")
 fig.tight_layout()
 print("Variance explained, first three components: %.2f  %.2f  %.2f" % tuple(varExpl[:3]))
 print("Components needed to reach 95 percent of the variance: %d (cumulative %.2f)" % (n95, cumExpl[n95 - 1]))
@@ -370,9 +370,9 @@ plot(axv, tE, XR(:,2),'-', 'Color',S.col.magenta,'LineWidth',1.3);
 plot(axv, t45,X45(:,2),':o','Color',S.col.teal,  'LineWidth',1.8,'MarkerSize',3,'MarkerFaceColor',S.col.teal);
 xlabel(axv,'time (s)'); ylabel(axv,'velocity dx/dt (m/s)'); S.apply(axv);
 
-%% Step 5: where Forward Euler blows up (stability depends on step size)
+%% Step 5: where Forward Euler becomes unstable (stability depends on step size)
 % Do: run; then change zeta in Step 0, rerun Steps 0 to 5, and compare the new h_max with the four panels.
-% Look for: which panel's h sits on the stability boundary h_max, and what does its trace do there?
+% Look for: which panel's h equals the stability limit h_max, and what happens to the amplitude of its trace?
 % Each Euler step multiplies a mode with eigenvalue lambda by (1 + h*lambda). The mode
 % decays only if |1 + h*lambda| < 1, that is h < -2*Re(lambda)/|lambda|^2 for every lambda.
 lam = eig(A);
@@ -548,9 +548,9 @@ axv.set_xlabel("time (s)")
 axv.set_ylabel("velocity dx/dt (m/s)")
 fig.tight_layout()
 
-# %% Step 5: where Forward Euler blows up (stability depends on step size)
+# %% Step 5: where Forward Euler becomes unstable (stability depends on step size)
 # Do: run; then change zeta in Step 0, rerun Steps 0 to 5, and compare the new h_max with the four panels.
-# Look for: which panel's h sits on the stability boundary h_max, and what does its trace do there?
+# Look for: which panel's h equals the stability limit h_max, and what happens to the amplitude of its trace?
 # Each Euler step multiplies a mode with eigenvalue lambda by (1 + h*lambda). The mode
 # decays only if |1 + h*lambda| < 1, that is h < -2*Re(lambda)/|lambda|^2 for every lambda.
 lam = np.linalg.eigvals(A)
@@ -978,7 +978,7 @@ xlabel(ax2,'time'); ylabel(ax2,'dx/dt'); title(ax2,'the velocity spikes at each 
 % Do: fill in hopf_polar_eom (at the bottom), then run.
 % Look for: at which mu do the inside and outside starts end on the same circle, and what is its radius?
 % Polar form:  r' = mu*r - r^3,  theta' = omega. For mu > 0 a limit cycle of
-% radius sqrt(mu) is born. Integrate in (r,theta), then plot in x-y.
+% radius sqrt(mu) appears. Integrate in (r,theta), then plot in x-y.
 omega=1;
 muvals=[-0.5 0 0.25 1.0];
 figure('Name','Hopf bifurcation','Units','inches','Position',[1 1 8 7]);   % matplotlib figsize (8, 7)
@@ -994,7 +994,7 @@ for i=1:numel(muvals)
   xlabel(ax,'x'); ylabel(ax,'y');
   title(ax,sprintf('\\mu = %.2f',mu)); S.apply(ax);
 end
-sgtitle('Supercritical Hopf: a limit cycle of radius \surd\mu is born at \mu = 0');
+sgtitle('Supercritical Hopf: a limit cycle of radius \surd\mu appears at \mu = 0');
 
 %% Step 4: the amplitude r(t) as a state over time (convergence to sqrt(mu))
 % Do: run; then set mu = 0.25 and rerun.
@@ -1013,7 +1013,7 @@ S.apply(ax);
 
 %% Step 5: the Hopf bifurcation diagram (steady amplitude versus mu)
 % Do: run; nothing to fill in. Each mu is simulated from r0 = 1.5 out to t = 200.
-% Look for: do the simulated amplitudes fall on the stable branches? Why does the point at mu = 0 sit above zero?
+% Look for: do the simulated amplitudes fall on the stable branches? Why is the point at mu = 0 above zero?
 % The steady states of r' = mu*r - r^3 are r = 0 and r = sqrt(mu). The branch r = 0 is
 % stable for mu < 0 and unstable for mu > 0; the branch r = sqrt(mu) (the limit cycle)
 % exists and is stable for mu > 0.
@@ -1145,7 +1145,7 @@ fig.tight_layout()
 # Do: fill in hopf_polar_eom (in the Setup cell), then run.
 # Look for: at which mu do the inside and outside starts end on the same circle, and what is its radius?
 # Polar form:  r' = mu*r - r^3,  theta' = omega. For mu > 0 a limit cycle of
-# radius sqrt(mu) is born. Integrate in (r,theta), then plot in x-y.
+# radius sqrt(mu) appears. Integrate in (r,theta), then plot in x-y.
 omega = 1.0
 muvals = [-0.5, 0, 0.25, 1.0]
 fig, axes = plt.subplots(2, 2, num="Hopf bifurcation", figsize=(8, 7))
@@ -1158,7 +1158,7 @@ for mu, ax in zip(muvals, axes.ravel()):
     ax.set_xlabel("x")
     ax.set_ylabel("y")
     ax.set_title(r"$\mu$ = %.2f" % mu)
-fig.suptitle(r"Supercritical Hopf: a limit cycle of radius $\sqrt{\mu}$ is born at $\mu$ = 0")
+fig.suptitle(r"Supercritical Hopf: a limit cycle of radius $\sqrt{\mu}$ appears at $\mu$ = 0")
 fig.tight_layout()
 
 # %% Step 4: the amplitude r(t) as a state over time (convergence to sqrt(mu))
@@ -1178,7 +1178,7 @@ ax.set_title(r"Amplitude converges to $\sqrt{\mu}$ from inside and outside the c
 
 # %% Step 5: the Hopf bifurcation diagram (steady amplitude versus mu)
 # Do: run; nothing to fill in. Each mu is simulated from r0 = 1.5 out to t = 200.
-# Look for: do the simulated amplitudes fall on the stable branches? Why does the point at mu = 0 sit above zero?
+# Look for: do the simulated amplitudes fall on the stable branches? Why is the point at mu = 0 above zero?
 # The steady states of r' = mu*r - r^3 are r = 0 and r = sqrt(mu). The branch r = 0 is
 # stable for mu < 0 and unstable for mu > 0; the branch r = sqrt(mu) (the limit cycle)
 # exists and is stable for mu > 0.
@@ -1288,7 +1288,7 @@ end
 % Do: run; nothing to fill in.
 % Look for: where does the return map cross the identity line? Does the speed approach that point with each step?
 % The return map samples the speed once per step, just after each collision (a Poincare
-% section). A fixed point omega* satisfies omega(n+1) = omega(n): it sits on the identity line.
+% section). A fixed point omega* satisfies omega(n+1) = omega(n): it lies on the identity line.
 wPrev=[omega0; omegas(1:end-1)];       % speed entering each step (the first one is omega0)
 figure('Name','Rimless wheel: convergence to steady rolling','Units','inches','Position',[1 1 13 4]);   % matplotlib figsize (13, 4)
 a1=subplot(1,3,1);
@@ -1437,7 +1437,7 @@ else:
 # Do: run; nothing to fill in.
 # Look for: where does the return map cross the identity line? Does the speed approach that point with each step?
 # The return map samples the speed once per step, just after each collision (a Poincare
-# section). A fixed point omega* satisfies omega(n+1) = omega(n): it sits on the identity line.
+# section). A fixed point omega* satisfies omega(n+1) = omega(n): it lies on the identity line.
 wPrev = np.concatenate([[omega0], omegas[:-1]])   # speed entering each step (the first one is omega0)
 fig, (a1, a2, a3) = plt.subplots(1, 3, num="Rimless wheel: convergence to steady rolling", figsize=(13, 4))
 a1.plot(np.arange(1, Nsteps + 1), omegas, "-o", color=NAVY, lw=1.4, mfc=NAVY)
@@ -1857,7 +1857,7 @@ for i=1:3
 end
 ylabel(axth,'\theta (rad)'); title(axth,'State: a heavy angle weight returns fastest; a heavy velocity weight, slowest');
 legend(axth,names,'Location','best','Box','off'); S.apply(axth);
-xlabel(axu,'time (s)'); ylabel(axu,'control torque u'); title(axu,'Input: the heavy angle weight demands the most torque');
+xlabel(axu,'time (s)'); ylabel(axu,'control torque u'); title(axu,'Input: the heavy angle weight requires the most torque');
 S.apply(axu);
 
 % ===================== EQUATION OF MOTION (closed loop) =====================
@@ -2032,7 +2032,7 @@ axth.set_title("State: a heavy angle weight returns fastest; a heavy velocity we
 axth.legend(names, loc="best")
 axu.set_xlabel("time (s)")
 axu.set_ylabel("control torque u")
-axu.set_title("Input: the heavy angle weight demands the most torque")
+axu.set_title("Input: the heavy angle weight requires the most torque")
 fig.tight_layout()
 
 finish("w06_statespace_lqr")
@@ -2094,7 +2094,7 @@ S = daleyStyle();
 %% Step 1: two coupled phase oscillators lock in phase
 % Do: fill in coupled_phase_eom (at the bottom), then run.
 % Look for: does the phase difference keep drifting or settle? Compare each K with the printed threshold.
-% The phase difference dphi = theta2 - theta1 obeys dphi' = (w2 - w1) - 2K sin(dphi),
+% The phase difference dphi = theta2 - theta1 satisfies dphi' = (w2 - w1) - 2K sin(dphi),
 % so the pair locks once 2K >= |w2 - w1|, at sin(dphi*) = (w2 - w1)/(2K).
 w1=1.0; w2=1.2; Kvals=[0 0.05 0.2];
 opts=odeset('RelTol',1e-7,'AbsTol',1e-9);                % same tolerances as the Python version
@@ -2112,7 +2112,7 @@ fprintf('Locking threshold K* = |w2 - w1|/2 = %.2f. Predicted locked difference 
 
 %% Step 2: a single two-neuron Matsuoka oscillator (states over time)
 % Do: fill in matsuoka_eom (at the bottom), then run; the parameter table at the end of the step runs on its own.
-% Look for: the two neurons take turns (a half-center rhythm); then read the table.
+% Look for: the two neurons alternate (a half-center rhythm); then read the table.
 tau1=1; tau2=2; a=2.5; bb=2.5; c=1;   % rise, adaptation, inhibition, fatigue, tonic drive
 [t,Sm]=ode45(@(t,s) matsuoka_eom(t,s,tau1,tau2,a,bb,c),linspace(0,40,3000),[0.1 0 -0.1 0],opts);
 y1=max(0,Sm(:,1)); y2=max(0,Sm(:,3));
@@ -2327,7 +2327,7 @@ def phase_diff_deg(t, mA, mB):
 # %% Step 1: two coupled phase oscillators lock in phase
 # Do: fill in coupled_phase_eom (in the Setup cell), then run.
 # Look for: does the phase difference keep drifting or settle? Compare each K with the printed threshold.
-# The phase difference dphi = theta2 - theta1 obeys dphi' = (w2 - w1) - 2K sin(dphi),
+# The phase difference dphi = theta2 - theta1 satisfies dphi' = (w2 - w1) - 2K sin(dphi),
 # so the pair locks once 2K >= |w2 - w1|, at sin(dphi*) = (w2 - w1)/(2K).
 w1, w2 = 1.0, 1.2
 Kvals = [0, 0.05, 0.2]
@@ -2347,7 +2347,7 @@ print("Locking threshold K* = |w2 - w1|/2 = %.2f. Predicted locked difference at
 
 # %% Step 2: a single two-neuron Matsuoka oscillator (states over time)
 # Do: fill in matsuoka_eom (in the Setup cell), then run; the parameter table at the end of the step runs on its own.
-# Look for: the two neurons take turns (a half-center rhythm); then read the table.
+# Look for: the two neurons alternate (a half-center rhythm); then read the table.
 tau1, tau2, a, bb, c = 1, 2, 2.5, 2.5, 1   # rise, adaptation, inhibition, fatigue, tonic drive
 s = solve_ivp(lambda t, y: matsuoka_eom(t, y, tau1, tau2, a, bb, c), [0, 40],
               [0.1, 0, -0.1, 0], t_eval=np.linspace(0, 40, 3000), rtol=1e-7, atol=1e-9)
@@ -2443,7 +2443,7 @@ This activity prints no text. Compare your figures with the examples on the modu
 % -------------------------------------------------------------------------
 % A Hopf-type oscillator written directly in phase and amplitude (not Cartesian
 % x-y), the form Ijspeert uses for locomotor CPGs (Ijspeert et al. 2007,
-% Science; Ijspeert 2008 review). The phase carries the rhythm and the amplitude
+% Science; Ijspeert 2008 review). The phase sets the timing of the rhythm and the amplitude
 % is a separately controlled state that critically damps to a set value R:
 %
 %     theta' = 2*pi*nu
@@ -2463,7 +2463,7 @@ end
 addpath(fileparts(here));                                % daleyStyle.m is one folder up
 S = daleyStyle();
 
-%% Step 1: a single oscillator -- amplitude converges to R, phase carries the rhythm
+%% Step 1: a single oscillator -- amplitude converges to R, phase advances at the set frequency
 % Do: before the meeting, run the complete version and look at the figures; the fill-ins are optional.
 % Look for: r rises to R and stays there, and the phase portrait spirals out to a circle of radius R.
 a=8; R=1.0; nu=1.0;                       % convergence rate, amplitude, frequency (Hz)
@@ -2546,7 +2546,7 @@ Course: Mathematical & Computational Foundations for Dynamical Systems,
 -------------------------------------------------------------------------
 A Hopf-type oscillator written directly in phase and amplitude (not Cartesian
 x-y), the form Ijspeert uses for locomotor CPGs (Ijspeert et al. 2007, Science;
-Ijspeert 2008 review). The phase carries the rhythm and the amplitude is a
+Ijspeert 2008 review). The phase sets the timing of the rhythm and the amplitude is a
 separately controlled state that critically damps to a set value R:
 
     theta' = 2*pi*nu
@@ -2607,7 +2607,7 @@ def hopf_pair_eom(t, s, a, R, nu, w, Delta):
     return np.array([dth1, rd1, drd1, dth2, rd2, drd2])
 
 
-# %% Step 1: a single oscillator -- amplitude converges to R, phase carries the rhythm
+# %% Step 1: a single oscillator -- amplitude converges to R, phase advances at the set frequency
 # Do: before the meeting, run the complete version and look at the figures; the fill-ins are optional.
 # Look for: r rises to R and stays there, and the phase portrait spirals out to a circle of radius R.
 a, R, nu = 8, 1.0, 1.0                     # convergence rate, amplitude, frequency (Hz)
@@ -2751,7 +2751,7 @@ S.apply(a2);
 
 %% Step 3: synergies in the multi-muscle response (SVD, from Week 1)
 % Do: run. The five-muscle data set is built from two synergies plus noise.
-% Look for: how many components carry the variance, and why that number is guaranteed for these data.
+% Look for: how many components account for the variance, and why that number is guaranteed for these data.
 rng(0);
 W=[1 0.2; 0.8 0.3; 0.2 1; 0.1 0.9; 0.5 0.5]';          % 2 synergies x 5 muscles
 temporal=[emg, max(0, 0.7*shift(emg) + 0.2*vel)];      % two temporal drives
@@ -2761,7 +2761,7 @@ vex=diag(Sig).^2/sum(diag(Sig).^2);
 figure('Name','Synergies in the postural response');
 ax=axes; bar(ax,vex,'FaceColor',S.col.navy,'EdgeColor','none');
 xlabel(ax,'component'); ylabel(ax,'fraction of variance');
-title(ax,'Two synergies capture most of the multi-muscle response'); S.apply(ax);
+title(ax,'Two synergies account for most of the multi-muscle response'); S.apply(ax);
 fprintf('Variance explained, first three components: %.2f  %.2f  %.2f\n', vex(1:3));
 
 % ===================== GOVERNING EQUATION (feedback law) =====================
@@ -2863,7 +2863,7 @@ fig.tight_layout()
 
 # %% Step 3: synergies in the multi-muscle response (SVD, from Week 1)
 # Do: run. The five-muscle data set is built from two synergies plus noise.
-# Look for: how many components carry the variance, and why that number is guaranteed for these data.
+# Look for: how many components account for the variance, and why that number is guaranteed for these data.
 rng = np.random.default_rng(0)
 W = np.array([[1, 0.2], [0.8, 0.3], [0.2, 1], [0.1, 0.9], [0.5, 0.5]]).T   # 2 synergies x 5 muscles
 temporal = np.column_stack([emg, np.maximum(0, 0.7 * shift(emg) + 0.2 * vel)])   # two temporal drives
@@ -2874,7 +2874,7 @@ fig, ax = plt.subplots(num="Synergies in the postural response")
 ax.bar(np.arange(1, len(vex) + 1), vex, color=NAVY, edgecolor="none")
 ax.set_xlabel("component")
 ax.set_ylabel("fraction of variance")
-ax.set_title("Two synergies capture most of the multi-muscle response")
+ax.set_title("Two synergies account for most of the multi-muscle response")
 print("Variance explained, first three components: %.2f  %.2f  %.2f" % tuple(vex[:3]))
 
 finish("w08_balance_feedback")
@@ -3144,7 +3144,7 @@ inertia x1.5      0.2465    0.0054    0.0294
 % Reproduces, in the simplest model, the Ryu & Kuo (2021) trade-off. All three
 % controllers try to hold the same target rhythm theta_ref(t):
 %   * CPG (pure feedforward): the exact inverse-dynamics torque that produces
-%     theta_ref with no noise (an idealized, well-tuned CPG, blind to the state);
+%     theta_ref with no noise (an idealized, well-tuned CPG that receives no state information);
 %   * Reflex (pure feedback): a PD correction toward theta_ref from the measured
 %     (noisy) state;
 %   * Combined: the feedforward plus a modest amount of feedback.
@@ -3160,7 +3160,7 @@ inertia x1.5      0.2465    0.0054    0.0294
 % Step 3 adds a third test: the plant's mechanics change while every controller
 % keeps the nominal model, an error the feedforward CPG cannot correct.
 % Sensor noise is band-limited to the movement timescale (proprioceptive noise
-% is low-frequency), the regime where feedback actually chases it.
+% is low-frequency), the regime where the feedback torque follows it.
 %
 % The pendulum equation of motion is the local function pendulum_torque_eom.
 % Figures use daleyStyle.m. Two matched versions exist (complete / student).
@@ -3232,7 +3232,7 @@ xlabel('time (s)'); sgtitle('Nominal: all three hold the target rhythm (grey dot
 %% Step 2: process noise vs sensor noise, and where each vulnerability shows up
 % Do: run.
 % Look for: process noise shows in the motion (panel 1); sensor noise shows in the command (panel 3)
-% more than in the motion (panel 2). Which controller is hurt by which noise? The printed table gives
+% more than in the motion (panel 2). Which controller is affected most by which noise? The printed table gives
 % each controller's RMS tracking error under each noise and how much sensor noise changes its command.
 figure('Name','Robustness: process noise vs sensor noise'); colororder(S.order);
 
@@ -3346,7 +3346,7 @@ Course: Mathematical & Computational Foundations for Dynamical Systems,
 Reproduces, in the simplest model, the Ryu & Kuo (2021) trade-off. All three
 controllers try to hold the same target rhythm theta_ref(t):
   * CPG (pure feedforward): the exact inverse-dynamics torque that produces
-    theta_ref with no noise (an idealized, well-tuned CPG, blind to the state);
+    theta_ref with no noise (an idealized, well-tuned CPG that receives no state information);
   * Reflex (pure feedback): a PD correction toward theta_ref from the measured
     (noisy) state;
   * Combined: the feedforward plus a modest amount of feedback.
@@ -3362,7 +3362,7 @@ up, which is the key point:
 Step 3 adds a third test: the plant's mechanics change while every controller
 keeps the nominal model, an error the feedforward CPG cannot correct.
 Sensor noise is band-limited to the movement timescale (proprioceptive noise is
-low-frequency), the regime where feedback actually chases it.
+low-frequency), the regime where the feedback torque follows it.
 
 The pendulum equation of motion is the function pendulum_torque_eom. Figures use
 daley_style.py. Two matched versions exist (complete / student). The companion
@@ -3509,7 +3509,7 @@ fig.tight_layout()
 # %% Step 2: process noise vs sensor noise, and where each vulnerability shows up
 # Do: run.
 # Look for: process noise shows in the motion (panel 1); sensor noise shows in the command (panel 3)
-# more than in the motion (panel 2). Which controller is hurt by which noise? The printed table gives
+# more than in the motion (panel 2). Which controller is affected most by which noise? The printed table gives
 # each controller's RMS tracking error under each noise and how much sensor noise changes its command.
 fig, (a1, a2, a3) = plt.subplots(3, 1, num="Robustness: process noise vs sensor noise",
                                  sharex=True, figsize=(10, 7))
@@ -3606,9 +3606,9 @@ L = 25.0: total cost 0.0258 (process only 0.0150, sensor only 0.0210)
 %
 % The task is to track a desired rhythm theta_ref(t). The controller blends:
 %   * a feedforward "internal model": the exact inverse dynamics that would
-%     produce theta_ref with no noise (the CPG analogue, blind to disturbances);
+%     produce theta_ref with no noise (the CPG analogue, which receives no information about disturbances);
 %   * sensory feedback of gain L: a PD correction toward theta_ref computed from
-%     the NOISY measured state (so it chases sensor noise, which costs effort).
+%     the NOISY measured state (so it follows sensor noise, which costs effort).
 %
 % Two modeling choices make the trade-off appear at realistic gains, matching the
 % physics: process noise is a broadband disturbance torque (feedback rejects its
@@ -3678,7 +3678,7 @@ plot(ax,gains,costSens,'--s','Color',S.col.magenta,'LineWidth',1.5,'MarkerSize',
 plot(ax,gains,costBoth,'-.^','Color',S.col.teal,   'LineWidth',1.8,'MarkerSize',3);
 plot(ax,Lopt,cmin,'p','Color',S.col.orange,'MarkerFaceColor',S.col.orange,'MarkerSize',13);
 xlabel(ax,'feedback gain L'); ylabel(ax,'cost (tracking error + control effort)');
-title(ax,'Feedforward loses to process noise; feedback loses to sensor noise; best is intermediate');
+title(ax,'Process noise raises the cost at low gain; sensor noise raises it at high gain');
 legend(ax,{'process noise only','sensor noise only','both (total cost)','optimal L'},'Location','north','Box','off');
 S.apply(ax);
 
@@ -3702,7 +3702,7 @@ a2=subplot(2,1,2); hold(a2,'on');
 plot(a2,tvec,tH,'-','Color',S.col.magenta,'LineWidth',1.0);   % large gain first, so L_opt draws on top
 plot(a2,tvec,tO,'-','Color',S.col.teal,   'LineWidth',1.0);
 xlabel(a2,'time (s)'); ylabel(a2,'feedback torque');
-title(a2,'Command: high gain chases sensor noise, so its control effort is large and jittery');
+title(a2,'Command: at high gain the feedback torque follows sensor noise (large, jittery effort)');
 legend(a2,{'L large','L = L_{opt}'},'Location','eastoutside','Box','off'); S.apply(a2);
 
 % ===================== EQUATION OF MOTION =====================
@@ -3777,9 +3777,9 @@ error plus control effort) is minimized at an INTERMEDIATE gain.
 
 The task is to track a desired rhythm theta_ref(t). The controller blends:
   * a feedforward "internal model": the exact inverse dynamics that would produce
-    theta_ref with no noise (the CPG analogue, blind to disturbances);
+    theta_ref with no noise (the CPG analogue, which receives no information about disturbances);
   * sensory feedback of gain L: a PD correction toward theta_ref computed from the
-    NOISY measured state (so it chases sensor noise, which costs effort).
+    NOISY measured state (so it follows sensor noise, which costs effort).
 
 Two modeling choices make the trade-off appear at realistic gains: process noise
 is a broadband disturbance torque (feedback rejects its low-frequency part), and
@@ -3932,7 +3932,7 @@ ax.plot(gains, costBoth, "-.^", color=TEAL, lw=1.8, ms=3, label="both (total cos
 ax.plot(Lopt, cmin, "*", color=ORANGE, mfc=ORANGE, ms=16, label="optimal L")
 ax.set_xlabel("feedback gain L")
 ax.set_ylabel("cost (tracking error + control effort)")
-ax.set_title("Feedforward loses to process noise; feedback loses to sensor noise; best is intermediate")
+ax.set_title("Process noise raises the cost at low gain; sensor noise raises it at high gain")
 ax.legend(loc="upper center")
 
 # %% Step 3: what the two extremes cost (drift at low gain, effort at high gain)
@@ -3955,7 +3955,7 @@ a2.plot(tvec, tH, "-", color=MAGENTA, lw=1.0, label="L large")   # large gain fi
 a2.plot(tvec, tO, "-", color=TEAL, lw=1.0, label="L = $L_{opt}$")
 a2.set_xlabel("time (s)")
 a2.set_ylabel("feedback torque")
-a2.set_title("Command: high gain chases sensor noise, so its control effort is large and jittery")
+a2.set_title("Command: at high gain the feedback torque follows sensor noise (large, jittery effort)")
 a2.legend(loc="center left", bbox_to_anchor=(1.01, 0.5))
 fig.tight_layout()
 
