@@ -87,3 +87,7 @@ No general accuracy threshold exists: the model must be accurate enough that the
 A systematic check is to compare the simulated closed-loop response with the measured one. States that deviate from the prediction, or inputs much larger than predicted, indicate which part of the model is inaccurate. The comparison is limited to quantities that real sensors can measure, which are fewer than the states available in a simulation.
 
 </details>
+
+Readings cited in these answers:
+
+- Kuo, A. D. (1995). An optimal control model for analyzing human postural balance. IEEE Transactions on Biomedical Engineering 42(1):87-101. <https://doi.org/10.1109/10.362914>

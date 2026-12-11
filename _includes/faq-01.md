@@ -123,3 +123,7 @@ The joint-space inertia matrix $M(q)$, also called the mass matrix, is the 2 by 
 The off-diagonal entry couples the joints: a torque at the shoulder alone also accelerates the elbow. The torque that motion of one segment produces at the other joint is called an interaction torque. Each eigenvector of $M$ is a combination of shoulder and elbow acceleration, and its eigenvalue is the effective inertia for that combination: a torque of given magnitude produces the largest acceleration along the eigenvector with the smaller eigenvalue.
 
 </details>
+
+Readings cited in these answers:
+
+- Daffertshofer, A., Lamoth, C. J. C., Meijer, O. G., and Beek, P. J. (2004). PCA in studying coordination and variability: a tutorial. Clinical Biomechanics 19(4):415-428. <https://doi.org/10.1016/j.clinbiomech.2004.01.005>

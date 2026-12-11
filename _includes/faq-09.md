@@ -60,3 +60,8 @@ People can adapt their gait toward a lower energetic cost within minutes. When r
 Preferred walking speed is close to the speed that minimizes cost of transport, the metabolic energy used per unit distance, and the comparison depends on the definition. Gross cost of transport (total metabolic rate divided by speed) includes the resting rate and has its minimum at a higher speed than net cost of transport (metabolic rate above rest divided by speed). Stability and comfort can also shift the preferred speed.
 
 </details>
+
+Readings cited in these answers:
+
+- Falisse, A., Serrancoli, G., Dembia, C. L., Gillis, J., Jonkers, I., and De Groote, F. (2019). Rapid predictive simulations with complex musculoskeletal models suggest that diverse healthy and pathological human gaits can emerge from similar control strategies. Journal of the Royal Society Interface 16(157):20190402. <https://doi.org/10.1098/rsif.2019.0402>
+- Selinger, J. C., O'Connor, S. M., Wong, J. D., and Donelan, J. M. (2015). Humans can continuously optimize energetic cost during walking. Current Biology 25(18):2452-2456. <https://doi.org/10.1016/j.cub.2015.08.016>

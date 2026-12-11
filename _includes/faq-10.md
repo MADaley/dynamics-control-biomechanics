@@ -51,3 +51,8 @@ A physical robot subjects a control scheme to real physics, and a simulation mak
 As evidence about animals, the two approaches share one limitation. A robot or model that reproduces a behavior shows that the proposed mechanism is sufficient to produce that behavior. Whether the animal uses the mechanism is a separate question that requires biological measurements.
 
 </details>
+
+Readings cited in these answers:
+
+- Kuo, A. D. (2002). The relative roles of feedforward and feedback in the control of rhythmic movements. Motor Control 6(2):129-145. <https://doi.org/10.1123/mcj.6.2.129>
+- Ryu, H. X., and Kuo, A. D. (2021). An optimality principle for locomotor central pattern generators. Scientific Reports 11(1):13140. <https://doi.org/10.1038/s41598-021-91714-1>

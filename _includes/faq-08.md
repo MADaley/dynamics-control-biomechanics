@@ -82,3 +82,10 @@ Yes. Conduction delay grows in proportion to the length of the nerve path, so at
 Among adult humans the differences in path length are small, so the differences in conduction delay are small relative to the total sensorimotor delay. A synergy is a spatial pattern across muscles with no time component, so a longer limb does not by itself require different synergies.
 
 </details>
+
+Readings cited in these answers:
+
+- Chvatal, S. A., and Ting, L. H. (2013). Common muscle synergies for balance and walking. Frontiers in Computational Neuroscience 7:48. <https://doi.org/10.3389/fncom.2013.00048>
+- Dominici, N., Ivanenko, Y. P., Cappellini, G., et al. (2011). Locomotor primitives in newborn babies and their development. Science 334(6058):997-999. <https://doi.org/10.1126/science.1210617>
+- Sawers, A., Allen, J. L., and Ting, L. H. (2015). Long-term training modifies the modular structure and organization of walking balance control. Journal of Neurophysiology 114(6):3359-3373. <https://doi.org/10.1152/jn.00758.2015>
+- Ting, L. H., and McKay, J. L. (2007). Neuromechanics of muscle synergies for posture and movement. Current Opinion in Neurobiology 17(6):622-628. <https://doi.org/10.1016/j.conb.2008.01.002>

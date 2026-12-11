@@ -78,3 +78,7 @@ No. Similar limit cycles and similar recovery rates describe the dynamics at one
 Quantities that stay similar across people often reflect the task goal, such as maintaining balance or limiting effort, which a person can still meet through compensation after an injury. Identifying the control strategy requires measurements at the lower levels, such as joint kinematics and EMG, alongside the whole-body dynamics.
 
 </details>
+
+Readings cited in these answers:
+
+- Dingwell, J. B., and Kang, H. G. (2007). Differences between local and orbital dynamic stability during human walking. Journal of Biomechanical Engineering 129(4):586-593. <https://doi.org/10.1115/1.2746383>

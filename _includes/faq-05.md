@@ -67,3 +67,8 @@ The spring-mass model, or spring-loaded inverted pendulum (SLIP), is a point mas
 The model is therefore a mechanical baseline for studies of control: its response to a perturbation comes from the leg spring and the fixed touchdown rule alone. Where a human runner recovers differently, the difference indicates a contribution from outside the model, possibly active neural control, work by muscles, or other leg properties.
 
 </details>
+
+Readings cited in these answers:
+
+- Donelan, J. M., Kram, R., and Kuo, A. D. (2002). Simultaneous positive and negative external mechanical work in human walking. Journal of Biomechanics 35(1):117-124. <https://doi.org/10.1016/S0021-9290(01)00169-5>
+- Kuo, A. D. (2002). Energetics of actively powered locomotion using the simplest walking model. Journal of Biomechanical Engineering 124(1):113-120. <https://doi.org/10.1115/1.1427703>

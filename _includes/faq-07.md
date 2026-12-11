@@ -60,3 +60,11 @@ A steady gait cannot distinguish them, because different control architectures c
 A model or robot that reproduces a gait shows that its mechanism is sufficient for the behavior; whether the animal uses that mechanism must be tested in the animal. The categories overlap: a network of reflexes with reciprocal inhibition that produces a rhythm from a tonic drive meets the definition of a CPG.
 
 </details>
+
+Readings cited in these answers:
+
+- Andersson, L. S., Larhammar, M., Memic, F., et al. (2012). Mutations in DMRT3 affect locomotion in horses and spinal circuit function in mice. Nature 488(7413):642-646. <https://doi.org/10.1038/nature11399>
+- Duysens, J., and Pearson, K. G. (1980). Inhibition of flexor burst generation by loading ankle extensor muscles in walking cats. Brain Research 187(2):321-332. <https://doi.org/10.1016/0006-8993(80)90206-1>
+- Haimson, B., Meir, O., Sudakevitz-Merzbach, R., et al. (2021). Natural loss of function of ephrin-B3 shapes spinal flight circuitry in birds. Science Advances 7(24):eabg5968. <https://doi.org/10.1126/sciadv.abg5968>
+- Ijspeert, A. J. (2008). Central pattern generators for locomotion control in animals and robots: a review. Neural Networks 21(4):642-653. <https://doi.org/10.1016/j.neunet.2008.03.014>
+- Kuo, A. D. (2002). The relative roles of feedforward and feedback in the control of rhythmic movements. Motor Control 6(2):129-145. <https://doi.org/10.1123/mcj.6.2.129>

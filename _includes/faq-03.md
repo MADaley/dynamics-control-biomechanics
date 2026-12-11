@@ -96,3 +96,7 @@ A phase portrait of gait needs variables that repeat from step to step. Forward 
 A perturbation displaces the state from that orbit. Recovery is read from the steps that follow: the trajectory returns to the original orbit (stable), moves farther from it (unstable), or settles on a different orbit, such as a faster or slower gait. The number of steps taken to return is a simple measure of recovery. Steady steps vary, so a perturbed step is best compared against a band that covers the range of unperturbed steps in the same condition.
 
 </details>
+
+Readings cited in these answers:
+
+- Hof, A. L., Gazendam, M. G. J., and Sinke, W. E. (2005). The condition for dynamic stability. Journal of Biomechanics 38(1):1-8. <https://doi.org/10.1016/j.jbiomech.2004.03.025>
