@@ -26,7 +26,7 @@ In the simplest walking model of Kuo (2002), the collision loss per step scales 
 </details>
 
 <details class="faq">
-<summary>Why does the walking model focus on energy loss, and is the redirection at heel strike instantaneous in real walking?</summary>
+<summary>Why is energy loss the central quantity in the walking model, and is the redirection at heel strike instantaneous in real walking?</summary>
 
 At steady speed on level ground the mechanical energy of the body is the same at the start of every step, so the positive mechanical work by the legs in each step equals the mechanical energy lost in that step. In the model the loss has one source: at heel strike, the contact of the leading foot, the center-of-mass velocity is redirected from the downward end of one pendulum arc to the upward start of the next.
 
@@ -60,7 +60,7 @@ No. The collision loss is the only cost in the model, and for that cost alone sh
 </details>
 
 <details class="faq">
-<summary>What is the spring-mass running model, and what can a passive model say about control?</summary>
+<summary>What is the spring-mass running model, and what can be learned about control from a passive model?</summary>
 
 The spring-mass model, or spring-loaded inverted pendulum (SLIP), is a point mass $m$ on a massless spring leg of stiffness $k$ and rest length $L_0$. In stance the spring force and gravity act; in flight gravity acts alone. With fixed stiffness and a fixed rule for the leg angle at touchdown, the model conserves mechanical energy. The hopper in `w05a_slip_hopper` repeats any starting apex height (the top of its flight), and a perturbation that does net work shifts the model to a different energy level, where it stays.
 

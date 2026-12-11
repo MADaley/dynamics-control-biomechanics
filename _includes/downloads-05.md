@@ -1,6 +1,6 @@
 [Download all Module 5 files (zip)](../code/zips/module05_gait_templates.zip){.btn .btn-primary download=""}
 
-The zip holds the MATLAB and Python folders with the fill-in versions, the answer keys and the figure style helpers (`daleyStyle.m`, `daley_style.py`). Each script loads its style helper from the folder above it, so keep the folder layout of the zip.
+The zip contains the MATLAB and Python folders with the fill-in versions, the answer keys and the figure style helpers (`daleyStyle.m`, `daley_style.py`). Each script loads its style helper from the folder above it, so keep the folder layout of the zip.
 
 | Activity | MATLAB fill-in | Python fill-in | Run in the browser |
 |---|---|---|---|

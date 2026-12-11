@@ -10,8 +10,8 @@ main a:not(.btn) { text-decoration: underline; }
 
 /* Discussion questions, placed beside the material they refer to. */
 .discuss { border-left: 0.35rem solid #b0447f; padding: 0.6rem 1rem; margin: 1.2rem 0; background: rgba(176, 68, 127, 0.08); }
-.discuss > p:first-child::before { content: "Discuss: "; font-weight: 700; }
-.discuss p:last-child { margin-bottom: 0; }
+.discuss::before { content: "Discuss"; display: block; font-weight: 700; margin-bottom: 0.3rem; }
+.discuss > :last-child { margin-bottom: 0; }
 
 /* Each activity step: what to do and what to look for. */
 .step { border-left: 0.35rem solid #1f3a5f; padding: 0.4rem 1rem; margin: 1rem 0; }

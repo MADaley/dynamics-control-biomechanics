@@ -6,16 +6,16 @@ description: "Two reduced models of gait, the rimless wheel and the spring-mass 
 
 ## Overview
 
-The simplest possible starting components for gait. A passive walker's stride is a limit cycle (Module 4) built from a pendulum (Module 3), and a runner is a point mass bouncing on a spring. These reduced templates capture the essential dynamics of walking and running, and they are the models the field actually builds on.
+The simplest possible starting components for gait. A passive walker's stride is a limit cycle (Module 4) built from a pendulum (Module 3), and a runner is a point mass bouncing on a spring. These reduced templates capture the essential dynamics of walking and running, and these models have been foundational to understanding the force and energy demands of locomotion.
 
-Goal: run two reduced gait templates and see gait as a limit cycle.
+Goal: simulate two reduced gait templates and analyze a stride as a limit cycle.
 
 After this module you can:
 
 - describe one step of a rimless wheel as a continuous roll followed by a collision, and write both parts as equations;
 - find the steady rolling speed as the fixed point of a return map, and judge its stability from the slope of the map;
 - write a spring-mass hopper as a hybrid system with a flight phase, a stance phase and two switching events;
-- explain why the wheel returns to one speed after a disturbance and the hopper keeps any height it is given.
+- explain why the wheel returns to one speed after a disturbance and the hopper repeats any apex height from which it starts.
 
 | Part | What it involves | Time |
 |---|---|---|
@@ -34,15 +34,18 @@ You need MATLAB (tested with R2025b; this module uses no toolboxes) or Python 3 
 Kuo (2002), [Energetics of actively powered locomotion using the simplest walking model](https://doi.org/10.1115/1.1427703). Skim the abstract, Figure 1, and the walking-model schematic. The stance leg is an inverted pendulum; a small push-off powers the gait.
 
 ::: {.discuss}
-In this model, at which point of the stride is mechanical energy lost, and what puts it back?
+- In this model, at which point of the stride is mechanical energy lost?
+- What replaces that energy?
 :::
 
 ### Explore: an interactive rimless wheel
 
-[Rimless Wheel Locomotion](https://demonstrations.wolfram.com/RimlessWheelLocomotion/) (Chyou, 2011), Wolfram Demonstrations Project. About 15 minutes. An interactive rimless wheel, the simplest passive walker, after McGeer (1990). Change the number of spokes and the slope and watch whether the wheel settles into steady rolling. More spokes give shorter steps, and each foot collision then removes a smaller fraction of the wheel's speed. Open it in the browser (Open Notebook in Cloud) or download the notebook for the free Wolfram Player. It previews the rimless wheel activity.
+[Rimless Wheel Locomotion](https://demonstrations.wolfram.com/RimlessWheelLocomotion/) (Chyou, 2011), Wolfram Demonstrations Project. About 15 minutes. An interactive rimless wheel, the simplest passive walker, after McGeer (1990). Change the number of spokes and the slope and watch whether the wheel settles into steady rolling. More spokes give shorter steps, and each foot collision then removes a smaller fraction of the wheel's speed. Open it in the browser (Open Notebook in Cloud) or download the notebook for the free Wolfram Player. It introduces the rimless wheel activity.
 
 ::: {.discuss}
-Before you move each slider, predict the result. Which combinations of spoke number and slope stop the wheel from settling into steady rolling?
+Before you move each slider, predict the result.
+
+- Which combinations of spoke number and slope stop the wheel from settling into steady rolling?
 :::
 
 ### Read: one spring-mass model for walking and running
@@ -50,19 +53,24 @@ Before you move each slider, predict the result. Which combinations of spoke num
 Geyer, Seyfarth, and Blickhan (2006), [Compliant leg behaviour explains basic dynamics of walking and running](https://doi.org/10.1098/rspb.2006.3637) ([free full text at PubMed Central](https://pmc.ncbi.nlm.nih.gov/articles/PMC1664632/)). Skim the abstract and Figure 1. One spring-mass template (the spring-loaded inverted pendulum, SLIP) reproduces both walking and running ground-reaction patterns.
 
 ::: {.discuss}
-The same model produces a walking pattern and a running pattern. Which quantities differ between the two solutions?
+The same model produces a walking pattern and a running pattern.
+
+- Which quantities differ between the two solutions?
 :::
 
 ### Watch: adding the switch between stance and flight
 
-IMSI workshop, So You Want to Simulate Movement (Hubicki, 2025). The full recording runs 1 hour 30 minutes. Revisit the segment where the stance-flight switch is added with a single conditional to make the mass hop (about 20 minutes).
+IMSI workshop, So You Want to Simulate Movement (Hubicki, 2025). The full recording is 1 hour 30 minutes long. Revisit the segment where the stance-flight switch is added with a single conditional to make the mass hop (about 20 minutes).
 
 {{< video https://www.youtube.com/watch?v=U78D5LDGmCI title="So You Want to Simulate Movement, IMSI workshop by Christian Hubicki, 2025" >}}
 
-[Watch So You Want to Simulate Movement on YouTube](https://www.youtube.com/watch?v=U78D5LDGmCI). The [workshop page on the IMSI curriculum site](https://movementscience.github.io/all-modules/simluating-movement.html) gives its summary and learning objectives.
+[Watch So You Want to Simulate Movement on YouTube](https://www.youtube.com/watch?v=U78D5LDGmCI). The [workshop page on the IMSI curriculum site](https://movementscience.github.io/all-modules/simluating-movement.html) lists its summary and learning objectives.
 
 ::: {.discuss}
-The simulation changes its equations of motion when a condition on the state becomes true. What is that condition at touchdown, and what is it at liftoff?
+In the simulation, the equations of motion change when a condition on the state becomes true.
+
+- What is that condition at touchdown?
+- What is that condition at liftoff?
 :::
 
 ## Step 2: Activity 1, the rimless wheel
@@ -138,7 +146,11 @@ $$
 which is $1.0733\ \mathrm{rad/s}$ for the starting parameters. The complete code is on the [answer-key page](../answer-keys.qmd#module-5).
 
 ::: {.discuss}
-What makes this passive gait self-stable? In the map for $\omega^2$ the slope is $\cos^2 2\alpha$. What does that slope say about a small error in speed, and why does a longer step lose a larger fraction of the wheel's energy at each collision?
+In the map for $\omega^2$ the slope is $\cos^2 2\alpha$.
+
+- What makes this passive gait self-stable?
+- What does that slope indicate about a small error in speed?
+- Why does a longer step lose a larger fraction of the wheel's energy at each collision?
 :::
 
 ## Step 3: Activity 2, the spring-mass hopper
@@ -209,13 +221,18 @@ Conservative hopper -> apex repeats. Add energy at the bottom to control it.
 The complete code is on the [answer-key page](../answer-keys.qmd#module-5).
 
 ::: {.discuss}
-Compare the two models: why does the wheel return to one speed after a disturbance while the hopper keeps any height?
+Compare the two models.
+
+- Why does the wheel return to one speed after a disturbance while the hopper repeats any apex height?
 :::
 
 ## Step 4: Bring the two models together
 
 ::: {.discuss}
-What makes a passive gait self-stable, and what is left for a controller to do? This question sets up Modules 6 through 10.
+- What makes a passive gait self-stable?
+- What is left for a controller to do?
+
+These two questions are taken up again in Modules 6 through 10.
 :::
 
 ## Optional activity (MATLAB only): the simplest walking model
@@ -228,23 +245,25 @@ The desired step length `s`, in leg lengths, is set on [line 55 of `actuwm.m`](h
 
 | Desired step length `s` | Result |
 |---|---|
-| 0.325 or less | Fails at the first step: the heel-strike event fires at the start of the step. |
+| 0.325 or less | Fails at the first step: the heel-strike event is detected at the start of the step. |
 | 0.35 to 0.725 | Settles onto a steady gait, with a steady step a little shorter than `s` (0.398 for `s = 0.4`). |
 | 0.80 or more | Falls within 12 steps. |
 
-: Step lengths that walk in `actuwm.m` on level ground with the default hip spring {.striped}
+: Outcome of `actuwm.m` by desired step length, on level ground with the default hip spring {.striped}
 
-With more than 10 steps the code also changes the gait at step 10: [line 102](https://github.com/horchler/Passive-Dynamic-Walking/blob/8d0e3701e1b2dd79886d8a445827741d4e063c59/actuwm.m#L102) sets the desired step length to 90 percent of its initial value (`snew = 0.9*s(1);`). That transition walks for `s` from 0.35 to 0.575 and falls for `s` of 0.60 or more. The line numbers refer to the linked version of the file.
+With more than 10 steps the code also changes the gait at step 10: [line 102](https://github.com/horchler/Passive-Dynamic-Walking/blob/8d0e3701e1b2dd79886d8a445827741d4e063c59/actuwm.m#L102) sets the desired step length to 90 percent of its initial value (`snew = 0.9*s(1);`). After that change the walker keeps walking for `s` from 0.35 to 0.575 and falls for `s` of 0.60 or more. The line numbers refer to the linked version of the file.
 
 ::: {.discuss}
-Why does the walker fall when the desired step is too long? Relate the answer to the collision loss of the rimless wheel in Activity 1.
+- Why does the walker fall when the desired step is too long?
+
+Hint: relate your answer to the collision loss of the rimless wheel in Activity 1.
 :::
 
 ## Going further: the Spring-Mass Running Lab
 
-The hopper in Activity 2 moves only vertically. The [Spring-Mass Running Lab](https://madaley.github.io/HybridDynamics/) extends it to a planar runner with a forward speed and a leg angle. The lab runs in any browser with nothing to install, and its seven lessons use the terms of this module: phases, switching events, periodic gaits and return maps. The same lessons, with an eighth on numerical methods, are MATLAB live scripts in the [HybridDynamics toolkit](https://github.com/MADaley/HybridDynamics) (MIT license; no toolboxes; tested with MATLAB R2025b).
+The hopper in Activity 2 moves only vertically. In the [Spring-Mass Running Lab](https://madaley.github.io/HybridDynamics/) the model is a planar runner with a forward speed and a leg angle. The lab runs in any browser with nothing to install, and its seven lessons use the terms of this module: phases, switching events, periodic gaits and return maps. The same lessons, with an eighth on numerical methods, are MATLAB live scripts in the [HybridDynamics toolkit](https://github.com/MADaley/HybridDynamics) (MIT license; no toolboxes; tested with MATLAB R2025b).
 
-Lessons 1 to 4 extend this module directly. Lessons 5 to 7 apply the model to research questions on leg stiffness, swing-leg control and uneven ground. Lesson 8 returns to event detection from Module 2.
+Lessons 1 to 4 continue directly from this module. In Lessons 5 to 7 the model is applied to research questions on leg stiffness, swing-leg control and uneven ground. Lesson 8 covers event detection, introduced in Module 2.
 
 | Lesson | Goal | Link to this module | MATLAB live script |
 |---|---|---|---|
@@ -255,18 +274,22 @@ Lessons 1 to 4 extend this module directly. Lessons 5 to 7 apply the model to re
 | 5. Same speed, different legs | Compare running gaits that share one average speed and step frequency but use different leg stiffness. | Leg stiffness $k$ from Activity 2 as a design choice. | `L5_sameSpeedDifferentLegs.m` |
 | 6. Choosing swing-leg retraction rate | Compare rules for the swing-leg retraction rate and the trade-offs among recovery, foot clearance, leg force and first contact. | A first answer to "what is left for a controller to do". | `L6_swingLegRetraction.m` |
 | 7. Unexpected drops | Measure the first stance after an unexpected drop: whether the leg makes contact, its touchdown angle and the peak leg force. | A disturbance experiment on a periodic gait. | `L7_unexpectedDrop.m` |
-| 8. Numerical methods: why events can be missed | See how solver tolerances and step limits decide whether a switching event is detected. | Event detection in `ode45` and `solve_ivp` (Module 2). | `L8_numericalMethods.m` |
+| 8. Numerical methods: why events can be missed | Test how solver tolerances and step limits determine whether a switching event is detected. | Event detection in `ode45` and `solve_ivp` (Module 2). | `L8_numericalMethods.m` |
 
 : Lessons of the Spring-Mass Running Lab and their links to Module 5. Lesson 8 is in the MATLAB toolkit only. {.striped}
 
-Each lesson in the lab gives a goal, a short text, tasks to try in the simulator and a check question with its answer. The toolkit's [concept notes](https://github.com/MADaley/HybridDynamics/blob/main/docs/concepts.md) explain how a hybrid model is written as phases, guards, resets and transitions, and its [live scripts](https://github.com/MADaley/HybridDynamics/tree/main/livescripts) repeat each lesson in MATLAB.
+Each lesson in the lab has a goal, a short text, tasks to try in the simulator and a check question with its answer. The toolkit's [concept notes](https://github.com/MADaley/HybridDynamics/blob/main/docs/concepts.md) explain how a hybrid model is written as phases, guards, resets and transitions, and its [live scripts](https://github.com/MADaley/HybridDynamics/tree/main/livescripts) repeat each lesson in MATLAB.
 
 ::: {.discuss}
-After Lesson 4: the vertical hopper keeps any apex height it is given. With the total energy held fixed, the planar runner can return to its apex height after a small error. What does the planar model have that the vertical hopper lacks?
+After Lesson 4: the vertical hopper repeats any apex height from which it starts. With the total energy held fixed, the planar runner can return to its apex height after a small error.
+
+- What does the planar model have that the vertical hopper lacks?
 :::
 
 ::: {.discuss}
-After Lesson 4 (the lab's own check question): a gait has $\lambda = -0.6$. An error of +1 cm in apex height appears at one stride. What errors do you expect at the next two strides?
+After Lesson 4 (the lab's own check question): a gait has $\lambda = -0.6$. An error of +1 cm in apex height appears at one stride.
+
+- What errors do you expect at the next two strides?
 :::
 
 ## Frequently asked questions
@@ -275,7 +298,7 @@ After Lesson 4 (the lab's own check question): a gait has $\lambda = -0.6$. An e
 
 ## Background reading
 
-Each entry gives an open-access location first where one was found, then the DOI.
+Each entry lists an open-access location first where one was found, then the DOI.
 
 ### Assigned reading
 
@@ -287,7 +310,7 @@ Each entry gives an open-access location first where one was found, then the DOI
 
 ### Related workshop videos
 
-IMSI workshop, Balance, stability, and agility (Sawicki, 2025), 1 hour 34 minutes. Frames stability and agility through limit cycles and phase portraits, and reviews practical stability metrics (margin of stability, whole-body angular momentum, foot-placement predictability). A strong conceptual companion to this module. [Workshop page](https://movementscience.github.io/all-modules/balance-stability-agility.html); [watch Balance, stability, and agility on YouTube](https://www.youtube.com/watch?v=mjeVAn8aH58).
+IMSI workshop, Balance, stability, and agility (Sawicki, 2025), 1 hour 34 minutes. Presents stability and agility in terms of limit cycles and phase portraits, and reviews practical stability metrics (margin of stability, whole-body angular momentum, foot-placement predictability). A strong conceptual companion to this module. [Workshop page](https://movementscience.github.io/all-modules/balance-stability-agility.html); [watch Balance, stability, and agility on YouTube](https://www.youtube.com/watch?v=mjeVAn8aH58).
 
 {{< video https://www.youtube.com/watch?v=mjeVAn8aH58 title="Balance, stability, and agility, IMSI workshop by Greg Sawicki, 2025" >}}
 

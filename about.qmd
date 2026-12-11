@@ -15,7 +15,7 @@ Dynamics and Control for Biomechanics began as a graduate study group at the Uni
 
 ## Acknowledgments
 
-The course is built around openly available lectures by Grant Sanderson (3Blue1Brown), Gilbert Strang, Steve Brunton and Steven Strogatz, and around recorded workshops of the Integrative Movement Sciences Institute Summer Institute. Each module page credits the videos, papers and code it uses.
+The course uses openly available lectures by Grant Sanderson (3Blue1Brown), Gilbert Strang, Steve Brunton and Steven Strogatz, and recorded workshops of the Integrative Movement Sciences Institute Summer Institute. Each module page lists the videos, papers and code it uses.
 
 ## Licenses
 

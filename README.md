@@ -16,6 +16,7 @@ preparation.
 | `code/zips/` | One zip per module |
 | `figures/` | Example figures, one folder per module |
 | `_data/readings.csv` | Every reference with its DOI, open-access location and the date it was verified |
+| `_data/modules.csv` | Title, page and goal of each module (source of the course map) |
 
 ## Build
 
