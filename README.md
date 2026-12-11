@@ -26,6 +26,9 @@ quarto preview     # live preview in the browser
 quarto render      # writes the site to _site/
 ```
 
+Every push to `main` renders the site and publishes it to GitHub Pages (`.github/workflows/publish.yml`):
+https://madaley.github.io/dynamics-control-biomechanics/
+
 ## Licenses
 
 - Code (`code/`): MIT, see `LICENSE`.

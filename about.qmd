@@ -5,7 +5,13 @@ description: "Authorship, acknowledgments, licenses and how to report a problem.
 
 ## About this course
 
-Dynamics and Control for Biomechanics began as a graduate study group at the University of California, Irvine, under the title Mathematical and Computational Foundations for Dynamical Systems, Control, and Biomechanics. It was written by Monica A. Daley, Department of Ecology and Evolutionary Biology.
+Dynamics and Control for Biomechanics began as a graduate study group at the University of California, Irvine, under the title Mathematical and Computational Foundations for Dynamical Systems, Control, and Biomechanics. It was written by:
+
+- Monica A. Daley
+- Director, Integrative Movement Sciences Institute
+- Department of Ecology and Evolutionary Biology
+- Joint affiliations: Department of Biomedical Engineering; Department of Mechanical and Aerospace Engineering
+- University of California, Irvine
 
 ## Acknowledgments
 

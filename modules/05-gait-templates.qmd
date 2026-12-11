@@ -220,7 +220,25 @@ What makes a passive gait self-stable, and what is left for a controller to do? 
 
 ## Optional activity (MATLAB only): the simplest walking model
 
-Run `actuwm.m` from Horchler's [Passive-Dynamic-Walking](https://github.com/horchler/Passive-Dynamic-Walking) code (BSD license). It implements the Kuo (2002) model: the simplest walking model on level ground, powered by a toe-off impulse just before heel strike and a spring-like hip torque. Run `actuwm(0,30)` and watch the stride settle onto a steady gait; at step 10 the code shortens the desired step length by 10 percent, and the gait settles onto a new limit cycle. Add `[t,y]` as outputs of `actuwm` and plot the stance-leg angle `y(:,1)` against its rate `y(:,2)` to see the stride as a limit cycle in the phase plane.
+Run `actuwm.m` from Horchler's [Passive-Dynamic-Walking](https://github.com/horchler/Passive-Dynamic-Walking) code (BSD license). It implements the Kuo (2002) model: the simplest walking model on level ground, powered by a toe-off impulse just before heel strike and a spring-like hip torque. Run `actuwm(0,30)` and watch the stride settle onto a steady gait; at step 10 the code shortens the desired step length by 10 percent, and the gait settles onto a new limit cycle. To see the stride as a limit cycle in the phase plane, change [line 1](https://github.com/horchler/Passive-Dynamic-Walking/blob/8d0e3701e1b2dd79886d8a445827741d4e063c59/actuwm.m#L1) to `function [t,y] = actuwm(gam,steps)`, call `[t,y] = actuwm(0,30)`, and plot the stance-leg angle `y(:,1)` against its rate `y(:,2)`.
+
+### Step lengths to try
+
+The desired step length `s`, in leg lengths, is set on [line 55 of `actuwm.m`](https://github.com/horchler/Passive-Dynamic-Walking/blob/8d0e3701e1b2dd79886d8a445827741d4e063c59/actuwm.m#L55) (`s = 0.4;`). The values below were checked in MATLAB R2025b on level ground (`gam = 0`) with the default hip spring, `k = -0.08` ([line 46](https://github.com/horchler/Passive-Dynamic-Walking/blob/8d0e3701e1b2dd79886d8a445827741d4e063c59/actuwm.m#L46)).
+
+| Desired step length `s` | Result |
+|---|---|
+| 0.325 or less | Fails at the first step: the heel-strike event fires at the start of the step. |
+| 0.35 to 0.725 | Settles onto a steady gait, with a steady step a little shorter than `s` (0.398 for `s = 0.4`). |
+| 0.80 or more | Falls within 12 steps. |
+
+: Step lengths that walk in `actuwm.m` on level ground with the default hip spring {.striped}
+
+With more than 10 steps the code also changes the gait at step 10: [line 102](https://github.com/horchler/Passive-Dynamic-Walking/blob/8d0e3701e1b2dd79886d8a445827741d4e063c59/actuwm.m#L102) sets the desired step length to 90 percent of its initial value (`snew = 0.9*s(1);`). That transition walks for `s` from 0.35 to 0.575 and falls for `s` of 0.60 or more. The line numbers refer to the linked version of the file.
+
+::: {.discuss}
+Why does the walker fall when the desired step is too long? Relate the answer to the collision loss of the rimless wheel in Activity 1.
+:::
 
 ## Going further: the Spring-Mass Running Lab
 
