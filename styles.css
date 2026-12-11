@@ -1,0 +1,29 @@
+/* Skip link: first focusable element on every page. */
+.skip-link { position: absolute; left: -9999px; top: 0; z-index: 2000; padding: 0.5rem 1rem; background: #ffffff; color: #1a4b8c; }
+.skip-link:focus { left: 0.5rem; top: 0.5rem; outline: 3px solid #1a4b8c; }
+
+/* Visible keyboard focus everywhere. */
+a:focus-visible, summary:focus-visible, button:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+
+/* Body links are underlined, so that color is never the only cue. */
+main a:not(.btn) { text-decoration: underline; }
+
+/* Discussion questions, placed beside the material they refer to. */
+.discuss { border-left: 0.35rem solid #b0447f; padding: 0.6rem 1rem; margin: 1.2rem 0; background: rgba(176, 68, 127, 0.08); }
+.discuss > p:first-child::before { content: "Discuss: "; font-weight: 700; }
+.discuss p:last-child { margin-bottom: 0; }
+
+/* Each activity step: what to do and what to look for. */
+.step { border-left: 0.35rem solid #1f3a5f; padding: 0.4rem 1rem; margin: 1rem 0; }
+body.quarto-dark .step { border-left-color: #7fc4ff; }
+
+/* Collapsible FAQ entries. */
+details.faq { border: 1px solid rgba(128, 128, 128, 0.5); border-radius: 0.3rem; padding: 0.6rem 1rem; margin: 0.6rem 0; }
+details.faq > summary { font-weight: 600; cursor: pointer; }
+details.faq[open] > summary { margin-bottom: 0.6rem; }
+
+/* Sidebar entries for modules still in preparation carry no link. */
+.sidebar-item-text:not(a) { opacity: 0.85; }
+
+/* Wide tables scroll inside their own box on small screens. */
+main table { display: block; overflow-x: auto; }

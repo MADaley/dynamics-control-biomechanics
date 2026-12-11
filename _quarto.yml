@@ -1,0 +1,73 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - about.qmd
+    - answer-keys.qmd
+    - "modules/*.qmd"
+  resources:
+    - "code/**"
+
+website:
+  title: "Dynamics and Control for Biomechanics"
+  description: "Mathematical and computational foundations for dynamical systems, control and biomechanics: ten modules with videos, readings and matched MATLAB and Python activities."
+  site-url: https://madaley.github.io/dynamics-control-biomechanics/
+  repo-url: https://github.com/MADaley/dynamics-control-biomechanics
+  repo-actions: [issue, edit]
+  page-navigation: true
+  back-to-top-navigation: true
+  search:
+    location: navbar
+    type: textbox
+  navbar:
+    title: "Dynamics and Control for Biomechanics"
+    left:
+      - text: "Home"
+        href: index.qmd
+      - text: "Answer keys"
+        href: answer-keys.qmd
+      - text: "About"
+        href: about.qmd
+  sidebar:
+    style: docked
+    collapse-level: 2
+    contents:
+      - text: "Home and course map"
+        href: index.qmd
+      - section: "Modules"
+        contents:
+          - text: "1. Linear algebra (in preparation)"
+          - text: "2. Differential equations (in preparation)"
+          - text: "3. Phase-plane analysis (in preparation)"
+          - text: "4. Limit cycles and Hopf (in preparation)"
+          - text: "5. Gait templates"
+            href: modules/05-gait-templates.qmd
+          - text: "6. State space and feedback (in preparation)"
+          - text: "7. Oscillators and CPGs (in preparation)"
+          - text: "8. Balance feedback (in preparation)"
+          - text: "9. Optimal control (in preparation)"
+          - text: "10. Capstone (in preparation)"
+      - text: "Answer keys"
+        href: answer-keys.qmd
+      - text: "About and license"
+        href: about.qmd
+  page-footer:
+    center: "Text: CC BY-NC-SA 4.0. Code: MIT. See [About and license](/about.qmd)."
+
+format:
+  html:
+    lang: en
+    theme:
+      light: [cosmo, theme-light.scss]
+      dark: [darkly, theme-dark.scss]
+    css: styles.css
+    toc: true
+    toc-depth: 2
+    toc-title: "On this page"
+    html-math-method: mathjax
+    code-copy: true
+    code-overflow: scroll
+    anchor-sections: true
+    smooth-scroll: false
+    include-before-body: _includes/skip-link.html

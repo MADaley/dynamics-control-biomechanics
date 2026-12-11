@@ -1,0 +1,22 @@
+---
+title: "About and license"
+description: "Authorship, acknowledgments, licenses and how to report a problem."
+---
+
+## About this course
+
+Dynamics and Control for Biomechanics began as a graduate study group at the University of California, Irvine, under the title Mathematical and Computational Foundations for Dynamical Systems, Control, and Biomechanics. It was written by Monica A. Daley, Department of Ecology and Evolutionary Biology.
+
+## Acknowledgments
+
+The course is built around openly available lectures by Grant Sanderson (3Blue1Brown), Gilbert Strang, Steve Brunton and Steven Strogatz, and around recorded workshops of the Integrative Movement Sciences Institute Summer Institute. Each module page credits the videos, papers and code it uses.
+
+## Licenses
+
+- The text, figures and other course material on this site are licensed under the [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License](https://creativecommons.org/licenses/by-nc-sa/4.0/) (CC BY-NC-SA 4.0).
+- The code templates and answer keys are licensed under the [MIT License](https://github.com/MADaley/dynamics-control-biomechanics/blob/main/LICENSE).
+- Embedded videos, linked papers and linked third-party code remain under their own terms.
+
+## Report a problem or suggest a change
+
+Each page has "Report an issue" and "Edit this page" links to the [GitHub repository](https://github.com/MADaley/dynamics-control-biomechanics). A GitHub account is needed to use them.
