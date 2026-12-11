@@ -3,8 +3,7 @@
 Mathematical and computational foundations for dynamical systems, control and biomechanics: ten
 modules with videos, readings and matched MATLAB and Python activities.
 
-Status: prototype for review. Modules 1 (linear algebra), 2 (differential equations) and 5
-(gait templates) are complete; the other modules are in preparation.
+Status: prototype for review. Modules 1 to 5 are complete; Modules 6 to 10 are in preparation.
 
 ## Layout
 

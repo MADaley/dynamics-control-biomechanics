@@ -41,8 +41,10 @@ website:
             href: modules/01-linear-algebra.qmd
           - text: "2. Differential equations"
             href: modules/02-differential-equations.qmd
-          - text: "3. Phase-plane analysis (in preparation)"
-          - text: "4. Limit cycles and Hopf (in preparation)"
+          - text: "3. Phase-plane analysis"
+            href: modules/03-phase-plane.qmd
+          - text: "4. Limit cycles and Hopf"
+            href: modules/04-limit-cycles-hopf.qmd
           - text: "5. Gait templates"
             href: modules/05-gait-templates.qmd
           - text: "6. State space and feedback (in preparation)"

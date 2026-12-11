@@ -1,0 +1,161 @@
+---
+title: "Module 4: Dynamical Systems II"
+subtitle: "Limit cycles and the Hopf bifurcation"
+description: "The van der Pol oscillator, the supercritical Hopf normal form and its bifurcation diagram: how a stable equilibrium becomes a stable rhythm."
+---
+
+## Overview
+
+The mathematics of rhythm. How limit cycles arise, how the van der Pol oscillator behaves, and how a stable equilibrium turns rhythmic through a Hopf bifurcation. This is the conceptual foundation for central pattern generators (CPGs).
+
+Goal: create a limit cycle from a Hopf bifurcation in your own code.
+
+After this module you can:
+
+- simulate the van der Pol oscillator and describe how its limit cycle changes with the nonlinearity parameter;
+- write the supercritical Hopf normal form in polar coordinates and find its steady amplitudes;
+- test whether a closed orbit is a limit cycle by starting trajectories inside and outside it;
+- interpret a bifurcation diagram: the stable and unstable branches and the parameter value at which stability changes.
+
+| Part | What it involves | Time |
+|---|---|---|
+| Step 1: Prepare | Two recorded lectures | About 1 hour 55 minutes of video; 2 to 4 hours in total |
+| Step 2: Activity | One code template in five steps, worked in MATLAB or Python, with discussion | 45 to 60 minutes of coding, plus discussion |
+
+: Parts of Module 4 {.striped}
+
+You need MATLAB (tested with R2025b; this module uses no toolboxes) or Python 3 with NumPy, SciPy and Matplotlib (tested with Python 3.12). The module uses phase portraits and fixed-point classification from Module 3.
+
+## Step 1: Prepare
+
+### Watch: two lectures from Nonlinear Dynamics and Chaos
+
+Strogatz, [Nonlinear Dynamics and Chaos (Cornell MAE 5790)](https://www.youtube.com/playlist?list=PLbN57C5Zdl6j_qJA-pARJnKsmROzPnO9V), lectures 10 and 12: the van der Pol oscillator, then bifurcations in two-dimensional systems including the Hopf. About 1 hour 55 minutes for the two lectures.
+
+Lecture 10, van der Pol oscillator:
+
+{{< video https://www.youtube.com/watch?v=O1lQrHemPsw title="van der Pol oscillator, lecture 10 of Nonlinear Dynamics and Chaos (Cornell MAE 5790) by Steven Strogatz" >}}
+
+::: {.discuss}
+- In the van der Pol equation, for which values of $x$ does the damping term add energy?
+- For which values of $x$ does it remove energy?
+:::
+
+Lecture 12, Bifurcations in two dimensional systems:
+
+{{< video https://www.youtube.com/watch?v=oqKAVqe71vw title="Bifurcations in two dimensional systems, lecture 12 of Nonlinear Dynamics and Chaos (Cornell MAE 5790) by Steven Strogatz" >}}
+
+::: {.discuss}
+- At a Hopf bifurcation, how do the eigenvalues of the fixed point move in the complex plane?
+:::
+
+## Step 2: Activity, limit cycles and the Hopf bifurcation
+
+### The models
+
+The van der Pol oscillator has a damping term that depends on position, with nonlinearity parameter $\mu$:
+
+$$
+\ddot{x} - \mu\,(1 - x^2)\,\dot{x} + x = 0 .
+$$
+
+The template simulates $\mu = 0.1$, $1$ and $5$ from the initial state $x = 2$, $\dot{x} = 0$.
+
+The supercritical Hopf normal form in polar coordinates has an amplitude $r$ and a phase $\theta$:
+
+$$
+\dot{r} = \mu\,r - r^3, \qquad \dot{\theta} = \omega .
+$$
+
+The steady amplitudes are $r = 0$ and $r = \sqrt{\mu}$. The state $r = 0$ is stable for $\mu < 0$ and unstable for $\mu > 0$. The limit cycle of radius $\sqrt{\mu}$ exists and is stable for $\mu > 0$. The template uses $\omega = 1$, the values $\mu = -0.5$, $0$, $0.25$ and $1$, and two starting amplitudes, $r_0 = 0.05$ (inside the cycle) and $r_0 = 1.5$ (outside it).
+
+### Get the templates
+
+{{< include ../_includes/downloads-04.md >}}
+
+### Work through `w04_limit_cycles_hopf`
+
+::: {.step}
+Step 1, van der Pol limit cycle for three values of `mu` (phase portraits).
+
+- Do: fill in `vdp_eom`, then run; add other values to `mus` and rerun.
+- Look for: read the x axis of each panel. What is the amplitude in x, and does it change much with `mu`? How does the shape of the loop change as `mu` grows?
+:::
+
+![Example output of Step 1.](../figures/04/w04_limit_cycles_hopf_fig1.png){fig-alt="Three phase portraits of velocity against position for the van der Pol oscillator. At mu = 0.1 the limit cycle is close to a circle of radius 2. At mu = 1.0 the loop is skewed and the velocity reaches about plus and minus 2.7. At mu = 5.0 the loop has two nearly flat slow branches and two fast jumps, and the velocity reaches about plus and minus 7.5. The position ranges from -2 to 2 in all three panels."}
+
+::: {.step}
+Step 2, the same oscillator as states over time (relaxation shape at large `mu`).
+
+- Do: run; nothing to fill in.
+- Look for: which parts of the cycle are slow and which are fast, and where does dx/dt spike?
+:::
+
+![Example output of Step 2.](../figures/04/w04_limit_cycles_hopf_fig2.png){fig-alt="Two panels against time from 0 to 40 for mu = 5. Top: position x declines slowly from 2 to about 1, drops quickly to -2, rises slowly to about -1 and jumps quickly back to 2, with a period of about 11.6. Bottom: the velocity is near zero during the slow parts and has narrow peaks of about plus and minus 7.6 at each fast switch."}
+
+::: {.discuss}
+At large `mu` the oscillation has the relaxation-oscillator shape, a caricature of a spiking rhythm.
+
+- Which features of a train of neural spikes does the velocity trace reproduce?
+:::
+
+::: {.step}
+Step 3, supercritical Hopf normal form, swept through the bifurcation.
+
+- Do: fill in `hopf_polar_eom`, then run.
+- Look for: at which `mu` do the inside and outside starts end on the same circle, and what is its radius?
+:::
+
+![Example output of Step 3.](../figures/04/w04_limit_cycles_hopf_fig3.png){fig-alt="Four panels of trajectories in the x-y plane for the Hopf normal form. At mu = -0.50 both trajectories spiral into the origin. At mu = 0.00 they approach the origin slowly, with many turns. At mu = 0.25 the trajectory started inside spirals outward and the trajectory started outside spirals inward, and both end on a circle of radius 0.5. At mu = 1.00 both end on a circle of radius 1."}
+
+::: {.step}
+Step 4, the amplitude r(t) as a state over time (convergence to sqrt(mu)).
+
+- Do: run; then set `mu = 0.25` and rerun.
+- Look for: does r reach the dotted line sooner or later when `mu` is smaller?
+:::
+
+![Example output of Step 4 with mu = 1.](../figures/04/w04_limit_cycles_hopf_fig4.png){fig-alt="Amplitude r against time from 0 to 12 for mu = 1. One trace starts at 1.5 and decreases to 1 within about 2 time units. The other starts at 0.05, rises along an S-shaped curve and reaches 1 at about 6 time units. A dotted line marks r = 1."}
+
+::: {.step}
+Step 5, the Hopf bifurcation diagram (steady amplitude versus `mu`).
+
+- Do: run; nothing to fill in. Each `mu` is simulated from `r0 = 1.5` out to `t = 200`.
+- Look for: do the simulated amplitudes fall on the stable branches? Why does the point at `mu = 0` sit above zero?
+:::
+
+![Example output of Step 5.](../figures/04/w04_limit_cycles_hopf_fig5.png){fig-alt="Bifurcation diagram of steady amplitude r against mu from -0.5 to 1. A thick line marks the stable branches from theory: r = 0 for mu below 0, and r equal to the square root of mu for mu above 0, rising to 1 at mu = 1. A dotted line marks the unstable branch r = 0 for mu above 0. Dots for the simulated amplitude at t = 200 lie on the stable branches, except the dot at mu = 0, which is slightly above zero."}
+
+### Check your work
+
+Both languages print:
+
+```text
+Steady amplitude r at t = 200 (theory: 0 for mu <= 0, sqrt(mu) for mu > 0)
+  mu = -0.50:  r = 0.0000   theory 0.0000
+  mu =  0.00:  r = 0.0500   theory 0.0000
+  mu =  0.25:  r = 0.5000   theory 0.5000
+  mu =  1.00:  r = 1.0000   theory 1.0000
+```
+
+At $\mu = 0$ the amplitude equation is $\dot{r} = -r^3$, which decays as a power of time, $r(t) = r_0 / \sqrt{1 + 2 r_0^2 t}$. From $r_0 = 1.5$ this gives $r = 0.0500$ at $t = 200$, the value printed. For $\mu < 0$ the decay is exponential. The complete code is on the [answer-key page](../answer-keys.qmd#module-4).
+
+::: {.discuss}
+- What does the Hopf bifurcation suggest about how a quiescent neural circuit could switch on a rhythm?
+
+A limit cycle is a rhythm you cannot knock off course.
+
+- How does that idea underlie both CPGs (Module 7) and stable gait (Module 5)?
+:::
+
+## Frequently asked questions
+
+{{< include ../_includes/faq-04.md >}}
+
+## Background reading
+
+Each entry lists an open-access location first where one was found, then the DOI.
+
+### Recommended background reading
+
+{{< include ../_includes/readings-04-background.md >}}

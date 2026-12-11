@@ -5,7 +5,7 @@ description: "A ten-module course in dynamical systems, state-space representati
 ---
 
 ::: {.callout-note title="Prototype for review"}
-Modules 1, 2 and 5 are complete. The other seven modules are listed in the course map and are in preparation.
+Modules 1 to 5 are complete. Modules 6 to 10 are listed in the course map and are in preparation.
 :::
 
 ## Overview

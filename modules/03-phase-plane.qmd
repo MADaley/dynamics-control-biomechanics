@@ -1,0 +1,156 @@
+---
+title: "Module 3: Dynamical Systems I"
+subtitle: "Phase-plane analysis"
+description: "Fixed points, linearization and stability classification in the phase plane, with the gravity pendulum as the example."
+---
+
+## Overview
+
+Reading a system's behavior off its geometry. Trajectories in state space, fixed points, linearization, and stability classification, using the pendulum as the running example.
+
+Goal: plot phase portraits for a gravity-loaded pendulum and learn to interpret them.
+
+After this module you can:
+
+- find the fixed points of a two-state system and write the Jacobian at each one;
+- classify a fixed point as a center, saddle, spiral or node from the eigenvalues of its Jacobian;
+- interpret a phase portrait: the vector field, the trajectories and the separatrix;
+- predict how damping changes the eigenvalues and the type of each fixed point.
+
+| Part | What it involves | Time |
+|---|---|---|
+| Step 1: Prepare | Two recorded lectures | About 2 hours 20 minutes of video; 2 to 4 hours in total |
+| Step 2: Activity | One code template in four steps, worked in MATLAB or Python, with discussion | 45 to 60 minutes of coding, plus discussion |
+
+: Parts of Module 3 {.striped}
+
+You need MATLAB (tested with R2025b; this module uses no toolboxes) or Python 3 with NumPy, SciPy and Matplotlib (tested with Python 3.12). The module uses eigenvalues from Module 1, and the state vector and the adaptive solver from Module 2.
+
+## Step 1: Prepare
+
+### Watch: two lectures from Nonlinear Dynamics and Chaos
+
+Strogatz, [Nonlinear Dynamics and Chaos (Cornell MAE 5790)](https://www.youtube.com/playlist?list=PLbN57C5Zdl6j_qJA-pARJnKsmROzPnO9V), lectures 5 and 6: the phase plane, the classification of linear fixed points, then linearization and fixed points of nonlinear systems, which is the toolkit the pendulum activity uses. About 2 hours 20 minutes for the two lectures.
+
+Lecture 5, Two dimensional linear systems:
+
+{{< video https://www.youtube.com/watch?v=QrHRaA93Nrg title="Two dimensional linear systems, lecture 5 of Nonlinear Dynamics and Chaos (Cornell MAE 5790) by Steven Strogatz" >}}
+
+::: {.discuss}
+- Which signs of the two eigenvalues give a saddle?
+- What do complex eigenvalues indicate about the trajectories near a fixed point?
+:::
+
+Lecture 6, Two dimensional nonlinear systems: fixed points:
+
+{{< video https://www.youtube.com/watch?v=9yh9DmNqdk4 title="Two dimensional nonlinear systems, fixed points, lecture 6 of Nonlinear Dynamics and Chaos (Cornell MAE 5790) by Steven Strogatz" >}}
+
+::: {.discuss}
+- For which types of fixed point does the linearization give the correct type for the nonlinear system?
+:::
+
+## Step 2: Activity, phase-plane analysis of the pendulum
+
+### The model
+
+A gravity pendulum of length $L$ with linear damping $b$, with $\theta$ the angle from the hanging position and $\omega = \dot{\theta}$:
+
+$$
+\ddot{\theta} = -\frac{g}{L}\,\sin\theta - b\,\dot{\theta} .
+$$
+
+The state is $(\theta, \omega)$. The fixed points are $(0, 0)$, the hanging position, and $(\pi, 0)$, the inverted position. The Jacobian of the first-order system is
+
+$$
+J = \begin{bmatrix} 0 & 1 \\ -\dfrac{g}{L}\cos\theta & -b \end{bmatrix} ,
+$$
+
+evaluated at each fixed point. The template starts undamped, with $g = 9.81\ \mathrm{m/s^2}$, $L = 1\ \mathrm{m}$ and $b = 0$. Step 4 adds damping, $b = 0.5\ \mathrm{s^{-1}}$.
+
+In the undamped pendulum the separatrix is the energy level of the inverted rest state,
+
+$$
+\omega = \pm 2\sqrt{g/L}\,\cos(\theta/2) .
+$$
+
+It joins the saddles at $-\pi$ and $\pi$.
+
+### Get the templates
+
+{{< include ../_includes/downloads-03.md >}}
+
+### Work through `w03_phase_plane`
+
+::: {.step}
+Step 1, fixed points and their stability (linearize).
+
+- Do: fill in `pendulum_eom` and the two Jacobians with their eigenvalues, then run.
+- Look for: are the eigenvalues at each fixed point imaginary, complex or real, and what does that predict?
+:::
+
+::: {.step}
+Step 2, vector field, flow lines, and trajectories (undamped).
+
+- Do: run; nothing to fill in.
+- Look for: which trajectories stay inside the magenta separatrix (swinging) and which cross the top (rotating)?
+:::
+
+![Example output of Step 2.](../figures/03/w03_phase_plane_fig1.png){fig-alt="Phase portrait of the undamped pendulum: angular velocity from -6 to 6 rad/s against angle from -2 pi to 2 pi rad. Grey flow lines with arrows form closed loops around the hanging positions at angles 0 and plus or minus 2 pi. A thick magenta separatrix crosses itself at the saddles at plus and minus pi and encloses the loops around 0. One dark closed trajectory lies inside the separatrix, with a peak angular velocity of about 4.4 rad/s. Flow lines above and below the separatrix run across the whole range of angle."}
+
+::: {.discuss}
+- Which motions does the separatrix divide?
+:::
+
+::: {.step}
+Step 3, a trajectory released near the top (`theta0 = 3.0` rad), as states over time.
+
+- Do: run; then set `theta0` to 1.0 and to 3.1 and rerun this step.
+- Look for: how does the period change as `theta0` approaches pi, and does the swing still look sinusoidal?
+:::
+
+![Example output of Step 3 with the starting release angle.](../figures/03/w03_phase_plane_fig2.png){fig-alt="Two panels against time from 0 to 12 seconds for a release at 3.0 rad. Top: the angle swings between 3 and -3 rad with flat tops and bottoms and a period of about 5.2 seconds. Bottom: the angular velocity stays near zero while the angle is near 3 or -3 rad and has narrow peaks of about plus and minus 6.2 rad/s as the pendulum passes the bottom."}
+
+::: {.step}
+Step 4, add damping and re-classify.
+
+- Do: run; then try a larger damping `bD` (for example 7) and rerun this step.
+- Look for: how did the eigenvalues at each fixed point change from Step 1, and what type is each point now?
+:::
+
+![Example output of Step 4 with the starting damping.](../figures/03/w03_phase_plane_fig3.png){fig-alt="Phase portrait of the damped pendulum with the same axes as Step 2, under the title With damping: the hanging state becomes a stable spiral. Dark trajectories started at several angles spiral inward to the hanging positions at angle 0 and at 2 pi. The flow lines near plus and minus pi still approach and leave the saddles."}
+
+::: {.discuss}
+- How do the stable spiral at `bD = 0.5` and the stable node at `bD = 7` correspond to the under-damped and over-damped cases of Module 2?
+:::
+
+### Check your work
+
+With the starting parameters both languages print:
+
+```text
+Hanging (0,0):   eig = [0.00+3.13i, 0.00-3.13i]   (imaginary -> center)
+Inverted (pi,0): eig = [-3.13, 3.13]   (real +/- -> saddle)
+Damped, bD = 0.50
+Hanging (0,0):   eig = [-0.25+3.12i, -0.25-3.12i]   -> stable spiral
+Inverted (pi,0): eig = [-3.39, 2.89]   -> saddle
+```
+
+The eigenvalues also have closed forms. At the hanging position they are $-b/2 \pm i\sqrt{g/L - b^2/4}$, and at the inverted position they are $-b/2 \pm \sqrt{g/L + b^2/4}$. With $b = 0$ both reduce to $\sqrt{g/L} = 3.13\ \mathrm{s^{-1}}$ in magnitude. The complete code is on the [answer-key page](../answer-keys.qmd#module-3).
+
+::: {.discuss}
+- How would a constant torque (a muscle bias) shift the fixed points?
+- What if the torque depends on angle (a spring-loaded muscle)?
+- Where do bifurcations come from physically?
+:::
+
+## Frequently asked questions
+
+{{< include ../_includes/faq-03.md >}}
+
+## Background reading
+
+Each entry lists an open-access location first where one was found, then the DOI.
+
+### Recommended background reading
+
+{{< include ../_includes/readings-03-background.md >}}

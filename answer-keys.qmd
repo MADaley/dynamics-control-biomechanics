@@ -577,6 +577,638 @@ finish("w02_integrators")
 
 :::
 
+## Module 3: Dynamical Systems I: Phase-Plane Analysis {#module-3}
+
+[Module page](modules/03-phase-plane.qmd) | [Download all Module 3 files (zip)](code/zips/module03_phase_plane.zip){download=""}
+
+### Activity: phase-plane analysis of the pendulum
+
+Printed output:
+
+```text
+Hanging (0,0):   eig = [0.00+3.13i, 0.00-3.13i]   (imaginary -> center)
+Inverted (pi,0): eig = [-3.13, 3.13]   (real +/- -> saddle)
+Damped, bD = 0.50
+Hanging (0,0):   eig = [-0.25+3.12i, -0.25-3.12i]   -> stable spiral
+Inverted (pi,0): eig = [-3.39, 2.89]   -> saddle
+```
+
+::: {.panel-tabset group="language"}
+
+#### MATLAB
+
+[Download w03_phase_plane_complete.m](code/matlab/complete/w03_phase_plane_complete.m){download=""}
+
+````matlab
+%% Week 3 Activity: Phase-plane analysis of the pendulum
+% Course: Mathematical & Computational Foundations for Dynamical Systems,
+%         Control & Biomechanics.
+% -------------------------------------------------------------------------
+% Two matched versions exist (*_complete.m answer key, *_student.m fill-in);
+% identical once you complete the blanks. The equation of motion is in the
+% local function pendulum_eom at the bottom. Figures use daleyStyle.m.
+% -------------------------------------------------------------------------
+clear; close all; clc;
+here = fileparts(mfilename('fullpath'));                 % this file's folder (Run / F5)
+if ~isfile(fullfile(fileparts(here),'daleyStyle.m'))      % Run Section runs a temporary copy,
+  here = fileparts(matlab.desktop.editor.getActiveFilename);  % so ask the Editor for the file
+end
+addpath(fileparts(here));                                % daleyStyle.m is one folder up
+S = daleyStyle();
+g=9.81; L=1; b=0;      % start undamped (b = 0)
+f = @(t,x) pendulum_eom(t,x,g,L,b);     % derivative function (EOM at bottom)
+opts = odeset('RelTol',1e-8,'AbsTol',1e-10);   % same tolerances as the Python version (solve_ivp rtol, atol)
+
+%% Step 1: fixed points and their stability (linearize)
+% Do: fill in pendulum_eom (at the bottom) and the two Jacobians with their eigenvalues, then run.
+% Look for: are the eigenvalues at each fixed point imaginary, complex or real, and what does that predict?
+% Fixed points: (theta,omega) = (0,0) hanging, and (pi,0) inverted.
+% Jacobian J = [0 1; -(g/L)*cos(theta), -b]
+J_down = [0 1; -(g/L)*cos(0),  -b];
+J_up   = [0 1; -(g/L)*cos(pi), -b];
+e_down = eig(J_down);
+e_up   = eig(J_up);
+fprintf('Hanging (0,0):   eig = %s   (imaginary -> center)\n', eig_str(e_down));
+fprintf('Inverted (pi,0): eig = %s   (real +/- -> saddle)\n', eig_str(e_up));
+
+%% Step 2: vector field, flow lines, and trajectories (undamped)
+% Do: run; nothing to fill in.
+% Look for: which trajectories stay inside the magenta separatrix (swinging) and which cross the top (rotating)?
+[TH,OM]=meshgrid(linspace(-2*pi,2*pi,29),linspace(-6,6,29));
+dTH=OM; dOM=-(g/L)*sin(TH)-b*OM;              % same equations as pendulum_eom
+% Separatrix: the energy level of the inverted rest state, omega = +/-2*sqrt(g/L)*cos(theta/2).
+% It joins the saddles at -pi and pi and divides swinging (closed loops) from rotating motion.
+thS = linspace(-2*pi,2*pi,801);
+omS = 2*sqrt(g/L)*abs(cos(thS/2));            % abs() continues the curve past +/-pi to the next saddles
+figure('Name','Undamped pendulum phase portrait');
+ax=axes; hold(ax,'on');
+hq=quiver(ax,TH,OM,dTH,dOM); set(hq,'Color',S.col.lightgrey);
+hs=streamslice(ax,TH,OM,dTH,dOM); set(hs,'Color',S.col.grey);
+hsep=plot(ax,thS,omS,'-','Color',S.col.magenta,'LineWidth',2.6);   % separatrix first, so trajectories draw on top
+plot(ax,thS,-omS,'-','Color',S.col.magenta,'LineWidth',2.6);
+for th0=-pi:pi/2:pi
+  [~,X]=ode45(f,linspace(0,10,1500),[th0; 0.1],opts);
+  htr=plot(ax,X(:,1),X(:,2),'-','Color',S.col.navy,'LineWidth',1.3);
+end
+xlabel(ax,'\theta (rad)'); ylabel(ax,'\omega (rad/s)'); xlim(ax,[-2*pi 2*pi]); ylim(ax,[-6 6]);
+title(ax,'Undamped pendulum: centers at 0, saddles at \pm\pi (separatrix)');
+lg=legend(ax,[htr hsep],{'trajectories','separatrix'},'Location','northeast');
+S.apply(ax);
+set(lg,'Box','on','Color','w','EdgeColor','w');   % white legend background over the flow lines
+
+%% Step 3: a trajectory released near the top (theta0 = 3.0 rad), as states over time
+% Do: run; then set theta0 to 1.0 and to 3.1 and rerun this step.
+% Look for: how does the period change as theta0 approaches pi, and does the swing still look sinusoidal?
+theta0 = 3.0;                                  % release angle (rad); the top is pi = 3.1416
+[tt,X]=ode45(f,linspace(0,12,1500),[theta0; 0],opts);
+figure('Name','Pendulum states over time');
+a1=subplot(2,1,1); plot(a1,tt,X(:,1),'-','Color',S.col.navy,'LineWidth',1.5);
+ylabel(a1,'\theta (rad)'); title(a1,sprintf('Undamped pendulum released near the top (\\theta_0 = %.1f rad)',theta0)); S.apply(a1);
+a2=subplot(2,1,2); plot(a2,tt,X(:,2),'-','Color',S.col.magenta,'LineWidth',1.5);
+xlabel(a2,'time (s)'); ylabel(a2,'\omega (rad/s)'); S.apply(a2);
+
+%% Step 4: add damping and re-classify
+% Do: run; then try a larger damping bD (for example 7) and rerun this step.
+% Look for: how did the eigenvalues at each fixed point change from Step 1, and what type is each point now?
+bD=0.5;                                 % separate names, so Steps 1-3 stay undamped on a re-run
+fD=@(t,x) pendulum_eom(t,x,g,L,bD);
+J_downD = [0 1; -(g/L)*cos(0),  -bD];   % the same Jacobian as Step 1, now with damping bD
+J_upD   = [0 1; -(g/L)*cos(pi), -bD];
+e_downD = eig(J_downD);
+e_upD   = eig(J_upD);
+fprintf('Damped, bD = %.2f\n', bD);
+fprintf('Hanging (0,0):   eig = %s   -> %s\n', eig_str(e_downD), classify_fixed_point(e_downD));
+fprintf('Inverted (pi,0): eig = %s   -> %s\n', eig_str(e_upD),   classify_fixed_point(e_upD));
+dOMd=-(g/L)*sin(TH)-bD*OM;
+figure('Name','Damped pendulum phase portrait');
+ax=axes; hold(ax,'on');
+hq=quiver(ax,TH,OM,dTH,dOMd); set(hq,'Color',S.col.lightgrey);
+hs=streamslice(ax,TH,OM,dTH,dOMd); set(hs,'Color',S.col.grey);
+for th0=-pi:pi/2:pi
+  [~,X]=ode45(fD,linspace(0,14,1500),[th0; 0.1],opts); plot(ax,X(:,1),X(:,2),'-','Color',S.col.navy,'LineWidth',1.3);
+end
+xlabel(ax,'\theta (rad)'); ylabel(ax,'\omega (rad/s)'); xlim(ax,[-2*pi 2*pi]); ylim(ax,[-6 6]);
+title(ax,['With damping: the hanging state becomes a ' classify_fixed_point(e_downD)]);
+S.apply(ax);
+
+% ===================== EQUATION OF MOTION =====================
+function dx = pendulum_eom(~, x, g, L, b)
+% Gravity pendulum with linear damping:  theta'' = -(g/L) sin(theta) - b*theta'
+%   state x = [theta; omega]
+  dx = [ x(2);  -(g/L)*sin(x(1)) - b*x(2) ];
+end
+
+% ---- helpers for printing fixed-point stability ----
+function s = eig_str(e)
+% Eigenvalues as text, sorted by real part (positive imaginary part first), 2 decimals.
+  e = e(:);
+  [~,ix] = sortrows([real(e) -imag(e)]); e = e(ix);
+  re = round(real(e),2) + 0;  im = round(imag(e),2) + 0;   % + 0 prints -0.00 as 0.00
+  parts = cell(1,numel(e));
+  for i = 1:numel(e)
+    if im(i) == 0
+      parts{i} = sprintf('%.2f',re(i));
+    else
+      parts{i} = sprintf('%.2f%+.2fi',re(i),im(i));
+    end
+  end
+  s = ['[' strjoin(parts,', ') ']'];
+end
+
+function label = classify_fixed_point(e)
+% Type of a 2-D fixed point from the two eigenvalues of its Jacobian.
+  tol = 1e-9; re = real(e); im = imag(e);
+  if any(re > tol) && any(re < -tol)
+    label = 'saddle';
+  elseif all(abs(im) > tol)                     % complex pair: rotation
+    if all(abs(re) <= tol)
+      label = 'center';
+    elseif all(re < 0)
+      label = 'stable spiral';
+    else
+      label = 'unstable spiral';
+    end
+  elseif all(re < -tol)
+    label = 'stable node';
+  elseif all(re > tol)
+    label = 'unstable node';
+  else
+    label = 'non-hyperbolic (a zero eigenvalue)';
+  end
+end
+````
+
+#### Python
+
+[Download w03_phase_plane_complete.py](code/python/complete/w03_phase_plane_complete.py){download=""}
+
+````python
+"""Week 3 Activity: Phase-plane analysis of the pendulum
+Course: Mathematical & Computational Foundations for Dynamical Systems,
+        Control & Biomechanics.
+-------------------------------------------------------------------------
+Two matched versions exist (*_complete.py answer key, *_student.py fill-in);
+identical once you complete the blanks. The equation of motion is in the
+function pendulum_eom near the top. Figures use daley_style.py.
+-------------------------------------------------------------------------
+"""
+# %% Setup: imports, figure style, and the functions the steps use
+# Run this cell first (Shift+Enter). Rerun it after you edit a function below.
+import sys
+import pathlib
+# locate daley_style.py (the Python folder, one level up). Whole-file runs set
+# __file__; VS Code cells may set __vsc_ipynb_file__; otherwise use the folder
+# the kernel started in (VS Code starts it in the script's folder by default).
+_here = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+_p = pathlib.Path(_here).resolve().parent if _here else pathlib.Path.cwd()
+for _ in range(4):
+    if (_p / "daley_style.py").exists():
+        sys.path.insert(0, str(_p))
+        break
+    _p = _p.parent
+else:
+    raise FileNotFoundError(
+        "daley_style.py not found. The kernel started in %s. Open this week's script "
+        "in VS Code and run the Setup cell, or cd to the script's folder first."
+        % pathlib.Path.cwd())
+
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+from daley_style import apply_style, finish, NAVY, MAGENTA, GREY, LIGHTGREY
+apply_style()
+
+
+# ===================== EQUATION OF MOTION =====================
+def pendulum_eom(t, x, g, L, b):
+    """Gravity pendulum with linear damping:  theta'' = -(g/L) sin(theta) - b*theta'.
+    state x = [theta; omega]."""
+    return np.array([x[1], -(g / L) * np.sin(x[0]) - b * x[1]])
+
+
+# ---- helpers for printing fixed-point stability ----
+def eig_str(e):
+    """Eigenvalues as text, sorted by real part (positive imaginary part first), 2 decimals."""
+    e = np.asarray(e, dtype=complex).ravel()
+    e = e[np.lexsort((-e.imag, e.real))]
+    re = np.round(e.real, 2) + 0.0     # + 0.0 prints -0.00 as 0.00
+    im = np.round(e.imag, 2) + 0.0
+    parts = ["%.2f" % r if i == 0 else "%.2f%+.2fi" % (r, i) for r, i in zip(re, im)]
+    return "[" + ", ".join(parts) + "]"
+
+
+def classify_fixed_point(e):
+    """Type of a 2-D fixed point from the two eigenvalues of its Jacobian."""
+    tol = 1e-9
+    e = np.asarray(e, dtype=complex)
+    re, im = e.real, e.imag
+    if np.any(re > tol) and np.any(re < -tol):
+        return "saddle"
+    if np.all(np.abs(im) > tol):                 # complex pair: rotation
+        if np.all(np.abs(re) <= tol):
+            return "center"
+        return "stable spiral" if np.all(re < 0) else "unstable spiral"
+    if np.all(re < -tol):
+        return "stable node"
+    if np.all(re > tol):
+        return "unstable node"
+    return "non-hyperbolic (a zero eigenvalue)"
+
+
+g, L, b = 9.81, 1.0, 0.0     # start undamped (b = 0)
+f = lambda t, x: pendulum_eom(t, x, g, L, b)   # derivative function
+
+# %% Step 1: fixed points and their stability (linearize)
+# Do: fill in pendulum_eom (in the Setup cell) and the two Jacobians with their eigenvalues, then run.
+# Look for: are the eigenvalues at each fixed point imaginary, complex or real, and what does that predict?
+# Fixed points: (theta,omega) = (0,0) hanging, and (pi,0) inverted.
+# Jacobian J = [[0, 1], [-(g/L)*cos(theta), -b]]
+J_down = np.array([[0, 1], [-(g / L) * np.cos(0), -b]])
+J_up = np.array([[0, 1], [-(g / L) * np.cos(np.pi), -b]])
+e_down = np.linalg.eigvals(J_down)
+e_up = np.linalg.eigvals(J_up)
+print("Hanging (0,0):   eig = %s   (imaginary -> center)" % eig_str(e_down))
+print("Inverted (pi,0): eig = %s   (real +/- -> saddle)" % eig_str(e_up))
+
+# %% Step 2: vector field, flow lines, and trajectories (undamped)
+# Do: run; nothing to fill in.
+# Look for: which trajectories stay inside the magenta separatrix (swinging) and which cross the top (rotating)?
+th = np.linspace(-2 * np.pi, 2 * np.pi, 29)
+om = np.linspace(-6, 6, 29)
+TH, OM = np.meshgrid(th, om)
+dTH = OM
+dOM = -(g / L) * np.sin(TH) - b * OM              # same equations as pendulum_eom
+# Separatrix: the energy level of the inverted rest state, omega = +/-2*sqrt(g/L)*cos(theta/2).
+# It joins the saddles at -pi and pi and divides swinging (closed loops) from rotating motion.
+thS = np.linspace(-2 * np.pi, 2 * np.pi, 801)
+omS = 2 * np.sqrt(g / L) * np.abs(np.cos(thS / 2))  # abs() continues the curve past +/-pi to the next saddles
+fig, ax = plt.subplots(num="Undamped pendulum phase portrait")
+ax.quiver(TH, OM, dTH, dOM, color=LIGHTGREY, angles="xy", width=0.0018)
+ax.streamplot(th, om, dTH, dOM, color=GREY, density=1.1, linewidth=0.7, arrowsize=0.8)
+hsep, = ax.plot(thS, omS, "-", color=MAGENTA, lw=2.6)   # separatrix first, so trajectories draw on top
+ax.plot(thS, -omS, "-", color=MAGENTA, lw=2.6)
+for th0 in np.arange(-np.pi, np.pi + 1e-9, np.pi / 2):
+    s = solve_ivp(f, [0, 10], [th0, 0.1], t_eval=np.linspace(0, 10, 1500),
+                  rtol=1e-8, atol=1e-10)
+    htr, = ax.plot(s.y[0], s.y[1], "-", color=NAVY, lw=1.3)
+ax.set_xlabel(r"$\theta$ (rad)")
+ax.set_ylabel(r"$\omega$ (rad/s)")
+ax.set_xlim(-2 * np.pi, 2 * np.pi)
+ax.set_ylim(-6, 6)
+ax.set_title(r"Undamped pendulum: centers at 0, saddles at $\pm\pi$ (separatrix)")
+ax.legend([htr, hsep], ["trajectories", "separatrix"], loc="upper right",
+          frameon=True, facecolor="white", edgecolor="white", framealpha=1)
+
+# %% Step 3: a trajectory released near the top (theta0 = 3.0 rad), as states over time
+# Do: run; then set theta0 to 1.0 and to 3.1 and rerun this step.
+# Look for: how does the period change as theta0 approaches pi, and does the swing still look sinusoidal?
+theta0 = 3.0                                   # release angle (rad); the top is pi = 3.1416
+s = solve_ivp(f, [0, 12], [theta0, 0.0], t_eval=np.linspace(0, 12, 1500),
+              rtol=1e-8, atol=1e-10)
+fig, (a1, a2) = plt.subplots(2, 1, num="Pendulum states over time", sharex=True)
+a1.plot(s.t, s.y[0], "-", color=NAVY, lw=1.5)
+a1.set_ylabel(r"$\theta$ (rad)")
+a1.set_title(r"Undamped pendulum released near the top ($\theta_0$ = %.1f rad)" % theta0)
+a2.plot(s.t, s.y[1], "-", color=MAGENTA, lw=1.5)
+a2.set_xlabel("time (s)")
+a2.set_ylabel(r"$\omega$ (rad/s)")
+fig.tight_layout()
+
+# %% Step 4: add damping and re-classify
+# Do: run; then try a larger damping bD (for example 7) and rerun this step.
+# Look for: how did the eigenvalues at each fixed point change from Step 1, and what type is each point now?
+bD = 0.5                     # separate names, so Steps 1-3 stay undamped on a rerun
+fD = lambda t, x: pendulum_eom(t, x, g, L, bD)
+J_downD = np.array([[0, 1], [-(g / L) * np.cos(0), -bD]])   # the same Jacobian as Step 1, now with damping bD
+J_upD = np.array([[0, 1], [-(g / L) * np.cos(np.pi), -bD]])
+e_downD = np.linalg.eigvals(J_downD)
+e_upD = np.linalg.eigvals(J_upD)
+print("Damped, bD = %.2f" % bD)
+print("Hanging (0,0):   eig = %s   -> %s" % (eig_str(e_downD), classify_fixed_point(e_downD)))
+print("Inverted (pi,0): eig = %s   -> %s" % (eig_str(e_upD), classify_fixed_point(e_upD)))
+dOMd = -(g / L) * np.sin(TH) - bD * OM
+fig, ax = plt.subplots(num="Damped pendulum phase portrait")
+ax.quiver(TH, OM, dTH, dOMd, color=LIGHTGREY, angles="xy", width=0.0018)
+ax.streamplot(th, om, dTH, dOMd, color=GREY, density=1.1, linewidth=0.7, arrowsize=0.8)
+for th0 in np.arange(-np.pi, np.pi + 1e-9, np.pi / 2):
+    s = solve_ivp(fD, [0, 14], [th0, 0.1], t_eval=np.linspace(0, 14, 1500),
+                  rtol=1e-8, atol=1e-10)
+    ax.plot(s.y[0], s.y[1], "-", color=NAVY, lw=1.3)
+ax.set_xlabel(r"$\theta$ (rad)")
+ax.set_ylabel(r"$\omega$ (rad/s)")
+ax.set_xlim(-2 * np.pi, 2 * np.pi)
+ax.set_ylim(-6, 6)
+ax.set_title("With damping: the hanging state becomes a " + classify_fixed_point(e_downD))
+
+finish("w03_phase_plane")
+````
+
+:::
+
+## Module 4: Dynamical Systems II: Limit Cycles and the Hopf Bifurcation {#module-4}
+
+[Module page](modules/04-limit-cycles-hopf.qmd) | [Download all Module 4 files (zip)](code/zips/module04_limit_cycles_hopf.zip){download=""}
+
+### Activity: limit cycles and the Hopf bifurcation
+
+Printed output:
+
+```text
+Steady amplitude r at t = 200 (theory: 0 for mu <= 0, sqrt(mu) for mu > 0)
+  mu = -0.50:  r = 0.0000   theory 0.0000
+  mu =  0.00:  r = 0.0500   theory 0.0000
+  mu =  0.25:  r = 0.5000   theory 0.5000
+  mu =  1.00:  r = 1.0000   theory 1.0000
+```
+
+::: {.panel-tabset group="language"}
+
+#### MATLAB
+
+[Download w04_limit_cycles_hopf_complete.m](code/matlab/complete/w04_limit_cycles_hopf_complete.m){download=""}
+
+````matlab
+%% Week 4 Activity: Limit cycles and the Hopf bifurcation
+% Course: Mathematical & Computational Foundations for Dynamical Systems,
+%         Control & Biomechanics.
+% -------------------------------------------------------------------------
+% Two matched versions exist (*_complete.m answer key, *_student.m fill-in);
+% identical once you complete the blanks. The two equations of motion are in
+% the local functions vdp_eom and hopf_polar_eom at the bottom.
+% Figures use daleyStyle.m.
+% -------------------------------------------------------------------------
+clear; close all; clc;
+here = fileparts(mfilename('fullpath'));                 % this file's folder (Run / F5)
+if ~isfile(fullfile(fileparts(here),'daleyStyle.m'))      % Run Section runs a temporary copy,
+  here = fileparts(matlab.desktop.editor.getActiveFilename);  % so ask the Editor for the file
+end
+addpath(fileparts(here));                                % daleyStyle.m is one folder up
+S = daleyStyle();
+opts = odeset('RelTol',1e-7,'AbsTol',1e-9);   % same tolerances as the Python version (solve_ivp rtol, atol)
+
+%% Step 1: van der Pol limit cycle for three values of mu (phase portraits)
+% Do: fill in vdp_eom (at the bottom), then run; add other values to mus and rerun.
+% Look for: read the x axis of each panel. What is the amplitude in x, and does it change much with mu?
+% How does the shape of the loop change as mu grows?
+mus=[0.1 1 5];
+figure('Name','van der Pol limit cycle','Units','inches','Position',[1 1 11 3.6]);   % matplotlib figsize (11, 3.6)
+for i=1:numel(mus)
+  mu=mus(i);
+  [~,X]=ode45(@(t,x) vdp_eom(t,x,mu),linspace(0,40,3000),[2;0],opts);
+  ax=subplot(1,3,i); plot(ax,X(:,1),X(:,2),'-','Color',S.col.navy,'LineWidth',1.3);
+  xlabel(ax,'x'); ylabel(ax,'dx/dt'); title(ax,sprintf('\\mu = %.1f',mu));
+  axis(ax,'tight'); S.apply(ax);
+end
+sgtitle('van der Pol: the relaxation oscillation grows as \mu increases');
+
+%% Step 2: the same oscillator as states over time (relaxation shape at large mu)
+% Do: run; nothing to fill in.
+% Look for: which parts of the cycle are slow and which are fast, and where does dx/dt spike?
+% x drifts slowly along one branch of the cycle, then switches fast to the other,
+% so x(t) is a sawtooth-like wave. The velocity dx/dt is near zero on the slow
+% branches and spikes at each switch: that trace is the spiking-like rhythm.
+[tt,X]=ode45(@(t,x) vdp_eom(t,x,5),linspace(0,40,3000),[2;0],opts);
+figure('Name','van der Pol state over time','Units','inches','Position',[1 1 7.5 6]);   % matplotlib figsize (7.5, 6)
+ax1=subplot(2,1,1); plot(ax1,tt,X(:,1),'-','Color',S.col.navy,'LineWidth',1.5);
+ylabel(ax1,'x'); title(ax1,'\mu = 5: x builds up slowly along each branch, then switches fast'); S.apply(ax1);
+ax2=subplot(2,1,2); plot(ax2,tt,X(:,2),'-','Color',S.col.navy,'LineWidth',1.5);
+xlabel(ax2,'time'); ylabel(ax2,'dx/dt'); title(ax2,'the velocity spikes at each switch (a spiking-like rhythm)'); S.apply(ax2);
+
+%% Step 3: supercritical Hopf normal form, swept through the bifurcation
+% Do: fill in hopf_polar_eom (at the bottom), then run.
+% Look for: at which mu do the inside and outside starts end on the same circle, and what is its radius?
+% Polar form:  r' = mu*r - r^3,  theta' = omega. For mu > 0 a limit cycle of
+% radius sqrt(mu) is born. Integrate in (r,theta), then plot in x-y.
+omega=1;
+muvals=[-0.5 0 0.25 1.0];
+figure('Name','Hopf bifurcation','Units','inches','Position',[1 1 8 7]);   % matplotlib figsize (8, 7)
+for i=1:numel(muvals)
+  mu=muvals(i);
+  ax=subplot(2,2,i); hold(ax,'on');
+  for r0=[0.05 1.5]                      % start inside and outside the cycle
+    [~,Sr]=ode45(@(t,s) hopf_polar_eom(t,s,mu,omega),linspace(0,40,4000),[r0;0],opts);
+    plot(ax, Sr(:,1).*cos(Sr(:,2)), Sr(:,1).*sin(Sr(:,2)),'-','Color',S.col.navy,'LineWidth',1.1);
+  end
+  axis(ax,'image');                      % equal data units with the box fitted to the data, as matplotlib's set_aspect('equal')
+  xl=xlim(ax); yl=ylim(ax); xlim(ax,xl+[-1 1]*0.05*diff(xl)); ylim(ax,yl+[-1 1]*0.05*diff(yl));   % matplotlib's 5 percent margins
+  xlabel(ax,'x'); ylabel(ax,'y');
+  title(ax,sprintf('\\mu = %.2f',mu)); S.apply(ax);
+end
+sgtitle('Supercritical Hopf: a limit cycle of radius \surd\mu is born at \mu = 0');
+
+%% Step 4: the amplitude r(t) as a state over time (convergence to sqrt(mu))
+% Do: run; then set mu = 0.25 and rerun.
+% Look for: does r reach the dotted line sooner or later when mu is smaller?
+mu=1;
+figure('Name','Hopf amplitude over time','Units','inches','Position',[1 1 7.5 5]);   % matplotlib default figsize (7.5, 5)
+ax=axes; hold(ax,'on');
+for r0=[0.05 1.5]
+  [tt,Sr]=ode45(@(t,s) hopf_polar_eom(t,s,mu,omega),linspace(0,12,1500),[r0;0],opts);
+  plot(ax,tt,Sr(:,1),'-','Color',S.col.navy,'LineWidth',1.5);
+end
+yline(ax,sqrt(mu),':','Color',S.col.grey,'LineWidth',1.2);   % limit-cycle radius (informative level)
+xlabel(ax,'time'); ylabel(ax,'amplitude r'); ylim(ax,[0 1.6]);
+title(ax,'Amplitude converges to \surd\mu from inside and outside the cycle');
+S.apply(ax);
+
+%% Step 5: the Hopf bifurcation diagram (steady amplitude versus mu)
+% Do: run; nothing to fill in. Each mu is simulated from r0 = 1.5 out to t = 200.
+% Look for: do the simulated amplitudes fall on the stable branches? Why does the point at mu = 0 sit above zero?
+% The steady states of r' = mu*r - r^3 are r = 0 and r = sqrt(mu). The branch r = 0 is
+% stable for mu < 0 and unstable for mu > 0; the branch r = sqrt(mu) (the limit cycle)
+% exists and is stable for mu > 0.
+mugrid = (-10:20)/20;                  % mu from -0.5 to 1 in steps of 0.05
+rss = zeros(size(mugrid));
+for i=1:numel(mugrid)
+  [~,Sr]=ode45(@(t,s) hopf_polar_eom(t,s,mugrid(i),omega),[0 200],[1.5;0],opts);
+  rss(i)=abs(Sr(end,1));               % amplitude reached at t = 200
+end
+muS = linspace(0,1,201);
+figure('Name','Hopf bifurcation diagram','Units','inches','Position',[1 1 7.5 5]);   % matplotlib default figsize (7.5, 5)
+ax=axes; hold(ax,'on');
+h1=plot(ax,[-0.5 0],[0 0],'-','Color',S.col.navy,'LineWidth',2.4);       % r = 0, stable for mu < 0
+plot(ax,muS,sqrt(muS),'-','Color',S.col.navy,'LineWidth',2.4);            % r = sqrt(mu), stable for mu > 0
+h2=plot(ax,[0 1],[0 0],':','Color',S.col.grey,'LineWidth',1.4);         % r = 0, unstable for mu > 0
+h3=plot(ax,mugrid,rss,'o','Color',S.col.magenta,'MarkerFaceColor',S.col.magenta,'MarkerSize',5);
+xlabel(ax,'\mu'); ylabel(ax,'steady amplitude r'); xlim(ax,[-0.55 1.05]); ylim(ax,[-0.05 1.1]);
+title(ax,'Hopf bifurcation diagram: the steady amplitude grows as \surd\mu');
+legend(ax,[h1 h2 h3],{'stable (theory)','unstable (theory)','simulation (t = 200)'},'Location','northwest','Box','off');
+S.apply(ax);
+fprintf('Steady amplitude r at t = 200 (theory: 0 for mu <= 0, sqrt(mu) for mu > 0)\n');
+for mu=muvals
+  fprintf('  mu = %5.2f:  r = %.4f   theory %.4f\n', mu, rss(abs(mugrid-mu)<1e-12), sqrt(max(mu,0)));
+end
+
+% ===================== EQUATIONS OF MOTION =====================
+function dx = vdp_eom(~, x, mu)
+% van der Pol oscillator:  x'' - mu*(1 - x^2)*x' + x = 0
+%   state x = [x; x']
+  dx = [ x(2);  mu*(1 - x(1)^2)*x(2) - x(1) ];
+end
+
+function ds = hopf_polar_eom(~, s, mu, omega)
+% Supercritical Hopf normal form in polar coordinates
+%   r' = mu*r - r^3,   theta' = omega       (state s = [r; theta])
+  ds = [ mu*s(1) - s(1)^3;  omega ];
+end
+````
+
+#### Python
+
+[Download w04_limit_cycles_hopf_complete.py](code/python/complete/w04_limit_cycles_hopf_complete.py){download=""}
+
+````python
+"""Week 4 Activity: Limit cycles and the Hopf bifurcation
+Course: Mathematical & Computational Foundations for Dynamical Systems,
+        Control & Biomechanics.
+-------------------------------------------------------------------------
+Two matched versions exist (*_complete.py answer key, *_student.py fill-in);
+identical once you complete the blanks. The two equations of motion are in the
+functions vdp_eom and hopf_polar_eom near the top. Figures use daley_style.py.
+-------------------------------------------------------------------------
+"""
+# %% Setup: imports, figure style, and the functions the steps use
+# Run this cell first (Shift+Enter). Rerun it after you edit a function below.
+import sys
+import pathlib
+# locate daley_style.py (the Python folder, one level up). Whole-file runs set
+# __file__; VS Code cells may set __vsc_ipynb_file__; otherwise use the folder
+# the kernel started in (VS Code starts it in the script's folder by default).
+_here = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+_p = pathlib.Path(_here).resolve().parent if _here else pathlib.Path.cwd()
+for _ in range(4):
+    if (_p / "daley_style.py").exists():
+        sys.path.insert(0, str(_p))
+        break
+    _p = _p.parent
+else:
+    raise FileNotFoundError(
+        "daley_style.py not found. The kernel started in %s. Open this week's script "
+        "in VS Code and run the Setup cell, or cd to the script's folder first."
+        % pathlib.Path.cwd())
+
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+from daley_style import apply_style, finish, NAVY, MAGENTA, GREY
+apply_style()
+
+
+# ===================== EQUATIONS OF MOTION =====================
+def vdp_eom(t, x, mu):
+    """van der Pol oscillator:  x'' - mu*(1 - x^2)*x' + x = 0,  state x = [x; x']."""
+    return np.array([x[1], mu * (1 - x[0]**2) * x[1] - x[0]])
+
+
+def hopf_polar_eom(t, s, mu, omega):
+    """Supercritical Hopf normal form in polar coordinates:
+    r' = mu*r - r^3,  theta' = omega       (state s = [r; theta])."""
+    return np.array([mu * s[0] - s[0]**3, omega])
+
+
+# %% Step 1: van der Pol limit cycle for three values of mu (phase portraits)
+# Do: fill in vdp_eom (in the Setup cell), then run; add other values to mus and rerun.
+# Look for: read the x axis of each panel. What is the amplitude in x, and does it change much with mu?
+# How does the shape of the loop change as mu grows?
+mus = [0.1, 1, 5]
+fig, axes = plt.subplots(1, 3, num="van der Pol limit cycle", figsize=(11, 3.6))
+for mu, ax in zip(mus, axes):
+    s = solve_ivp(lambda t, x: vdp_eom(t, x, mu), [0, 40], [2, 0],
+                  t_eval=np.linspace(0, 40, 3000), rtol=1e-7, atol=1e-9)
+    ax.plot(s.y[0], s.y[1], "-", color=NAVY, lw=1.3)
+    ax.set_xlabel("x")
+    ax.set_ylabel("dx/dt")
+    ax.set_title(r"$\mu$ = %.1f" % mu)
+    ax.axis("tight")
+fig.suptitle(r"van der Pol: the relaxation oscillation grows as $\mu$ increases")
+fig.tight_layout()
+
+# %% Step 2: the same oscillator as states over time (relaxation shape at large mu)
+# Do: run; nothing to fill in.
+# Look for: which parts of the cycle are slow and which are fast, and where does dx/dt spike?
+# x drifts slowly along one branch of the cycle, then switches fast to the other,
+# so x(t) is a sawtooth-like wave. The velocity dx/dt is near zero on the slow
+# branches and spikes at each switch: that trace is the spiking-like rhythm.
+s = solve_ivp(lambda t, x: vdp_eom(t, x, 5), [0, 40], [2, 0],
+              t_eval=np.linspace(0, 40, 3000), rtol=1e-7, atol=1e-9)
+fig, (ax1, ax2) = plt.subplots(2, 1, num="van der Pol state over time", figsize=(7.5, 6), sharex=True)
+ax1.plot(s.t, s.y[0], "-", color=NAVY, lw=1.5)
+ax1.set_ylabel("x")
+ax1.set_title(r"$\mu$ = 5: x builds up slowly along each branch, then switches fast")
+ax2.plot(s.t, s.y[1], "-", color=NAVY, lw=1.5)
+ax2.set_xlabel("time")
+ax2.set_ylabel("dx/dt")
+ax2.set_title("the velocity spikes at each switch (a spiking-like rhythm)")
+fig.tight_layout()
+
+# %% Step 3: supercritical Hopf normal form, swept through the bifurcation
+# Do: fill in hopf_polar_eom (in the Setup cell), then run.
+# Look for: at which mu do the inside and outside starts end on the same circle, and what is its radius?
+# Polar form:  r' = mu*r - r^3,  theta' = omega. For mu > 0 a limit cycle of
+# radius sqrt(mu) is born. Integrate in (r,theta), then plot in x-y.
+omega = 1.0
+muvals = [-0.5, 0, 0.25, 1.0]
+fig, axes = plt.subplots(2, 2, num="Hopf bifurcation", figsize=(8, 7))
+for mu, ax in zip(muvals, axes.ravel()):
+    for r0 in (0.05, 1.5):                      # start inside and outside the cycle
+        s = solve_ivp(lambda t, y: hopf_polar_eom(t, y, mu, omega), [0, 40], [r0, 0],
+                      t_eval=np.linspace(0, 40, 4000), rtol=1e-7, atol=1e-9)
+        ax.plot(s.y[0] * np.cos(s.y[1]), s.y[0] * np.sin(s.y[1]), "-", color=NAVY, lw=1.1)
+    ax.set_aspect("equal")
+    ax.set_xlabel("x")
+    ax.set_ylabel("y")
+    ax.set_title(r"$\mu$ = %.2f" % mu)
+fig.suptitle(r"Supercritical Hopf: a limit cycle of radius $\sqrt{\mu}$ is born at $\mu$ = 0")
+fig.tight_layout()
+
+# %% Step 4: the amplitude r(t) as a state over time (convergence to sqrt(mu))
+# Do: run; then set mu = 0.25 and rerun.
+# Look for: does r reach the dotted line sooner or later when mu is smaller?
+mu = 1
+fig, ax = plt.subplots(num="Hopf amplitude over time")
+for r0 in (0.05, 1.5):
+    s = solve_ivp(lambda t, y: hopf_polar_eom(t, y, mu, omega), [0, 12], [r0, 0],
+                  t_eval=np.linspace(0, 12, 1500), rtol=1e-7, atol=1e-9)
+    ax.plot(s.t, s.y[0], "-", color=NAVY, lw=1.5)
+ax.axhline(np.sqrt(mu), ls=":", color=GREY, lw=1.2)   # limit-cycle radius (informative level)
+ax.set_xlabel("time")
+ax.set_ylabel("amplitude r")
+ax.set_ylim(0, 1.6)
+ax.set_title(r"Amplitude converges to $\sqrt{\mu}$ from inside and outside the cycle")
+
+# %% Step 5: the Hopf bifurcation diagram (steady amplitude versus mu)
+# Do: run; nothing to fill in. Each mu is simulated from r0 = 1.5 out to t = 200.
+# Look for: do the simulated amplitudes fall on the stable branches? Why does the point at mu = 0 sit above zero?
+# The steady states of r' = mu*r - r^3 are r = 0 and r = sqrt(mu). The branch r = 0 is
+# stable for mu < 0 and unstable for mu > 0; the branch r = sqrt(mu) (the limit cycle)
+# exists and is stable for mu > 0.
+mugrid = np.arange(-10, 21) / 20       # mu from -0.5 to 1 in steps of 0.05
+rss = np.zeros(len(mugrid))
+for i, mu in enumerate(mugrid):
+    s = solve_ivp(lambda t, y: hopf_polar_eom(t, y, mu, omega), [0, 200], [1.5, 0],
+                  rtol=1e-7, atol=1e-9)
+    rss[i] = abs(s.y[0, -1])           # amplitude reached at t = 200
+muS = np.linspace(0, 1, 201)
+fig, ax = plt.subplots(num="Hopf bifurcation diagram")
+h1, = ax.plot([-0.5, 0], [0, 0], "-", color=NAVY, lw=2.4)          # r = 0, stable for mu < 0
+ax.plot(muS, np.sqrt(muS), "-", color=NAVY, lw=2.4)                # r = sqrt(mu), stable for mu > 0
+h2, = ax.plot([0, 1], [0, 0], ":", color=GREY, lw=1.4)             # r = 0, unstable for mu > 0
+h3, = ax.plot(mugrid, rss, "o", color=MAGENTA, mfc=MAGENTA, ms=5)
+ax.set_xlabel(r"$\mu$")
+ax.set_ylabel("steady amplitude r")
+ax.set_xlim(-0.55, 1.05)
+ax.set_ylim(-0.05, 1.1)
+ax.set_title(r"Hopf bifurcation diagram: the steady amplitude grows as $\sqrt{\mu}$")
+ax.legend([h1, h2, h3], ["stable (theory)", "unstable (theory)", "simulation (t = 200)"], loc="upper left")
+print("Steady amplitude r at t = 200 (theory: 0 for mu <= 0, sqrt(mu) for mu > 0)")
+for mu in muvals:
+    print("  mu = %5.2f:  r = %.4f   theory %.4f" % (mu, rss[np.abs(mugrid - mu) < 1e-12][0], np.sqrt(max(mu, 0))))
+
+finish("w04_limit_cycles_hopf")
+````
+
+:::
+
 ## Module 5: Biomechanical Templates: Passive Walking and Spring-Mass Running {#module-5}
 
 [Module page](modules/05-gait-templates.qmd) | [Download all Module 5 files (zip)](code/zips/module05_gait_templates.zip){download=""}
@@ -1135,4 +1767,4 @@ finish("w05a_slip_hopper")
 
 ## Modules in preparation
 
-Answer keys for Module 3, Module 4, Module 6, Module 7, Module 8, Module 9, Module 10 will be added with their module pages.
+Answer keys for Module 6, Module 7, Module 8, Module 9, Module 10 will be added with their module pages.
