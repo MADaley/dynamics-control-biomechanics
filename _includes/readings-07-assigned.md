@@ -1,0 +1,2 @@
+- Ijspeert, A. J. (2008), Central pattern generators for locomotion control in animals and robots: a review, Neural Networks 21(4):642-653. [Open-access author copy at EPFL Infoscience](https://infoscience.epfl.ch/record/125126). [doi:10.1016/j.neunet.2008.03.014](https://doi.org/10.1016/j.neunet.2008.03.014). Assigned reading for this module.
+- Strogatz, S. H. (2018), Nonlinear Dynamics and Chaos, 2nd ed., CRC Press. [doi:10.1201/9780429492563](https://doi.org/10.1201/9780429492563). Assigned sections 4.5, Fireflies, and 8.6, Coupled Oscillators and Quasiperiodicity.

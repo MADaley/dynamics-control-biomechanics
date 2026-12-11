@@ -1,0 +1,218 @@
+---
+title: "Module 7: Coupled Oscillators and Central Pattern Generators"
+subtitle: "Phase locking, the Matsuoka oscillator and a two-leg rhythm"
+description: "Two coupled phase oscillators, a two-neuron Matsuoka oscillator, a coupled pair that produces a two-leg rhythm, and an amplitude-controlled phase oscillator."
+---
+
+## Overview
+
+How rhythms coordinate. Two coupled oscillators can lock in phase, and networks of them form the central pattern generators (CPGs) that drive rhythmic locomotion. This is where the Hopf and van der Pol machinery from Module 4 becomes a model of the spinal cord.
+
+Goal: build a CPG step by step and produce a two-leg rhythm.
+
+After this module you can:
+
+- predict from the coupling strength whether two phase oscillators lock, and at which phase difference;
+- simulate a two-neuron Matsuoka oscillator and state which parameters set its period and its amplitude;
+- couple two Matsuoka oscillators into an antiphase two-leg rhythm;
+- explain why an oscillator with explicit amplitude and frequency inputs is used to drive gait.
+
+| Part | What it involves | Time |
+|---|---|---|
+| Step 1: Prepare | One review article, two textbook sections and one companion script | About 2 hours 25 minutes |
+| Step 2: Activity | One code template in three steps, worked in MATLAB or Python | 45 to 60 minutes of coding |
+| Step 3: Bring the two oscillators together | Discussion | 20 to 30 minutes |
+
+: Parts of Module 7 {.striped}
+
+You need MATLAB (tested with R2025b; this module uses no toolboxes) or Python 3 with NumPy, SciPy and Matplotlib (tested with Python 3.12). The module uses limit cycles and the Hopf normal form from Module 4.
+
+## Step 1: Prepare
+
+### Read: central pattern generators for locomotion
+
+Read Ijspeert (2008), [Central pattern generators for locomotion control in animals and robots: a review](https://doi.org/10.1016/j.neunet.2008.03.014) (open-access author copy at [EPFL Infoscience](https://infoscience.epfl.ch/record/125126)). Focus on the sections on oscillator models (phase oscillators and the Matsuoka model) and on coupling for gait. The canonical pedagogical review. Budget about 90 minutes.
+
+::: {.discuss}
+- What evidence shows that a spinal circuit can produce a locomotor rhythm with no rhythmic input?
+:::
+
+### Read: phase difference, drift and phase locking
+
+Strogatz, Nonlinear Dynamics and Chaos (2nd ed.), sections 4.5, Fireflies, and 8.6, Coupled Oscillators and Quasiperiodicity: phase difference, drift, and phase locking. About 40 minutes.
+
+### Run: the amplitude-controlled phase oscillator
+
+Run the complete version of the `w07b_hopf_oscillator` template and look at its four figures, for the closing comparison with Matsuoka. Ijspeert's Hopf-type oscillator is written directly in phase and amplitude: the phase advances at the set frequency while a separate amplitude state critically damps to a chosen value, and the output is the amplitude times a phase term (Ijspeert et al. 2007; Ijspeert 2008). With phase $\theta$, amplitude $r$, frequency $\nu$, amplitude setpoint $R$ and convergence rate $a$:
+
+$$
+\dot{\theta} = 2\pi\nu, \qquad
+\ddot{r} = a\left(\frac{a}{4}\,(R - r) - \dot{r}\right), \qquad
+x = r\,(1 + \cos\theta) .
+$$
+
+Step 2 changes the amplitude and frequency mid-run and the output follows smoothly; Step 3 couples two of them to a set phase difference. This online modulation is why the form is used to drive gait. Working the fill-in version is optional. About 15 minutes.
+
+The complete and fill-in versions are in the [download table](#get-the-templates) below, and the complete code is also on the [answer-key page](../answer-keys.qmd#module-7).
+
+::: {.step}
+Step 1, a single oscillator: amplitude converges to R, phase carries the rhythm.
+
+- Do: run the complete version and look at the figures; the fill-ins are optional.
+- Look for: r rises to R and stays there, and the phase portrait spirals out to a circle of radius R.
+:::
+
+![Example output of Step 1: amplitude and output over time.](../figures/07/w07b_hopf_oscillator_fig1.png){fig-alt="Two panels against time from 0 to 6 seconds. Top: the amplitude r rises from 0.1 along an S-shaped curve and reaches the setpoint R = 1, marked by a dotted line, at about 2 seconds. Bottom: the output x oscillates once per second between 0 and a peak that grows to 2 as r reaches 1."}
+
+![Example output of Step 1: the same solution in the plane.](../figures/07/w07b_hopf_oscillator_fig2.png){fig-alt="A trajectory in the plane of r cos theta against r sin theta. It starts near the origin and spirals outward to a circle of radius 1."}
+
+::: {.step}
+Step 2, online modulation: step the amplitude and frequency mid-run.
+
+- Look for: at t = 6 s the amplitude and frequency change and the output follows smoothly, with no jump.
+:::
+
+![Example output of Step 2.](../figures/07/w07b_hopf_oscillator_fig3.png){fig-alt="Two panels against time from 0 to 12 seconds. Top: a dotted setpoint steps from 0.5 to 1.0 at 6 seconds, and the amplitude r follows along a smooth curve and reaches 1.0 at about 8 seconds. Bottom: the output oscillates between 0 and 1 at 1 Hz before 6 seconds, then between 0 and a peak that grows to 2 at 1.5 Hz, with no jump at the change."}
+
+::: {.step}
+Step 3, two coupled oscillators lock to a set phase difference (a two-leg CPG).
+
+- Look for: the two outputs settle half a cycle apart (`Delta = pi`). Try another `Delta`, such as `pi/2`.
+:::
+
+![Example output of Step 3.](../figures/07/w07b_hopf_oscillator_fig4.png){fig-alt="Outputs of leg 1 and leg 2 against time from 0 to 8 seconds. Both oscillate at 1 Hz and grow to a range of 0 to 2 within about 2 seconds. From about 1 second onward each peak of leg 2 falls midway between two peaks of leg 1."}
+
+## Step 2: Activity, phase locking and the Matsuoka oscillator
+
+### The models
+
+Two phase oscillators with natural frequencies $\omega_1$ and $\omega_2$ and coupling strength $K$:
+
+$$
+\dot{\theta}_i = \omega_i + K \sin(\theta_j - \theta_i) .
+$$
+
+The phase difference $\Delta\phi = \theta_2 - \theta_1$ obeys
+
+$$
+\dot{\Delta\phi} = (\omega_2 - \omega_1) - 2K \sin\Delta\phi ,
+$$
+
+so the pair locks once $2K \ge |\omega_2 - \omega_1|$, at $\sin\Delta\phi^{*} = (\omega_2 - \omega_1)/(2K)$ (Strogatz, section 8.6). The template uses $\omega_1 = 1.0$, $\omega_2 = 1.2$ and $K = 0$, $0.05$ and $0.2$.
+
+The two-neuron Matsuoka oscillator, as given by Ijspeert (2008), has a membrane state $u_i$ and a fatigue state $f_i$ for each neuron, with mutual inhibition:
+
+$$
+\tau_1\,\dot{u}_i = c - u_i - a\,y_j - b\,f_i, \qquad
+\tau_2\,\dot{f}_i = y_i - f_i, \qquad
+y_i = \max(0, u_i) .
+$$
+
+The motor output is $y_1 - y_2$. The template starts with rise time constant $\tau_1 = 1$, adaptation time constant $\tau_2 = 2$, inhibition weight $a = 2.5$, fatigue weight $b = 2.5$ and tonic drive $c = 1$.
+
+In the coupled pair, legs A and B each have one Matsuoka oscillator, and each neuron is also inhibited by the matching neuron of the other leg with weight $w_c$:
+
+$$
+\tau_1\,\dot{u}_{iA} = c - u_{iA} - a\,y_{jA} - b\,f_{iA} - w_c\,y_{iB} ,
+$$
+
+and the same with A and B exchanged. The template uses $w_c = 0$, $0.25$, $0.5$ and $1.0$.
+
+### Get the templates
+
+{{< include ../_includes/downloads-07.md >}}
+
+### Work through `w07a_cpg_matsuoka`
+
+::: {.step}
+Step 1, two coupled phase oscillators lock in phase.
+
+- Do: fill in `coupled_phase_eom`, then run.
+- Look for: does the phase difference keep drifting or settle? Compare each `K` with the printed threshold.
+:::
+
+![Example output of Step 1.](../figures/07/w07a_cpg_matsuoka_fig1.png){fig-alt="Three panels of the sine of the phase difference against time from 0 to 100, for K = 0.00, 0.05 and 0.20. At K = 0.00 the trace oscillates between -1 and 1 with a period of about 31. At K = 0.05 it oscillates between -1 and 1 with a longer period, about 36. At K = 0.20 it settles to a constant 0.5 within about 15 time units."}
+
+::: {.step}
+Step 2, a single two-neuron Matsuoka oscillator (states over time).
+
+- Do: fill in `matsuoka_eom`, then run; the parameter table at the end of the step runs on its own.
+- Look for: the two neurons take turns (a half-center rhythm); then read the table.
+:::
+
+![Example output of Step 2.](../figures/07/w07a_cpg_matsuoka_fig2.png){fig-alt="Two panels against time from 0 to 40. Top: the outputs of the two neurons alternate; each rises to about 0.5 while the other is at zero, with a period of about 9. Bottom: the motor output, the difference of the two neuron outputs, oscillates between about -0.5 and 0.5 with the same period."}
+
+::: {.discuss}
+- Which parameter sets the period?
+- Which parameter sets the amplitude?
+- When does the rhythm stop?
+:::
+
+::: {.step}
+Step 3, couple two Matsuoka units into a two-leg rhythm.
+
+- Do: fill in the two cross-inhibition lines in `matsuoka_pair_eom`, then run.
+- Look for: the phase difference at each coupling weight, and why the strongest weight stops the rhythm.
+:::
+
+![Example output of Step 3.](../figures/07/w07a_cpg_matsuoka_fig3.png){fig-alt="Two panels of the motor outputs of leg A and leg B against time from 90 to 120. Top, coupling weight 0.00: the two traces nearly coincide, and the title gives a phase difference of 3 degrees. Bottom, coupling weight 0.50: each peak of leg B coincides with a trough of leg A, and the title gives a phase difference of 180 degrees."}
+
+### Check your work
+
+Both languages print:
+
+```text
+Locking threshold K* = |w2 - w1|/2 = 0.10. Predicted locked difference at K = 0.2: 0.524 rad
+
+Matsuoka parameter table (after the start-up transient)
+  baseline                period  8.92   peak-to-peak output 0.96
+  tonic drive c = 2       period  8.92   peak-to-peak output 1.92
+  time constants halved   period  4.46   peak-to-peak output 0.96
+  inhibition a = 1.5      period  6.28   peak-to-peak output 0.43
+  inhibition a = 3.5      no oscillation (one neuron stays on)
+
+Coupled pair, phase difference between the legs
+  wc = 0.00:   2.6 degrees
+  wc = 0.25: 180.0 degrees
+  wc = 0.50: 180.0 degrees
+  wc = 1.00: no oscillation
+```
+
+Leg B starts almost in phase with leg A. With $w_c = 0$ the two legs are uncoupled and keep their starting offset. The complete code is on the [answer-key page](../answer-keys.qmd#module-7).
+
+::: {.discuss}
+- What explains the phase difference at each coupling weight, including the weight that stops the rhythm?
+:::
+
+## Step 3: Bring the two oscillators together
+
+::: {.discuss}
+Start from what each controller needs as input to produce its output.
+
+- How does a CPG differ from the feedback controller of Module 6?
+- What is the role of sensory feedback in Ijspeert's framework?
+- When would you choose the amplitude-controlled phase oscillator over Matsuoka?
+:::
+
+## Frequently asked questions
+
+{{< include ../_includes/faq-07.md >}}
+
+## Background reading
+
+Each entry lists an open-access location first where one was found, then the DOI.
+
+### Assigned reading
+
+{{< include ../_includes/readings-07-assigned.md >}}
+
+### Recommended background reading
+
+{{< include ../_includes/readings-07-background.md >}}
+
+### Supporting resources
+
+{{< include ../_includes/readings-07-supporting.md >}}
+
+- The [salamander robot page of the EPFL Biorobotics Laboratory](https://www.epfl.ch/labs/biorob/research/amphibious/salamandra/) has video of the robot of Ijspeert et al. (2007).
+- The workshop So You Want to Simulate Movement (Hubicki), embedded in [Module 2](02-differential-equations.qmd), is a reference for the hybrid-dynamics techniques used when a CPG drives a mechanical model.

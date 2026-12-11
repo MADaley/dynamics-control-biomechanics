@@ -1765,6 +1765,916 @@ finish("w05a_slip_hopper")
 
 :::
 
+## Module 6: State-Space Representation and Feedback Control {#module-6}
+
+[Module page](modules/06-state-space-feedback.qmd) | [Download all Module 6 files (zip)](code/zips/module06_state_space_feedback.zip){download=""}
+
+### Activity: state space, observability and LQR
+
+Printed output:
+
+```text
+Open-loop joint poles: [-1.00+6.24i, -1.00-6.24i]
+Controllability rank = 2 (ctrb rank = 2; need 2)
+  sensor = angle only    -> observable? 1
+  sensor = velocity only -> observable? 1
+  sensor = both          -> observable? 1
+Inverted-pendulum open-loop poles: [-3.13, 3.13] (one is unstable)
+```
+
+::: {.panel-tabset group="language"}
+
+#### MATLAB
+
+[Download w06_statespace_lqr_complete.m](code/matlab/complete/w06_statespace_lqr_complete.m){download=""}
+
+````matlab
+%% Week 6 Activity: State-space, controllability/observability, and LQR
+% Course: Mathematical & Computational Foundations for Dynamical Systems,
+%         Control & Biomechanics.
+% -------------------------------------------------------------------------
+% Uses the Control System Toolbox (ctrb, obsv, lqr). We also build the
+% controllability matrix by hand. The (linear) equations of motion are the
+% state-space matrices, defined in clearly marked blocks; the closed-loop
+% derivative is in the local function ipend_closedloop. Figures use daleyStyle.m.
+%   Two matched versions exist (*_complete.m answer key, *_student.m fill-in).
+% -------------------------------------------------------------------------
+clear; close all; clc;
+here = fileparts(mfilename('fullpath'));                 % this file's folder (Run / F5)
+if ~isfile(fullfile(fileparts(here),'daleyStyle.m'))      % Run Section runs a temporary copy,
+  here = fileparts(matlab.desktop.editor.getActiveFilename);  % so ask the Editor for the file
+end
+addpath(fileparts(here));                                % daleyStyle.m is one folder up
+S = daleyStyle();
+
+%% Step 1: a 1-DOF muscle-driven joint as a state-space system (the EOM in matrix form)
+% Do: fill in A, B, C and D so that xdot = A*x + B*u and y = C*x + D*u reproduce the joint equation.
+% Look for: the printed open-loop poles. What do complex poles with a negative real part mean for the joint?
+% J*thetadd + b*thetad + kstiff*theta = u   (u = muscle torque)
+% state x = [theta; thetadot], output y = theta
+J=0.05; b=0.1; kstiff=2;
+A=[0 1; -kstiff/J, -b/J];
+B=[0; 1/J];
+C=[1 0];
+D=0;
+fprintf('Open-loop joint poles: %s\n', eig_str(eig(A)));
+
+%% Step 2: controllability (by hand) and observability (for different sensors)
+% Do: build the controllability matrix by hand; the loop then tests observability for three sensor sets.
+% Look for: rank 2 means controllable (or observable). Then set kstiff = 0 in Step 1, rerun Steps 1 and 2,
+% and compare velocity-only sensing.
+Cc=[B, A*B];
+rank_ctrb=rank(Cc);
+fprintf('Controllability rank = %d (ctrb rank = %d; need 2)\n', rank_ctrb, rank(ctrb(A,B)));
+sensors={[1 0],[0 1],[1 0;0 1]}; labels={'angle only','velocity only','both'};
+for i=1:3
+  fprintf('  sensor = %-13s -> observable? %d\n', labels{i}, rank(obsv(A,sensors{i}))==2);
+end
+
+%% Step 3: stabilize an inverted pendulum with LQR
+% Do: for each Q, compute the LQR gain and simulate the closed loop; the plots are drawn for you.
+% Then set R = 10 (below, with Qset) and rerun the step.
+% Look for: which Q settles fastest, which needs the most torque, and why the heavy velocity weight
+% (Q = diag([1 100])) returns slowly. What does the larger R change, and why?
+% Linearized equation of motion about upright:  thetadd = (g/L)*theta + u/(m*L^2)
+% (open-loop unstable). As a state-space model:
+g=9.81; L=1; mp=1;
+Ap=[0 1; g/L 0];  Bp=[0; 1/(mp*L^2)];
+fprintf('Inverted-pendulum open-loop poles: %s (one is unstable)\n', eig_str(eig(Ap)));
+Qset={diag([1 1]), diag([100 1]), diag([1 100])}; R=1;
+x0=[0.3;0]; tspan=[0 4]; ls={'-','--','-.'}; names=cell(1,3);
+figure('Name','LQR-stabilized inverted pendulum'); colororder(S.order);
+axth=subplot(2,1,1); hold(axth,'on');
+axu =subplot(2,1,2); hold(axu,'on');
+for i=1:3
+  Q=Qset{i};
+  K=lqr(Ap,Bp,Q,R);
+  [t,X]=ode45(@(t,x) ipend_closedloop(t,x,Ap,Bp,K), tspan, x0);
+  u=-(K*X')';                                     % control torque along the trajectory
+  names{i}=sprintf('Q=diag(%s)',mat2str(diag(Q)'));
+  plot(axth,t,X(:,1),ls{i},'Color',S.order(i,:),'LineWidth',1.4);
+  plot(axu, t,u,     ls{i},'Color',S.order(i,:),'LineWidth',1.4);
+end
+ylabel(axth,'\theta (rad)'); title(axth,'State: a heavy angle weight returns fastest; a heavy velocity weight, slowest');
+legend(axth,names,'Location','best','Box','off'); S.apply(axth);
+xlabel(axu,'time (s)'); ylabel(axu,'control torque u'); title(axu,'Input: the heavy angle weight demands the most torque');
+S.apply(axu);
+
+% ===================== EQUATION OF MOTION (closed loop) =====================
+function dx = ipend_closedloop(~, x, Ap, Bp, K)
+% Inverted pendulum with LQR state feedback u = -K*x:
+%   xdot = Ap*x + Bp*u = (Ap - Bp*K)*x
+  dx = (Ap - Bp*K)*x;
+end
+
+% ---- helper for printing eigenvalues (same text in MATLAB and Python) ----
+function s = eig_str(e)
+% Eigenvalues as text, sorted by real part (positive imaginary part first), 2 decimals.
+  e = e(:);
+  [~,ix] = sortrows([real(e) -imag(e)]); e = e(ix);
+  re = round(real(e),2) + 0;  im = round(imag(e),2) + 0;   % + 0 prints -0.00 as 0.00
+  parts = cell(1,numel(e));
+  for i = 1:numel(e)
+    if im(i) == 0
+      parts{i} = sprintf('%.2f',re(i));
+    else
+      parts{i} = sprintf('%.2f%+.2fi',re(i),im(i));
+    end
+  end
+  s = ['[' strjoin(parts,', ') ']'];
+end
+````
+
+#### Python
+
+[Download w06_statespace_lqr_complete.py](code/python/complete/w06_statespace_lqr_complete.py){download=""}
+
+````python
+"""Week 6 Activity: State-space, controllability/observability, and LQR
+Course: Mathematical & Computational Foundations for Dynamical Systems,
+        Control & Biomechanics.
+-------------------------------------------------------------------------
+The MATLAB version uses the Control System Toolbox (ctrb, obsv, lqr). Python has
+no such toolbox by default, so small stand-ins are provided near the top: ctrb
+and obsv are one-liners, and lqr solves the continuous algebraic Riccati equation
+with scipy (K = R^-1 B' P). We also build the controllability matrix by hand. The
+closed-loop derivative is in the function ipend_closedloop. Figures use
+daley_style.py. Two matched versions exist (*_complete.py / *_student.py).
+-------------------------------------------------------------------------
+"""
+# %% Setup: imports, figure style, and the functions the steps use
+# Run this cell first (Shift+Enter). Rerun it after you edit a function below.
+import sys
+import pathlib
+# locate daley_style.py (the Python folder, one level up). Whole-file runs set
+# __file__; VS Code cells may set __vsc_ipynb_file__; otherwise use the folder
+# the kernel started in (VS Code starts it in the script's folder by default).
+_here = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+_p = pathlib.Path(_here).resolve().parent if _here else pathlib.Path.cwd()
+for _ in range(4):
+    if (_p / "daley_style.py").exists():
+        sys.path.insert(0, str(_p))
+        break
+    _p = _p.parent
+else:
+    raise FileNotFoundError(
+        "daley_style.py not found. The kernel started in %s. Open this week's script "
+        "in VS Code and run the Setup cell, or cd to the script's folder first."
+        % pathlib.Path.cwd())
+
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+from scipy.linalg import solve_continuous_are
+from daley_style import apply_style, finish, SERIES_COLORS
+apply_style()
+
+
+# ---- helper for printing eigenvalues (same text in MATLAB and Python) ----
+def eig_str(e):
+    """Eigenvalues as text, sorted by real part (positive imaginary part first), 2 decimals."""
+    e = np.asarray(e, dtype=complex).ravel()
+    e = e[np.lexsort((-e.imag, e.real))]
+    re = np.round(e.real, 2) + 0.0     # + 0.0 prints -0.00 as 0.00
+    im = np.round(e.imag, 2) + 0.0
+    parts = ["%.2f" % r if i == 0 else "%.2f%+.2fi" % (r, i) for r, i in zip(re, im)]
+    return "[" + ", ".join(parts) + "]"
+
+
+# ---- stand-ins for the Control System Toolbox (ctrb, obsv, lqr) ----
+def ctrb(A, B):
+    """Controllability matrix [B, A B, A^2 B, ...]."""
+    A, B = np.atleast_2d(A), np.atleast_2d(B)
+    cols = [B]
+    for _ in range(1, A.shape[0]):
+        cols.append(A @ cols[-1])
+    return np.hstack(cols)
+
+
+def obsv(A, C):
+    """Observability matrix [C; C A; C A^2; ...]."""
+    A, C = np.atleast_2d(A), np.atleast_2d(C)
+    rows = [C]
+    for _ in range(1, A.shape[0]):
+        rows.append(rows[-1] @ A)
+    return np.vstack(rows)
+
+
+def lqr(A, B, Q, R):
+    """Continuous-time LQR gain: solve the ARE, then K = R^-1 B' P."""
+    A, B, Q, R = np.atleast_2d(A), np.atleast_2d(B), np.atleast_2d(Q), np.atleast_2d(R)
+    P = solve_continuous_are(A, B, Q, R)
+    return np.linalg.solve(R, B.T @ P)
+
+
+# ===================== EQUATION OF MOTION (closed loop) =====================
+def ipend_closedloop(t, x, Ap, Bp, K):
+    """Inverted pendulum with LQR state feedback u = -K x:
+    xdot = Ap x + Bp u = (Ap - Bp K) x."""
+    return (Ap - Bp @ K) @ x
+
+
+# %% Step 1: a 1-DOF muscle-driven joint as a state-space system (the EOM in matrix form)
+# Do: fill in A, B, C and D so that xdot = A*x + B*u and y = C*x + D*u reproduce the joint equation.
+# Look for: the printed open-loop poles. What do complex poles with a negative real part mean for the joint?
+# J*thetadd + b*thetad + kstiff*theta = u   (u = muscle torque)
+# state x = [theta; thetadot], output y = theta
+J, b, kstiff = 0.05, 0.1, 2.0
+A = np.array([[0, 1], [-kstiff / J, -b / J]])
+B = np.array([[0], [1 / J]])
+C = np.array([[1, 0]])
+D = np.array([[0]])
+print("Open-loop joint poles: %s" % eig_str(np.linalg.eigvals(A)))
+
+# %% Step 2: controllability (by hand) and observability (for different sensors)
+# Do: build the controllability matrix by hand; the loop then tests observability for three sensor sets.
+# Look for: rank 2 means controllable (or observable). Then set kstiff = 0 in Step 1, rerun Steps 1 and 2,
+# and compare velocity-only sensing.
+Cc = np.hstack([B, A @ B])
+rank_ctrb = np.linalg.matrix_rank(Cc)
+print("Controllability rank = %d (ctrb rank = %d; need 2)"
+      % (rank_ctrb, np.linalg.matrix_rank(ctrb(A, B))))
+sensors = [np.array([[1, 0]]), np.array([[0, 1]]), np.eye(2)]
+labels = ["angle only", "velocity only", "both"]
+for Cs, lab in zip(sensors, labels):
+    observable = np.linalg.matrix_rank(obsv(A, Cs)) == 2
+    print("  sensor = %-13s -> observable? %d" % (lab, observable))
+
+# %% Step 3: stabilize an inverted pendulum with LQR
+# Do: for each Q, compute the LQR gain and simulate the closed loop; the plots are drawn for you.
+# Then set R to 10 (R = np.array([[10.0]]), below Qset) and rerun the step.
+# Look for: which Q settles fastest, which needs the most torque, and why the heavy velocity weight
+# (Q = diag([1 100])) returns slowly. What does the larger R change, and why?
+# Linearized equation of motion about upright:  thetadd = (g/L)*theta + u/(m*L^2)
+# (open-loop unstable). As a state-space model:
+g, L, mp = 9.81, 1.0, 1.0
+Ap = np.array([[0, 1], [g / L, 0]])
+Bp = np.array([[0], [1 / (mp * L**2)]])
+print("Inverted-pendulum open-loop poles: %s (one is unstable)" % eig_str(np.linalg.eigvals(Ap)))
+Qset = [np.diag([1, 1]), np.diag([100, 1]), np.diag([1, 100])]
+R = np.array([[1.0]])
+x0 = np.array([0.3, 0.0])
+tspan = [0, 4]
+teval = np.linspace(0, 4, 400)
+ls = ["-", "--", "-."]
+names = []
+fig, (axth, axu) = plt.subplots(2, 1, num="LQR-stabilized inverted pendulum", sharex=True)
+for i, Q in enumerate(Qset):
+    K = lqr(Ap, Bp, Q, R)
+    s = solve_ivp(lambda t, x: ipend_closedloop(t, x, Ap, Bp, K), tspan, x0, t_eval=teval)
+    X = s.y.T
+    u = -(K @ X.T).ravel()                         # control torque along the trajectory
+    names.append("Q=diag(%s)" % np.array2string(np.diag(Q), separator=" "))
+    axth.plot(s.t, X[:, 0], ls[i], color=SERIES_COLORS[i], lw=1.4)
+    axu.plot(s.t, u, ls[i], color=SERIES_COLORS[i], lw=1.4)
+axth.set_ylabel(r"$\theta$ (rad)")
+axth.set_title("State: a heavy angle weight returns fastest; a heavy velocity weight, slowest")
+axth.legend(names, loc="best")
+axu.set_xlabel("time (s)")
+axu.set_ylabel("control torque u")
+axu.set_title("Input: the heavy angle weight demands the most torque")
+fig.tight_layout()
+
+finish("w06_statespace_lqr")
+````
+
+:::
+
+## Module 7: Coupled Oscillators and Central Pattern Generators {#module-7}
+
+[Module page](modules/07-oscillators-cpgs.qmd) | [Download all Module 7 files (zip)](code/zips/module07_oscillators_cpgs.zip){download=""}
+
+### Activity 1: phase locking and the Matsuoka oscillator
+
+Printed output:
+
+```text
+Locking threshold K* = |w2 - w1|/2 = 0.10. Predicted locked difference at K = 0.2: 0.524 rad
+
+Matsuoka parameter table (after the start-up transient)
+  baseline                period  8.92   peak-to-peak output 0.96
+  tonic drive c = 2       period  8.92   peak-to-peak output 1.92
+  time constants halved   period  4.46   peak-to-peak output 0.96
+  inhibition a = 1.5      period  6.28   peak-to-peak output 0.43
+  inhibition a = 3.5      no oscillation (one neuron stays on)
+
+Coupled pair, phase difference between the legs
+  wc = 0.00:   2.6 degrees
+  wc = 0.25: 180.0 degrees
+  wc = 0.50: 180.0 degrees
+  wc = 1.00: no oscillation
+```
+
+::: {.panel-tabset group="language"}
+
+#### MATLAB
+
+[Download w07a_cpg_matsuoka_complete.m](code/matlab/complete/w07a_cpg_matsuoka_complete.m){download=""}
+
+````matlab
+%% Week 7 Activity A: Coupled phase oscillators and a Matsuoka CPG
+% Course: Mathematical & Computational Foundations for Dynamical Systems,
+%         Control & Biomechanics.
+% -------------------------------------------------------------------------
+% Two matched versions exist (*_complete.m answer key, *_student.m fill-in);
+% identical once you complete the blanks. The equations of motion are in the
+% local functions coupled_phase_eom, matsuoka_eom and matsuoka_pair_eom at the
+% bottom. Three steps, each with one blank: phase locking, a single Matsuoka
+% oscillator (plus a parameter table), and a coupled pair (a two-leg rhythm).
+% Figures use daleyStyle.m. (See w07b for an Ijspeert amplitude-phase oscillator.)
+% -------------------------------------------------------------------------
+clear; close all; clc;
+here = fileparts(mfilename('fullpath'));                 % this file's folder (Run / F5)
+if ~isfile(fullfile(fileparts(here),'daleyStyle.m'))      % Run Section runs a temporary copy,
+  here = fileparts(matlab.desktop.editor.getActiveFilename);  % so ask the Editor for the file
+end
+addpath(fileparts(here));                                % daleyStyle.m is one folder up
+S = daleyStyle();
+
+%% Step 1: two coupled phase oscillators lock in phase
+% Do: fill in coupled_phase_eom (at the bottom), then run.
+% Look for: does the phase difference keep drifting or settle? Compare each K with the printed threshold.
+% The phase difference dphi = theta2 - theta1 obeys dphi' = (w2 - w1) - 2K sin(dphi),
+% so the pair locks once 2K >= |w2 - w1|, at sin(dphi*) = (w2 - w1)/(2K).
+w1=1.0; w2=1.2; Kvals=[0 0.05 0.2];
+opts=odeset('RelTol',1e-7,'AbsTol',1e-9);                % same tolerances as the Python version
+figure('Name','Phase locking'); colororder(S.order);
+for i=1:numel(Kvals)
+  K=Kvals(i);
+  [t,TH]=ode45(@(t,th) coupled_phase_eom(t,th,w1,w2,K),linspace(0,100,3000),[0;1],opts);
+  ax=subplot(1,3,i); plot(ax,t,sin(TH(:,2)-TH(:,1)),'-','Color',S.col.navy,'LineWidth',1.3);
+  xlabel(ax,'time'); ylabel(ax,'sin(\Delta\phi)'); ylim(ax,[-1.1 1.1]);
+  title(ax,sprintf('K = %.2f',K)); S.apply(ax);
+end
+sgtitle('Weak coupling drifts; strong enough coupling locks the phase difference');
+fprintf('Locking threshold K* = |w2 - w1|/2 = %.2f. Predicted locked difference at K = 0.2: %.3f rad\n', ...
+        abs(w2-w1)/2, asin((w2-w1)/(2*0.2)));
+
+%% Step 2: a single two-neuron Matsuoka oscillator (states over time)
+% Do: fill in matsuoka_eom (at the bottom), then run; the parameter table at the end of the step runs on its own.
+% Look for: the two neurons take turns (a half-center rhythm); then read the table.
+tau1=1; tau2=2; a=2.5; bb=2.5; c=1;   % rise, adaptation, inhibition, fatigue, tonic drive
+[t,Sm]=ode45(@(t,s) matsuoka_eom(t,s,tau1,tau2,a,bb,c),linspace(0,40,3000),[0.1 0 -0.1 0],opts);
+y1=max(0,Sm(:,1)); y2=max(0,Sm(:,3));
+figure('Name','Matsuoka oscillator'); colororder(S.order);
+a1=subplot(2,1,1); hold(a1,'on');
+plot(a1,t,y1,'-', 'Color',S.col.navy,   'LineWidth',1.4);
+plot(a1,t,y2,'--','Color',S.col.magenta,'LineWidth',1.4);
+ylabel(a1,'neuron output'); title(a1,'Two-neuron Matsuoka half-center oscillator');
+legend(a1,{'y_1','y_2'},'Location','best','Box','off'); S.apply(a1);
+a2=subplot(2,1,2); plot(a2,t,y1-y2,'-','Color',S.col.teal,'LineWidth',1.5);
+xlabel(a2,'time'); ylabel(a2,'motor output  y_1 - y_2'); S.apply(a2);
+
+% What sets the rhythm? Each row changes one parameter from the baseline above.
+% Read the table: which parameter sets the period, which the amplitude, and when
+% does the rhythm stop?
+cases={'baseline',              [tau1 tau2 a bb c];
+       'tonic drive c = 2',     [tau1 tau2 a bb 2];
+       'time constants halved', [tau1/2 tau2/2 a bb c];
+       'inhibition a = 1.5',    [tau1 tau2 1.5 bb c];
+       'inhibition a = 3.5',    [tau1 tau2 3.5 bb c]};
+fprintf('\nMatsuoka parameter table (after the start-up transient)\n');
+for i=1:size(cases,1)
+  p=cases{i,2};
+  [tp,Sp]=ode45(@(t,s) matsuoka_eom(t,s,p(1),p(2),p(3),p(4),p(5)),linspace(0,80,16001),[0.1 0 -0.1 0],opts);
+  m=max(0,Sp(:,1))-max(0,Sp(:,3)); keep=tp>40;
+  [per,amp]=rhythm_stats(tp(keep),m(keep));
+  if isnan(per)
+    fprintf('  %-22s  no oscillation (one neuron stays on)\n',cases{i,1});
+  else
+    fprintf('  %-22s  period %5.2f   peak-to-peak output %4.2f\n',cases{i,1},per,amp);
+  end
+end
+
+%% Step 3: couple two Matsuoka units into a two-leg rhythm
+% Do: fill in the two cross-inhibition lines in matsuoka_pair_eom (at the bottom), then run.
+% Look for: the phase difference at each coupling weight, and why the strongest weight stops the rhythm.
+% Each neuron of leg A is also inhibited by the matching neuron of leg B (weight wc),
+% and the reverse (equations in matsuoka_pair_eom). Leg B starts almost in phase with A.
+s0=[0.1 0 -0.1 0, 0.12 0.01 -0.1 0];
+wcPlot=[0 0.5];
+figure('Name','Coupled Matsuoka pair'); colororder(S.order);
+for i=1:numel(wcPlot)
+  wc=wcPlot(i);
+  [tp,mA,mB]=run_pair(wc,tau1,tau2,a,bb,c,s0,opts);
+  ax=subplot(2,1,i); hold(ax,'on');
+  plot(ax,tp,mA,'-', 'Color',S.col.navy,   'LineWidth',1.4);
+  plot(ax,tp,mB,'--','Color',S.col.magenta,'LineWidth',1.4);
+  ylabel(ax,'motor output');
+  title(ax,sprintf('w_c = %.2f: legs differ in phase by %.0f degrees',wc,phase_diff_deg(tp,mA,mB)));
+  legend(ax,{'leg A','leg B'},'Location','eastoutside','Box','off'); S.apply(ax);
+end
+xlabel(ax,'time');
+fprintf('\nCoupled pair, phase difference between the legs\n');
+for wc=[0 0.25 0.5 1.0]
+  [tp,mA,mB]=run_pair(wc,tau1,tau2,a,bb,c,s0,opts);
+  if isnan(rhythm_stats(tp,mA))
+    fprintf('  wc = %.2f: no oscillation\n',wc);
+  else
+    fprintf('  wc = %.2f: %5.1f degrees\n',wc,phase_diff_deg(tp,mA,mB));
+  end
+end
+
+% ===================== EQUATIONS OF MOTION =====================
+function dth = coupled_phase_eom(~, th, w1, w2, K)
+% Two coupled phase oscillators:
+%   theta_i' = omega_i + K*sin(theta_j - theta_i)     state th = [theta1; theta2]
+  dth = [ w1 + K*sin(th(2)-th(1));  w2 + K*sin(th(1)-th(2)) ];
+end
+
+function ds = matsuoka_eom(~, s, tau1, tau2, a, b, c)
+% Two-neuron Matsuoka half-center oscillator (mutual inhibition + fatigue).
+%   tau1*u_i' = c - u_i - a*y_j - b*f_i,   tau2*f_i' = y_i - f_i,   y_i = max(0,u_i)
+%   state s = [u1; f1; u2; f2]
+  u1=s(1); f1=s(2); u2=s(3); f2=s(4);
+  y1=max(0,u1); y2=max(0,u2);
+  ds = [ (c - u1 - a*y2 - b*f1)/tau1;
+         (y1 - f1)/tau2;
+         (c - u2 - a*y1 - b*f2)/tau1;
+         (y2 - f2)/tau2 ];
+end
+
+function ds = matsuoka_pair_eom(t, s, tau1, tau2, a, b, c, wc)
+% Two Matsuoka units, legs A and B, state s = [u1A f1A u2A f2A u1B f1B u2B f2B].
+% Each unit follows matsuoka_eom; in addition each neuron is inhibited by the
+% matching neuron of the other leg:  tau1*u_iA' gains -wc*y_iB, and the reverse.
+  yA=max(0,s([1 3])); yB=max(0,s([5 7]));
+  dsA=matsuoka_eom(t,s(1:4),tau1,tau2,a,b,c);
+  dsB=matsuoka_eom(t,s(5:8),tau1,tau2,a,b,c);
+  dsA([1 3]) = dsA([1 3]) - wc*yB/tau1;
+  dsB([1 3]) = dsB([1 3]) - wc*yA/tau1;
+  ds=[dsA; dsB];
+end
+
+% ---- helpers: run the coupled pair; period, amplitude and phase difference of a rhythm ----
+function [tp, mA, mB] = run_pair(wc, tau1, tau2, a, bb, c, s0, opts)
+% Simulate the coupled pair for 120 time units; return the last 30 (after the
+% transient) and the motor output y1 - y2 of each leg.
+  [tp,Sp]=ode45(@(t,s) matsuoka_pair_eom(t,s,tau1,tau2,a,bb,c,wc),linspace(0,120,24001),s0,opts);
+  mA=max(0,Sp(:,1))-max(0,Sp(:,3)); mB=max(0,Sp(:,5))-max(0,Sp(:,7));
+  keep=tp>=90; tp=tp(keep); mA=mA(keep); mB=mB(keep);
+end
+
+function [per, amp] = rhythm_stats(t, m)
+  amp=max(m)-min(m); up=find(m(1:end-1)<0 & m(2:end)>=0);   % upward zero crossings
+  if amp<1e-3 || numel(up)<2, per=NaN; return, end
+  per=mean(diff(t(up)));
+end
+
+function d = phase_diff_deg(t, mA, mB)
+% phase difference between two rhythms, 0 (in phase) to 180 (antiphase) degrees
+  upA=t(find(mA(1:end-1)<0 & mA(2:end)>=0)); upB=t(find(mB(1:end-1)<0 & mB(2:end)>=0));
+  per=mean(diff(upA)); lag=mod(upB(end)-upA(find(upA<=upB(end),1,'last')),per)/per*360;
+  d=min(lag,360-lag);
+end
+````
+
+#### Python
+
+[Download w07a_cpg_matsuoka_complete.py](code/python/complete/w07a_cpg_matsuoka_complete.py){download=""}
+
+````python
+"""Week 7 Activity A: Coupled phase oscillators and a Matsuoka CPG
+Course: Mathematical & Computational Foundations for Dynamical Systems,
+        Control & Biomechanics.
+-------------------------------------------------------------------------
+Two matched versions exist (*_complete.py answer key, *_student.py fill-in);
+identical once you complete the blanks. The equations of motion are in the
+functions coupled_phase_eom, matsuoka_eom and matsuoka_pair_eom near the top.
+Three steps, each with one blank: phase locking, a single Matsuoka oscillator
+(plus a parameter table), and a coupled pair (a two-leg rhythm). Figures use
+daley_style.py. (See w07b for an Ijspeert amplitude-phase oscillator.)
+-------------------------------------------------------------------------
+"""
+# %% Setup: imports, figure style, and the functions the steps use
+# Run this cell first (Shift+Enter). Rerun it after you edit a function below.
+import sys
+import pathlib
+# locate daley_style.py (the Python folder, one level up). Whole-file runs set
+# __file__; VS Code cells may set __vsc_ipynb_file__; otherwise use the folder
+# the kernel started in (VS Code starts it in the script's folder by default).
+_here = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+_p = pathlib.Path(_here).resolve().parent if _here else pathlib.Path.cwd()
+for _ in range(4):
+    if (_p / "daley_style.py").exists():
+        sys.path.insert(0, str(_p))
+        break
+    _p = _p.parent
+else:
+    raise FileNotFoundError(
+        "daley_style.py not found. The kernel started in %s. Open this week's script "
+        "in VS Code and run the Setup cell, or cd to the script's folder first."
+        % pathlib.Path.cwd())
+
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+from daley_style import apply_style, finish, NAVY, MAGENTA, TEAL
+apply_style()
+
+
+# ===================== EQUATIONS OF MOTION =====================
+def coupled_phase_eom(t, th, w1, w2, K):
+    """Two coupled phase oscillators:
+    theta_i' = omega_i + K*sin(theta_j - theta_i),  state th = [theta1; theta2]."""
+    return np.array([w1 + K * np.sin(th[1] - th[0]),
+                     w2 + K * np.sin(th[0] - th[1])])
+
+
+def matsuoka_eom(t, s, tau1, tau2, a, b, c):
+    """Two-neuron Matsuoka half-center oscillator (mutual inhibition + fatigue).
+    tau1*u_i' = c - u_i - a*y_j - b*f_i,  tau2*f_i' = y_i - f_i,  y_i = max(0,u_i)
+    state s = [u1; f1; u2; f2]."""
+    u1, f1, u2, f2 = s
+    y1, y2 = max(0.0, u1), max(0.0, u2)
+    return np.array([(c - u1 - a * y2 - b * f1) / tau1,
+                     (y1 - f1) / tau2,
+                     (c - u2 - a * y1 - b * f2) / tau1,
+                     (y2 - f2) / tau2])
+
+
+def matsuoka_pair_eom(t, s, tau1, tau2, a, b, c, wc):
+    """Two Matsuoka units, legs A and B, state s = [u1A f1A u2A f2A u1B f1B u2B f2B].
+    Each unit follows matsuoka_eom; in addition each neuron is inhibited by the
+    matching neuron of the other leg:  tau1*u_iA' gains -wc*y_iB, and the reverse."""
+    yA = np.maximum(0.0, s[[0, 2]])
+    yB = np.maximum(0.0, s[[4, 6]])
+    dsA = matsuoka_eom(t, s[:4], tau1, tau2, a, b, c)
+    dsB = matsuoka_eom(t, s[4:], tau1, tau2, a, b, c)
+    dsA[[0, 2]] -= wc * yB / tau1
+    dsB[[0, 2]] -= wc * yA / tau1
+    return np.concatenate([dsA, dsB])
+
+
+# ---- helpers: period, amplitude and phase difference of a rhythm ----
+def rhythm_stats(t, m):
+    amp = m.max() - m.min()
+    up = np.where((m[:-1] < 0) & (m[1:] >= 0))[0]          # upward zero crossings
+    if amp < 1e-3 or len(up) < 2:
+        return np.nan, amp
+    return np.mean(np.diff(t[up])), amp
+
+
+def phase_diff_deg(t, mA, mB):
+    """Phase difference between two rhythms, 0 (in phase) to 180 (antiphase) degrees."""
+    upA = t[np.where((mA[:-1] < 0) & (mA[1:] >= 0))[0]]
+    upB = t[np.where((mB[:-1] < 0) & (mB[1:] >= 0))[0]]
+    per = np.mean(np.diff(upA))
+    lag = np.mod(upB[-1] - upA[upA <= upB[-1]][-1], per) / per * 360
+    return min(lag, 360 - lag)
+
+
+# %% Step 1: two coupled phase oscillators lock in phase
+# Do: fill in coupled_phase_eom (in the Setup cell), then run.
+# Look for: does the phase difference keep drifting or settle? Compare each K with the printed threshold.
+# The phase difference dphi = theta2 - theta1 obeys dphi' = (w2 - w1) - 2K sin(dphi),
+# so the pair locks once 2K >= |w2 - w1|, at sin(dphi*) = (w2 - w1)/(2K).
+w1, w2 = 1.0, 1.2
+Kvals = [0, 0.05, 0.2]
+fig, axes = plt.subplots(1, 3, num="Phase locking", figsize=(11, 3.6))
+for K, ax in zip(Kvals, axes):
+    s = solve_ivp(lambda t, th: coupled_phase_eom(t, th, w1, w2, K), [0, 100], [0, 1],
+                  t_eval=np.linspace(0, 100, 3000), rtol=1e-7, atol=1e-9)
+    ax.plot(s.t, np.sin(s.y[1] - s.y[0]), "-", color=NAVY, lw=1.3)
+    ax.set_xlabel("time")
+    ax.set_ylabel(r"sin($\Delta\phi$)")
+    ax.set_ylim(-1.1, 1.1)
+    ax.set_title("K = %.2f" % K)
+fig.suptitle("Weak coupling drifts; strong enough coupling locks the phase difference")
+fig.tight_layout()
+print("Locking threshold K* = |w2 - w1|/2 = %.2f. Predicted locked difference at K = 0.2: %.3f rad"
+      % (abs(w2 - w1) / 2, np.arcsin((w2 - w1) / (2 * 0.2))))
+
+# %% Step 2: a single two-neuron Matsuoka oscillator (states over time)
+# Do: fill in matsuoka_eom (in the Setup cell), then run; the parameter table at the end of the step runs on its own.
+# Look for: the two neurons take turns (a half-center rhythm); then read the table.
+tau1, tau2, a, bb, c = 1, 2, 2.5, 2.5, 1   # rise, adaptation, inhibition, fatigue, tonic drive
+s = solve_ivp(lambda t, y: matsuoka_eom(t, y, tau1, tau2, a, bb, c), [0, 40],
+              [0.1, 0, -0.1, 0], t_eval=np.linspace(0, 40, 3000), rtol=1e-7, atol=1e-9)
+y1 = np.maximum(0, s.y[0])
+y2 = np.maximum(0, s.y[2])
+fig, (a1, a2) = plt.subplots(2, 1, num="Matsuoka oscillator", sharex=True)
+a1.plot(s.t, y1, "-", color=NAVY, lw=1.4, label="$y_1$")
+a1.plot(s.t, y2, "--", color=MAGENTA, lw=1.4, label="$y_2$")
+a1.set_ylabel("neuron output")
+a1.set_title("Two-neuron Matsuoka half-center oscillator")
+a1.legend(loc="best")
+a2.plot(s.t, y1 - y2, "-", color=TEAL, lw=1.5)
+a2.set_xlabel("time")
+a2.set_ylabel("motor output  $y_1 - y_2$")
+fig.tight_layout()
+
+# What sets the rhythm? Each row changes one parameter from the baseline above.
+# Read the table: which parameter sets the period, which the amplitude, and when
+# does the rhythm stop?
+cases = [("baseline",              (tau1, tau2, a, bb, c)),
+         ("tonic drive c = 2",     (tau1, tau2, a, bb, 2)),
+         ("time constants halved", (tau1 / 2, tau2 / 2, a, bb, c)),
+         ("inhibition a = 1.5",    (tau1, tau2, 1.5, bb, c)),
+         ("inhibition a = 3.5",    (tau1, tau2, 3.5, bb, c))]
+print("\nMatsuoka parameter table (after the start-up transient)")
+for name, p in cases:
+    sp = solve_ivp(lambda t, y: matsuoka_eom(t, y, *p), [0, 80], [0.1, 0, -0.1, 0],
+                   t_eval=np.linspace(0, 80, 16001), rtol=1e-7, atol=1e-9)
+    m = np.maximum(0, sp.y[0]) - np.maximum(0, sp.y[2])
+    keep = sp.t > 40
+    per, amp = rhythm_stats(sp.t[keep], m[keep])
+    if np.isnan(per):
+        print("  %-22s  no oscillation (one neuron stays on)" % name)
+    else:
+        print("  %-22s  period %5.2f   peak-to-peak output %4.2f" % (name, per, amp))
+
+# %% Step 3: couple two Matsuoka units into a two-leg rhythm
+# Do: fill in the two cross-inhibition lines in matsuoka_pair_eom (in the Setup cell), then run.
+# Look for: the phase difference at each coupling weight, and why the strongest weight stops the rhythm.
+# Each neuron of leg A is also inhibited by the matching neuron of leg B (weight wc),
+# and the reverse (equations in matsuoka_pair_eom). Leg B starts almost in phase with A.
+s0 = [0.1, 0, -0.1, 0, 0.12, 0.01, -0.1, 0]
+
+
+def run_pair(wc):
+    """Simulate the coupled pair for 120 time units; return the last 30 (after the
+    transient) and the motor output y1 - y2 of each leg."""
+    sp = solve_ivp(lambda t, y: matsuoka_pair_eom(t, y, tau1, tau2, a, bb, c, wc), [0, 120], s0,
+                   t_eval=np.linspace(0, 120, 24001), rtol=1e-7, atol=1e-9)
+    keep = sp.t >= 90
+    mA = np.maximum(0, sp.y[0]) - np.maximum(0, sp.y[2])
+    mB = np.maximum(0, sp.y[4]) - np.maximum(0, sp.y[6])
+    return sp.t[keep], mA[keep], mB[keep]
+
+
+fig, axes = plt.subplots(2, 1, num="Coupled Matsuoka pair", sharex=True, figsize=(8, 5))
+for wc, ax in zip([0, 0.5], axes):
+    tp, mA, mB = run_pair(wc)
+    ax.plot(tp, mA, "-", color=NAVY, lw=1.4, label="leg A")
+    ax.plot(tp, mB, "--", color=MAGENTA, lw=1.4, label="leg B")
+    ax.set_ylabel("motor output")
+    ax.set_title("$w_c$ = %.2f: legs differ in phase by %.0f degrees" % (wc, phase_diff_deg(tp, mA, mB)))
+    ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1))
+axes[-1].set_xlabel("time")
+fig.tight_layout()
+print("\nCoupled pair, phase difference between the legs")
+for wc in [0, 0.25, 0.5, 1.0]:
+    tp, mA, mB = run_pair(wc)
+    if np.isnan(rhythm_stats(tp, mA)[0]):
+        print("  wc = %.2f: no oscillation" % wc)
+    else:
+        print("  wc = %.2f: %5.1f degrees" % (wc, phase_diff_deg(tp, mA, mB)))
+
+finish("w07a_cpg_matsuoka")
+````
+
+:::
+
+### Activity 2: the amplitude-controlled phase oscillator
+
+This activity prints no text. Compare your figures with the examples on the module page.
+
+::: {.panel-tabset group="language"}
+
+#### MATLAB
+
+[Download w07b_hopf_oscillator_complete.m](code/matlab/complete/w07b_hopf_oscillator_complete.m){download=""}
+
+````matlab
+%% Week 7 Activity B: An Ijspeert amplitude-controlled phase (Hopf-type) oscillator
+% Course: Mathematical & Computational Foundations for Dynamical Systems,
+%         Control & Biomechanics.
+% -------------------------------------------------------------------------
+% A Hopf-type oscillator written directly in phase and amplitude (not Cartesian
+% x-y), the form Ijspeert uses for locomotor CPGs (Ijspeert et al. 2007,
+% Science; Ijspeert 2008 review). The phase carries the rhythm and the amplitude
+% is a separately controlled state that critically damps to a set value R:
+%
+%     theta' = 2*pi*nu
+%     r''    = a*( (a/4)*(R - r) - r' )
+%     output x = r*(1 + cos(theta))
+%
+% Because amplitude and frequency are explicit states/inputs (R, nu), they can be
+% changed online and the output follows smoothly, which is why this form is used
+% to drive gait. The equations of motion are the local functions at the bottom.
+% Two matched versions exist (*_complete.m answer key, *_student.m fill-in).
+% -------------------------------------------------------------------------
+clear; close all; clc;
+here = fileparts(mfilename('fullpath'));                 % this file's folder (Run / F5)
+if ~isfile(fullfile(fileparts(here),'daleyStyle.m'))      % Run Section runs a temporary copy,
+  here = fileparts(matlab.desktop.editor.getActiveFilename);  % so ask the Editor for the file
+end
+addpath(fileparts(here));                                % daleyStyle.m is one folder up
+S = daleyStyle();
+
+%% Step 1: a single oscillator -- amplitude converges to R, phase carries the rhythm
+% Do: before the meeting, run the complete version and look at the figures; the fill-ins are optional.
+% Look for: r rises to R and stays there, and the phase portrait spirals out to a circle of radius R.
+a=8; R=1.0; nu=1.0;                       % convergence rate, amplitude, frequency (Hz)
+Rfun=@(t) R; nufun=@(t) nu;
+[t,s]=ode45(@(t,s) hopf_single_eom(t,s,a,Rfun,nufun),linspace(0,6,900),[0; 0.1; 0]);
+r=s(:,2); theta=s(:,1); x=r.*(1+cos(theta));      % output signal
+figure('Name','Amplitude-phase oscillator: states over time');
+a1=subplot(2,1,1); hold(a1,'on');
+plot(a1,t,r,'-','Color',S.col.navy,'LineWidth',1.5);
+yline(a1,R,':','Color',S.col.grey,'LineWidth',1.2);        % amplitude setpoint (informative)
+ylabel(a1,'amplitude r'); title(a1,'Amplitude is a controlled state (r \rightarrow R)');
+legend(a1,{'r(t)','setpoint R'},'Location','best','Box','off'); S.apply(a1);
+a2=subplot(2,1,2); plot(a2,t,x,'-','Color',S.col.magenta,'LineWidth',1.5);
+xlabel(a2,'time (s)'); ylabel(a2,'output x = r(1+cos\theta)'); S.apply(a2);
+
+% the same solution as a limit cycle in the plane (r cos theta, r sin theta)
+figure('Name','Amplitude-phase oscillator: phase portrait');
+ax=axes; plot(ax,r.*cos(theta),r.*sin(theta),'-','Color',S.col.navy,'LineWidth',1.3);
+axis(ax,'equal'); xlabel(ax,'r cos\theta'); ylabel(ax,'r sin\theta');
+title(ax,'Spiralling out to a circular limit cycle of radius R'); S.apply(ax);
+
+%% Step 2: online modulation -- step the amplitude and frequency mid-run
+% Look for: at t = 6 s the amplitude and frequency change and the output follows smoothly, with no jump.
+Rmod =@(t) 0.5 + 0.5*(t>=6);              % amplitude 0.5 -> 1.0 at t = 6 s
+numod=@(t) 1.0 + 0.5*(t>=6);              % frequency 1.0 -> 1.5 Hz at t = 6 s
+[t,s]=ode45(@(t,s) hopf_single_eom(t,s,a,Rmod,numod),linspace(0,12,1800),[0; 0.5; 0]);
+r=s(:,2); theta=s(:,1); x=r.*(1+cos(theta));
+figure('Name','Amplitude-phase oscillator: online modulation');
+b1=subplot(2,1,1); hold(b1,'on');
+plot(b1,t,r,'-','Color',S.col.navy,'LineWidth',1.5);
+plot(b1,t,arrayfun(Rmod,t),':','Color',S.col.grey,'LineWidth',1.2);
+ylabel(b1,'amplitude r'); title(b1,'Amplitude and frequency can be changed online');
+legend(b1,{'r(t)','setpoint R(t)'},'Location','best','Box','off'); S.apply(b1);
+b2=subplot(2,1,2); plot(b2,t,x,'-','Color',S.col.magenta,'LineWidth',1.5);
+xlabel(b2,'time (s)'); ylabel(b2,'output x'); S.apply(b2);
+
+%% Step 3: two coupled oscillators lock to a set phase difference (a two-leg CPG)
+% Look for: the two outputs settle half a cycle apart (Delta = pi). Try another Delta, such as pi/2.
+a=8; R=1.0; nu=1.0; w=4.0; Delta=pi;      % coupling weight w, desired phase diff Delta (antiphase)
+[t,s]=ode45(@(t,s) hopf_pair_eom(t,s,a,R,nu,w,Delta),linspace(0,8,1600),[0;0.1;0;  2;0.1;0]);
+x1=s(:,2).*(1+cos(s(:,1))); x2=s(:,5).*(1+cos(s(:,4)));
+figure('Name','Coupled amplitude-phase oscillators (two-leg CPG)');
+ax=axes; hold(ax,'on');
+plot(ax,t,x1,'-', 'Color',S.col.navy,   'LineWidth',1.5);
+plot(ax,t,x2,'--','Color',S.col.magenta,'LineWidth',1.5);
+xlabel(ax,'time (s)'); ylabel(ax,'output');
+title(ax,'Phase coupling drives the two outputs to antiphase');
+legend(ax,{'leg 1','leg 2'},'Location','best','Box','off'); S.apply(ax);
+
+% ===================== EQUATIONS OF MOTION =====================
+function ds = hopf_single_eom(t, s, a, Rfun, nufun)
+% Amplitude-controlled phase oscillator (Ijspeert 2007), phase-amplitude form.
+%   theta' = 2*pi*nu ;  r'' = a*((a/4)*(R - r) - r')     state s = [theta; r; rdot]
+  theta=s(1); r=s(2); rdot=s(3); %#ok<NASGU>
+  ds = [ 2*pi*nufun(t);  rdot;  a*((a/4)*(Rfun(t) - r) - rdot) ];
+end
+
+function ds = hopf_pair_eom(~, s, a, R, nu, w, Delta)
+% Two amplitude-controlled phase oscillators, coupled through their phases so
+% that at lock  theta2 - theta1 -> Delta:
+%   theta_i' = 2*pi*nu + r_j*w*sin(theta_j - theta_i -/+ Delta)
+%   state s = [theta1; r1; rdot1; theta2; r2; rdot2]
+  th1=s(1); r1=s(2); rd1=s(3); th2=s(4); r2=s(5); rd2=s(6);
+  dth1 = 2*pi*nu + r2*w*sin(th2 - th1 - Delta);
+  dth2 = 2*pi*nu + r1*w*sin(th1 - th2 + Delta);
+  drd1 = a*((a/4)*(R - r1) - rd1);
+  drd2 = a*((a/4)*(R - r2) - rd2);
+  ds = [ dth1; rd1; drd1;  dth2; rd2; drd2 ];
+end
+````
+
+#### Python
+
+[Download w07b_hopf_oscillator_complete.py](code/python/complete/w07b_hopf_oscillator_complete.py){download=""}
+
+````python
+"""Week 7 Activity B: An Ijspeert amplitude-controlled phase (Hopf-type) oscillator
+Course: Mathematical & Computational Foundations for Dynamical Systems,
+        Control & Biomechanics.
+-------------------------------------------------------------------------
+A Hopf-type oscillator written directly in phase and amplitude (not Cartesian
+x-y), the form Ijspeert uses for locomotor CPGs (Ijspeert et al. 2007, Science;
+Ijspeert 2008 review). The phase carries the rhythm and the amplitude is a
+separately controlled state that critically damps to a set value R:
+
+    theta' = 2*pi*nu
+    r''    = a*( (a/4)*(R - r) - r' )
+    output x = r*(1 + cos(theta))
+
+Because amplitude and frequency are explicit states/inputs (R, nu), they can be
+changed online and the output follows smoothly, which is why this form is used
+to drive gait. The equations of motion are the functions near the top. Two
+matched versions exist (*_complete.py / *_student.py).
+-------------------------------------------------------------------------
+"""
+# %% Setup: imports, figure style, and the functions the steps use
+# Run this cell first (Shift+Enter). Rerun it after you edit a function below.
+import sys
+import pathlib
+# locate daley_style.py (the Python folder, one level up). Whole-file runs set
+# __file__; VS Code cells may set __vsc_ipynb_file__; otherwise use the folder
+# the kernel started in (VS Code starts it in the script's folder by default).
+_here = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+_p = pathlib.Path(_here).resolve().parent if _here else pathlib.Path.cwd()
+for _ in range(4):
+    if (_p / "daley_style.py").exists():
+        sys.path.insert(0, str(_p))
+        break
+    _p = _p.parent
+else:
+    raise FileNotFoundError(
+        "daley_style.py not found. The kernel started in %s. Open this week's script "
+        "in VS Code and run the Setup cell, or cd to the script's folder first."
+        % pathlib.Path.cwd())
+
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+from daley_style import apply_style, finish, NAVY, MAGENTA, GREY
+apply_style()
+
+
+# ===================== EQUATIONS OF MOTION =====================
+def hopf_single_eom(t, s, a, Rfun, nufun):
+    """Amplitude-controlled phase oscillator (Ijspeert 2007), phase-amplitude form.
+    theta' = 2*pi*nu ;  r'' = a*((a/4)*(R - r) - r')     state s = [theta; r; rdot]."""
+    theta, r, rdot = s
+    return np.array([2 * np.pi * nufun(t), rdot, a * ((a / 4) * (Rfun(t) - r) - rdot)])
+
+
+def hopf_pair_eom(t, s, a, R, nu, w, Delta):
+    """Two amplitude-controlled phase oscillators, coupled through their phases so
+    that at lock  theta2 - theta1 -> Delta:
+    theta_i' = 2*pi*nu + r_j*w*sin(theta_j - theta_i -/+ Delta)
+    state s = [theta1; r1; rdot1; theta2; r2; rdot2]."""
+    th1, r1, rd1, th2, r2, rd2 = s
+    dth1 = 2 * np.pi * nu + r2 * w * np.sin(th2 - th1 - Delta)
+    dth2 = 2 * np.pi * nu + r1 * w * np.sin(th1 - th2 + Delta)
+    drd1 = a * ((a / 4) * (R - r1) - rd1)
+    drd2 = a * ((a / 4) * (R - r2) - rd2)
+    return np.array([dth1, rd1, drd1, dth2, rd2, drd2])
+
+
+# %% Step 1: a single oscillator -- amplitude converges to R, phase carries the rhythm
+# Do: before the meeting, run the complete version and look at the figures; the fill-ins are optional.
+# Look for: r rises to R and stays there, and the phase portrait spirals out to a circle of radius R.
+a, R, nu = 8, 1.0, 1.0                     # convergence rate, amplitude, frequency (Hz)
+Rfun = lambda t: R
+nufun = lambda t: nu
+s = solve_ivp(lambda t, y: hopf_single_eom(t, y, a, Rfun, nufun), [0, 6], [0, 0.1, 0],
+              t_eval=np.linspace(0, 6, 900), rtol=1e-8, atol=1e-10)
+theta, r = s.y[0], s.y[1]
+x = r * (1 + np.cos(theta))                # output signal
+fig, (a1, a2) = plt.subplots(2, 1, num="Amplitude-phase oscillator: states over time", sharex=True)
+a1.plot(s.t, r, "-", color=NAVY, lw=1.5, label="r(t)")
+a1.axhline(R, ls=":", color=GREY, lw=1.2, label="setpoint R")   # amplitude setpoint (informative)
+a1.set_ylabel("amplitude r")
+a1.set_title(r"Amplitude is a controlled state (r $\rightarrow$ R)")
+a1.legend(loc="best")
+a2.plot(s.t, x, "-", color=MAGENTA, lw=1.5)
+a2.set_xlabel("time (s)")
+a2.set_ylabel(r"output x = r(1+cos$\theta$)")
+fig.tight_layout()
+
+# the same solution as a limit cycle in the plane (r cos theta, r sin theta)
+fig, ax = plt.subplots(num="Amplitude-phase oscillator: phase portrait")
+ax.plot(r * np.cos(theta), r * np.sin(theta), "-", color=NAVY, lw=1.3)
+ax.set_aspect("equal")
+ax.set_xlabel(r"r cos$\theta$")
+ax.set_ylabel(r"r sin$\theta$")
+ax.set_title("Spiralling out to a circular limit cycle of radius R")
+
+# %% Step 2: online modulation -- step the amplitude and frequency mid-run
+# Look for: at t = 6 s the amplitude and frequency change and the output follows smoothly, with no jump.
+Rmod = lambda t: 0.5 + 0.5 * (t >= 6)      # amplitude 0.5 -> 1.0 at t = 6 s
+numod = lambda t: 1.0 + 0.5 * (t >= 6)     # frequency 1.0 -> 1.5 Hz at t = 6 s
+s = solve_ivp(lambda t, y: hopf_single_eom(t, y, a, Rmod, numod), [0, 12], [0, 0.5, 0],
+              t_eval=np.linspace(0, 12, 1800), rtol=1e-8, atol=1e-10)
+theta, r = s.y[0], s.y[1]
+x = r * (1 + np.cos(theta))
+fig, (b1, b2) = plt.subplots(2, 1, num="Amplitude-phase oscillator: online modulation", sharex=True)
+b1.plot(s.t, r, "-", color=NAVY, lw=1.5, label="r(t)")
+b1.plot(s.t, Rmod(s.t), ":", color=GREY, lw=1.2, label="setpoint R(t)")
+b1.set_ylabel("amplitude r")
+b1.set_title("Amplitude and frequency can be changed online")
+b1.legend(loc="best")
+b2.plot(s.t, x, "-", color=MAGENTA, lw=1.5)
+b2.set_xlabel("time (s)")
+b2.set_ylabel("output x")
+fig.tight_layout()
+
+# %% Step 3: two coupled oscillators lock to a set phase difference (a two-leg CPG)
+# Look for: the two outputs settle half a cycle apart (Delta = pi). Try another Delta, such as pi/2.
+a, R, nu, w, Delta = 8, 1.0, 1.0, 4.0, np.pi   # coupling weight w, desired phase diff Delta (antiphase)
+s = solve_ivp(lambda t, y: hopf_pair_eom(t, y, a, R, nu, w, Delta), [0, 8],
+              [0, 0.1, 0, 2, 0.1, 0], t_eval=np.linspace(0, 8, 1600), rtol=1e-8, atol=1e-10)
+x1 = s.y[1] * (1 + np.cos(s.y[0]))
+x2 = s.y[4] * (1 + np.cos(s.y[3]))
+fig, ax = plt.subplots(num="Coupled amplitude-phase oscillators (two-leg CPG)")
+ax.plot(s.t, x1, "-", color=NAVY, lw=1.5, label="leg 1")
+ax.plot(s.t, x2, "--", color=MAGENTA, lw=1.5, label="leg 2")
+ax.set_xlabel("time (s)")
+ax.set_ylabel("output")
+ax.set_title("Phase coupling drives the two outputs to antiphase")
+ax.legend(loc="best")
+
+finish("w07b_hopf_oscillator")
+````
+
+:::
+
 ## Modules in preparation
 
-Answer keys for Module 6, Module 7, Module 8, Module 9, Module 10 will be added with their module pages.
+Answer keys for Module 8, Module 9, Module 10 will be added with their module pages.

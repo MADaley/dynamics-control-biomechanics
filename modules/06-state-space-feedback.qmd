@@ -1,0 +1,169 @@
+---
+title: "Module 6: State-Space Representation and Feedback Control"
+subtitle: "Controllability, observability and the linear quadratic regulator"
+description: "A muscle-driven joint in state-space form, controllability and observability under different sensors, and an inverted pendulum stabilized with LQR."
+---
+
+## Overview
+
+Express a mechanical system as $\dot{x} = Ax + Bu$, $y = Cx + Du$. Check whether you can actually drive it (controllability) and sense it (observability), then design a feedback controller with the linear quadratic regulator (LQR).
+
+Goal: convert a biomechanical ODE to state-space form, test which states are observable from different sensors, and stabilize an inverted pendulum.
+
+After this module you can:
+
+- write a second-order equation of motion as the matrices $A$, $B$, $C$ and $D$;
+- build the controllability matrix and test its rank;
+- test observability for a chosen set of sensors;
+- compute an LQR gain, simulate the closed loop, and explain how the weights $Q$ and $R$ change the response.
+
+| Part | What it involves | Time |
+|---|---|---|
+| Step 1: Prepare | Five recorded lectures | 1 hour 38 minutes of video; about 2.5 hours with pauses for notes and derivations |
+| Step 2: Activity | One code template in three steps, worked in MATLAB or Python, with discussion | 45 to 60 minutes of coding, plus discussion |
+
+: Parts of Module 6 {.striped}
+
+You need MATLAB with the Control System Toolbox (tested with R2025b; the template calls `ctrb`, `obsv` and `lqr`) or Python 3 with NumPy, SciPy and Matplotlib (tested with Python 3.12). The Python version defines the same three functions as short stand-ins built on `scipy.linalg`, so it needs no toolbox. The module uses eigenvalues from Module 1 and the linearized pendulum from Module 3.
+
+## Step 1: Prepare
+
+### Watch: five lectures from Control Bootcamp
+
+Steve Brunton, [Control Bootcamp](https://www.youtube.com/playlist?list=PLMrJAkhIeNNR20Mz-VpzgfQs5zrYi085m), lectures 1, 2, 5, 14 and 16. The five videos run 1 hour 38 minutes; with pauses for notes and derivations, plan on about 2.5 hours.
+
+| Lecture | Title |
+|---|---|
+| 1 | [Overview](https://www.youtube.com/watch?v=Pi7l8mMjYVE) |
+| 2 | [Linear Systems](https://www.youtube.com/watch?v=nyqJJdhReiA) |
+| 5 | [Controllability](https://www.youtube.com/watch?v=u5Sv7YKAkt4) |
+| 14 | [Linear Quadratic Regulator (LQR) Control for the Inverted Pendulum on a Cart](https://www.youtube.com/watch?v=1_UobILf3cc) |
+| 16 | [Observability](https://www.youtube.com/watch?v=iRZmJBcg1ZA) |
+
+: Assigned lectures from Control Bootcamp {.striped}
+
+Lectures 3 and 4 review Module 1 and Module 3 material, and lectures 12 and 13 set up the cart-pendulum example of lecture 14. All four are optional.
+
+Lecture 5, Controllability:
+
+{{< video https://www.youtube.com/watch?v=u5Sv7YKAkt4 title="Controllability, lecture 5 of Control Bootcamp by Steve Brunton" >}}
+
+::: {.discuss}
+- If a system is controllable, which states can the input reach?
+:::
+
+Lecture 14, LQR control for the inverted pendulum on a cart:
+
+{{< video https://www.youtube.com/watch?v=1_UobILf3cc title="Linear Quadratic Regulator (LQR) Control for the Inverted Pendulum on a Cart, lecture 14 of Control Bootcamp by Steve Brunton" >}}
+
+::: {.discuss}
+- What does each of the matrices $Q$ and $R$ penalize in the LQR cost?
+:::
+
+## Step 2: Activity, state space, observability and LQR
+
+### The models
+
+A one-degree-of-freedom joint with inertia $J$, damping $b$ and stiffness $k$, driven by a muscle torque $u$:
+
+$$
+J\,\ddot{\theta} + b\,\dot{\theta} + k\,\theta = u .
+$$
+
+The state is $x = [\theta,\ \dot{\theta}]^{\mathsf{T}}$ and the output is the angle, $y = \theta$. The template starts with $J = 0.05\ \mathrm{kg\,m^2}$, $b = 0.1\ \mathrm{N\,m\,s/rad}$ and $k = 2\ \mathrm{N\,m/rad}$ (the variable `kstiff`).
+
+The system is controllable if the controllability matrix $[B,\ AB]$ has rank 2. A sensor matrix $C$ makes the system observable if the observability matrix, with rows $C$ and $CA$, has rank 2. The template tests three sensor sets: angle only, $C = [1\ \ 0]$; velocity only, $C = [0\ \ 1]$; and both.
+
+The inverted pendulum linearized about upright, with torque input $u$:
+
+$$
+\ddot{\theta} = \frac{g}{L}\,\theta + \frac{u}{m L^2},
+\qquad
+A_p = \begin{bmatrix} 0 & 1 \\ g/L & 0 \end{bmatrix},
+\quad
+B_p = \begin{bmatrix} 0 \\ 1/(m L^2) \end{bmatrix} ,
+$$
+
+with $g = 9.81\ \mathrm{m/s^2}$, $L = 1\ \mathrm{m}$ and $m = 1\ \mathrm{kg}$. LQR gives the state feedback $u = -Kx$ that minimizes the cost
+
+$$
+\int_0^\infty \left( x^{\mathsf{T}} Q\, x + u^{\mathsf{T}} R\, u \right) dt .
+$$
+
+$Q$ weights the state error and $R$ weights the control torque. The template compares $Q = \mathrm{diag}(1, 1)$, $\mathrm{diag}(100, 1)$ and $\mathrm{diag}(1, 100)$ with $R = 1$, from an initial angle of $0.3\ \mathrm{rad}$ at rest, over $4\ \mathrm{s}$.
+
+### Get the templates
+
+{{< include ../_includes/downloads-06.md >}}
+
+### Work through `w06_statespace_lqr`
+
+::: {.step}
+Step 1, a 1-DOF muscle-driven joint as a state-space system.
+
+- Do: fill in `A`, `B`, `C` and `D` so that `xdot = A*x + B*u` and `y = C*x + D*u` reproduce the joint equation.
+- Look for: the printed open-loop poles. What do complex poles with a negative real part mean for the joint?
+:::
+
+::: {.step}
+Step 2, controllability (by hand) and observability (for different sensors).
+
+- Do: build the controllability matrix by hand; the loop then tests observability for three sensor sets.
+- Look for: rank 2 means controllable (or observable). Then set `kstiff = 0` in Step 1, rerun Steps 1 and 2, and compare velocity-only sensing.
+:::
+
+::: {.discuss}
+For the biology, muscle spindles signal muscle length and its rate of change, and Golgi tendon organs signal muscle force.
+
+- Which sensor sets make the system observable?
+- Which sensors does the nervous system actually have for a joint?
+:::
+
+::: {.step}
+Step 3, stabilize an inverted pendulum with LQR.
+
+- Do: for each `Q`, compute the LQR gain and simulate the closed loop; the plots are drawn for you. Then set `R = 10` and rerun the step.
+- Look for: which `Q` settles fastest, which needs the most torque, and why the heavy velocity weight (`Q = diag([1 100])`) returns slowly. What does the larger `R` change, and why?
+:::
+
+![Example output of Step 3 with R = 1.](../figures/06/w06_statespace_lqr_fig1.png){fig-alt="Two panels against time from 0 to 4 seconds for three Q weightings. Top: the pendulum angle starts at 0.3 rad in all three cases. With Q = diag([100 1]) it reaches zero by about 1.5 seconds, with Q = diag([1 1]) by about 2.5 seconds, and with Q = diag([1 100]) it is still about 0.01 rad at 4 seconds. Bottom: the control torque starts at about -7 for Q = diag([100 1]) and about -6 for the other two weightings, and all three return toward zero."}
+
+::: {.discuss}
+- What is the physical meaning of aggressive versus conservative control?
+:::
+
+### Check your work
+
+With the starting parameters both languages print:
+
+```text
+Open-loop joint poles: [-1.00+6.24i, -1.00-6.24i]
+Controllability rank = 2 (ctrb rank = 2; need 2)
+  sensor = angle only    -> observable? 1
+  sensor = velocity only -> observable? 1
+  sensor = both          -> observable? 1
+Inverted-pendulum open-loop poles: [-3.13, 3.13] (one is unstable)
+```
+
+The joint poles are $-b/(2J) \pm i\sqrt{k/J - (b/(2J))^2}$. With `kstiff = 0` the velocity-only line prints `observable? 0`: the angle no longer enters the equation for the velocity, so the angle cannot be reconstructed from a velocity measurement. The complete code is on the [answer-key page](../answer-keys.qmd#module-6).
+
+::: {.discuss}
+When motor-control theory invokes optimal feedback control, this is the math it means.
+
+- What does LQR leave out as a model of biological control?
+- How do the assumptions of LQR (the full state, measured at once and free of noise; linear dynamics; a fixed quadratic cost) compare with what a nervous system has?
+
+Modules 8 and 9 return to these questions.
+:::
+
+## Frequently asked questions
+
+{{< include ../_includes/faq-06.md >}}
+
+## Background reading
+
+Each entry lists an open-access location first where one was found, then the DOI.
+
+### Recommended background reading
+
+{{< include ../_includes/readings-06-background.md >}}
