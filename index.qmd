@@ -26,7 +26,7 @@ The modules are ordered as one learning sequence:
 - Modules 3 and 4 introduce the conceptual framework: phase-plane thinking, stability, limit cycles, and the Hopf bifurcation, at which a quiescent system becomes rhythmic.
 - Module 5 applies the framework to locomotion: the simplest walking model and the spring-mass runner reproduce gait as a limit cycle built from a pendulum and a spring.
 - Modules 6 through 9 add control: state-space and feedback, coupled oscillators and CPGs, sensorimotor feedback for balance, and optimal control.
-- Module 10 combines the earlier modules in a single pendulum-based analysis of feedforward-only, feedback-only and hybrid control inspired by Ryu and Kuo 2021.
+- Module 10 integrates the knowledge into a single pendulum-based analysis of feedforward-only, feedback-only and hybrid control inspired by Ryu and Kuo 2021.
 
 ## How each module works
 

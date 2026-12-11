@@ -20,7 +20,7 @@ S = daleyStyle();
 %% Step 0: parameters
 % Do: run as is first. Then try alpha from 0.25 to 0.5 and gamma from 0.04 to 0.12,
 % rerunning Steps 0 to 3 each time.
-% Look for: at gamma = 0.08, which spoke angles alpha keep rolling and which stall? How does the slope change that?
+% Look for: at gamma = 0.08, for which spoke angles alpha does the wheel keep rolling, and for which does it stall? How does the slope change that?
 g=9.81; L=1;                 % gravity, spoke length
 alpha=0.40;                  % half-angle between spokes (rad)
 gamma=0.08;                  % ramp slope (rad)
@@ -56,7 +56,7 @@ end
 
 %% Step 2: the return map, omega(n+1) against omega(n), and the gait cycle
 % Do: run; nothing to fill in.
-% Look for: where does the return map cross the identity line? Does each step move the speed toward that point?
+% Look for: where does the return map cross the identity line? Does the speed approach that point with each step?
 % The return map samples the speed once per step, just after each collision (a Poincare
 % section). A fixed point omega* satisfies omega(n+1) = omega(n): it sits on the identity line.
 wPrev=[omega0; omegas(1:end-1)];       % speed entering each step (the first one is omega0)

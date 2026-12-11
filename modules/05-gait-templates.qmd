@@ -101,7 +101,7 @@ Gravity on the slope replaces the energy lost in the collision, so the step-to-s
 Step 0, parameters.
 
 - Do: run as is first. Then try `alpha` from 0.25 to 0.5 and `gamma` from 0.04 to 0.12, rerunning Steps 0 to 3 each time.
-- Look for: at `gamma = 0.08`, which spoke angles `alpha` keep rolling and which stall? How does the slope change that?
+- Look for: at `gamma = 0.08`, for which spoke angles `alpha` does the wheel keep rolling, and for which does it stall? How does the slope change that?
 :::
 
 ::: {.step}
@@ -115,7 +115,7 @@ Step 1, iterate the continuous roll and the collision map.
 Step 2, the return map, $\omega_{n+1}$ against $\omega_n$, and the gait cycle.
 
 - Do: run; nothing to fill in.
-- Look for: where does the return map cross the identity line? Does each step move the speed toward that point?
+- Look for: where does the return map cross the identity line? Does the speed approach that point with each step?
 :::
 
 ![Example output of Step 2 with the starting parameters.](../figures/05/w05b_rimless_wheel_fig1.png){fig-alt="Three panels. Left: the speed after each collision falls from about 1.47 rad/s at step 1 and levels off near 1.07 rad/s by about step 10. Middle: the return map, speed after step n+1 against speed after step n, is a line of points that meets the dotted identity line near 1.07 rad/s. Right: the phase portrait of angular speed against stance angle shows successive steps spiraling in to one closed loop, the limit cycle."}
@@ -187,7 +187,7 @@ Step 1, run the hybrid simulation.
 Step 2, the two states over time (height and vertical velocity).
 
 - Do: run; nothing to fill in.
-- Look for: in the shaded stance phases ($z < L_0$), what does the velocity do?
+- Look for: in the shaded stance phases ($z < L_0$), how does the velocity change?
 :::
 
 ![Example output of Step 2 with the starting parameters.](../figures/05/w05a_slip_hopper_fig1.png){fig-alt="Two panels against time over six hops. Top: height starts at 1.20 m, falls to about 0.95 m in each short shaded stance phase below the leg rest length of 1.0 m, and returns to 1.20 m at every apex. Bottom: vertical velocity falls linearly to -2 m/s during each flight, reverses to +2 m/s within each stance phase, and repeats identically."}
@@ -205,7 +205,7 @@ Step 3, the phase portrait.
 Step 4, check periodicity.
 
 - Do: change the drop height `z0` in Step 0 (for example 1.05 or 1.50), rerun Steps 0 to 4, and confirm from the printed apex heights that each height repeats.
-- Look for: does the hopper keep the new apex height, or drift back toward 1.20 m?
+- Look for: does the hopper repeat the new apex height, or does the apex height return toward 1.20 m?
 :::
 
 ### Check your work

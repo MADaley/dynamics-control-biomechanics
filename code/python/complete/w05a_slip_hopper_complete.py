@@ -103,7 +103,7 @@ print("Stance lasts %.4f s; one hop (touchdown to touchdown) lasts %.4f s"
 
 # %% Step 2: the two states over time (height and vertical velocity)
 # Do: run; nothing to fill in.
-# Look for: in the shaded stance phases (z < L0), what does the velocity do?
+# Look for: in the shaded stance phases (z < L0), how does the velocity change?
 fig, (a1, a2) = plt.subplots(2, 1, num="SLIP hopper states over time", sharex=True)
 yl = np.array([Z.min(), Z.max()]) + np.array([-1, 1]) * 0.05 * (Z.max() - Z.min())   # height axis limits, 5 percent margins
 for t_td, t_lo in tStance:                # shade each stance phase (foot on the ground, z < L0)
@@ -137,7 +137,7 @@ ax.set_title("Phase portrait: the closed loop is a periodic orbit")
 # %% Step 4: check periodicity (apex heights should repeat)
 # Do: change the drop height z0 in Step 0 (for example 1.05 or 1.50), rerun Steps 0 to 4,
 # and confirm from the printed apex heights that each height repeats.
-# Look for: does the hopper keep the new apex height, or drift back toward 1.20 m?
+# Look for: does the hopper repeat the new apex height, or does the apex height return toward 1.20 m?
 # Each apex is the last sample before dz/dt turns negative. In flight z + zd^2/(2g) is
 # constant, so it gives the exact top of the hop from that sample.
 iA = np.nonzero((ZD[:-1] >= 0) & (ZD[1:] < 0))[0]      # velocity crosses zero going down
