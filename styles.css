@@ -25,5 +25,37 @@ details.faq[open] > summary { margin-bottom: 0.6rem; }
 /* Sidebar entries for modules still in preparation carry no link. */
 .sidebar-item-text:not(a) { opacity: 0.85; }
 
-/* Wide tables scroll inside their own box on small screens. */
-main table { display: block; overflow-x: auto; }
+/* Long unbroken strings (file names, web addresses, DOIs) wrap only when they cannot fit on a line. */
+main, main a, main code { overflow-wrap: break-word; }
+/* Inside a table nothing is split to make a column narrower: a table that does not fit is stacked
+   (below), and in the stacked form a long file name may wrap again. The selectors name the class
+   .table so that they outrank the theme rule .table a { word-break: break-word }. */
+main table td, main table th, main .table a, main .table code { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+main table.stacked td, main .table.stacked a, main .table.stacked code { overflow-wrap: break-word; }
+/* responsive-tables.html puts each table in this box, so a table that is still too wide scrolls alone. */
+.table-scroll { overflow-x: auto; max-width: 100%; }
+
+/* Course map: a narrow module-number column, then the topic as a title with the goal below it. */
+.course-map th:first-child, .course-map td:first-child { width: 1%; white-space: nowrap; text-align: center; }
+.course-map td strong { display: inline-block; margin-bottom: 0.15rem; }
+/* The theme sets links to normal weight; a link inside bold text stays bold. */
+main strong a { font-weight: inherit; }
+
+/* A table that does not fit its space (class "stacked", set by responsive-tables.html) is shown one
+   row at a time: the first cell is the title of the row and each later cell starts with its column
+   heading (data-label). The script also sets the table roles, which a block layout would remove. */
+main table.stacked { display: block; border: 0; }
+main table.stacked thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+main table.stacked tbody, main table.stacked tr, main table.stacked td { display: block; width: auto; }
+main table.stacked tr { padding: 0.6rem 0.75rem; border-top: 1px solid rgba(128, 128, 128, 0.5); }
+main table.stacked tbody tr:last-child { border-bottom: 1px solid rgba(128, 128, 128, 0.5); }
+main table.stacked td { border: 0; padding: 0.12rem 0; text-align: left; box-shadow: none; background: transparent; }
+main table.stacked td.row-title { font-weight: 700; padding-bottom: 0.25rem; }
+main table.stacked td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; }
+main table.stacked td.row-title[data-label]::before { content: attr(data-label) " "; font-weight: 700; }
+main table.stacked td.several-lines[data-label]::before { content: attr(data-label); display: block; }
+main table.stacked.table-striped > tbody > tr:nth-of-type(odd) { background: rgba(128, 128, 128, 0.1); }
+main table.stacked caption { display: block; }
+
+/* A display equation wider than the screen scrolls inside its own line. */
+mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; }

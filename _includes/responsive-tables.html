@@ -1,0 +1,52 @@
+<script>
+// Tables on narrow screens. Each table in the page text is put in a box that scrolls sideways
+// alone. A table that does not fit its box, or whose columns would be narrower than MIN_COLUMN,
+// gets the class "stacked": styles.css then shows it one row at a time, with each cell labeled
+// by its column heading. The table roles are set explicitly because a table laid out as blocks
+// otherwise loses them for screen readers.
+document.addEventListener("DOMContentLoaded", function () {
+  var MIN_COLUMN = 150;   // pixels per column below which a table of three or more columns is stacked
+  document.querySelectorAll("main table").forEach(function (table) {
+    var box = document.createElement("div");
+    box.className = "table-scroll";
+    table.parentNode.insertBefore(box, table);
+    box.appendChild(table);
+
+    var heads = Array.prototype.map.call(table.querySelectorAll("thead th"), function (th) {
+      return th.textContent.trim();
+    });
+    if (heads.length < 2) return;
+    table.setAttribute("role", "table");
+    table.querySelectorAll("thead, tbody").forEach(function (g) { g.setAttribute("role", "rowgroup"); });
+    table.querySelectorAll("tr").forEach(function (tr) { tr.setAttribute("role", "row"); });
+    table.querySelectorAll("th").forEach(function (th) { th.setAttribute("role", "columnheader"); });
+    table.querySelectorAll("tbody tr").forEach(function (tr) {
+      Array.prototype.forEach.call(tr.children, function (td, i) {
+        td.setAttribute("role", "cell");
+        if (i === 0) {
+          td.classList.add("row-title");
+          // A title that starts with a number ("1", "14") needs its column heading to make sense.
+          if (/^[0-9]/.test(td.textContent.trim())) td.setAttribute("data-label", heads[0]);
+        } else if (heads[i]) {
+          td.setAttribute("data-label", heads[i]);
+          if (td.querySelector("br")) td.classList.add("several-lines");
+        }
+      });
+    });
+
+    var lastWidth = -1;
+    function fit(force) {
+      if (!force && box.clientWidth === lastWidth) return;   // a change of height alone needs no new layout
+      lastWidth = box.clientWidth;
+      table.classList.remove("stacked");
+      var narrow = heads.length >= 3 && box.clientWidth / heads.length < MIN_COLUMN;
+      if (narrow || table.offsetWidth > box.clientWidth + 1) table.classList.add("stacked");
+    }
+    fit(true);
+    if (window.ResizeObserver) new ResizeObserver(function () { fit(false); }).observe(box);
+    else window.addEventListener("resize", function () { fit(false); });
+    window.addEventListener("load", function () { fit(true); });   // widths change when the web font arrives
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(true); });
+  });
+});
+</script>

@@ -80,3 +80,4 @@ format:
     anchor-sections: true
     smooth-scroll: false
     include-before-body: _includes/skip-link.html
+    include-after-body: _includes/responsive-tables.html
