@@ -1,6 +1,6 @@
 ---
 title: "Discussion leaders' guide"
-description: "Model answers to the discussion questions of all ten modules, in the order of the module pages."
+description: "Model answers to the discussion questions, in the order of the module pages."
 toc-depth: 2
 ---
 
