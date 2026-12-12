@@ -41,9 +41,9 @@ Chapter 3, below, provides a demonstration central to Step 1.
 {{< video https://www.youtube.com/watch?v=kYB8IZa5AuE title="Linear transformations and matrices, Chapter 3 of Essence of Linear Algebra by 3Blue1Brown" >}}
 
 ::: {.discuss}
-A 2x2 matrix is fully described by where it sends the two basis vectors.
+A 2x2 matrix is fully described by the vectors to which it maps the two basis vectors.
 
-- Where does the matrix $\begin{bmatrix} 2 & 1 \\ 0 & 1 \end{bmatrix}$ send each basis vector?
+- To which vectors does the matrix $\begin{bmatrix} 2 & 1 \\ 0 & 1 \end{bmatrix}$ map the two basis vectors?
 - What shape does the unit square become under this matrix? Check your prediction in Step 1.
 :::
 
@@ -126,7 +126,7 @@ Components needed to reach 95 percent of the variance: 2 (cumulative 0.99)
 The larger inertia eigenvalue is about 15 times the smaller one. The complete code is on the [answer-key page](../answer-keys.qmd#module-1).
 
 ::: {.discuss}
-- When a text says the state evolves along the dominant eigenmode, what does that mean physically?
+- If recorded EMG also reached 95 percent of the variance with two components, would that show that the nervous system uses two control signals?
 
 Look ahead: the eigenvalues of a system matrix $A$ will set the stability of every state-space model in the course.
 :::

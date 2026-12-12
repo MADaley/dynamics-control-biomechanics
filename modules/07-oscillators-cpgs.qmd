@@ -135,9 +135,9 @@ Step 2: A single two-neuron Matsuoka oscillator (states over time).
 ![Example output of Step 2.](../figures/07/w07a_cpg_matsuoka_fig2.png){fig-alt="Two panels against time from 0 to 40. Top: the outputs of the two neurons alternate; each rises to about 0.5 while the other is at zero, with a period of about 9. Bottom: the motor output, the difference of the two neuron outputs, oscillates between about -0.5 and 0.5 with the same period."}
 
 ::: {.discuss}
-- Which parameter sets the period?
-- Which parameter sets the amplitude?
-- When does the rhythm stop?
+- Why does halving both time constants halve the period and leave the amplitude unchanged?
+- Why does doubling the tonic drive double the amplitude and leave the period unchanged?
+- Why does the rhythm stop when the mutual inhibition is raised to `a = 3.5`?
 :::
 
 ::: {.step}

@@ -138,7 +138,8 @@ At $\mu = 0$ the amplitude equation is $\dot{r} = -r^3$, which decays as a power
 
 A limit cycle is a rhythm you cannot knock off course.
 
-- How does that idea underlie both CPGs (Module 7) and stable gait (Module 5)?
+- After a brief push, which returns to its earlier amplitude: the limit cycle of Step 3 or the undamped pendulum of Module 3?
+- Why is that property useful for a rhythm that drives locomotion?
 :::
 
 ## Frequently asked questions

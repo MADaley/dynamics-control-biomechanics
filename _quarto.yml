@@ -5,6 +5,7 @@ project:
     - index.qmd
     - about.qmd
     - answer-keys.qmd
+    - leaders-guide.qmd
     - "modules/*.qmd"
   resources:
     - "code/**"
@@ -28,6 +29,8 @@ website:
         href: index.qmd
       - text: "Answer keys"
         href: answer-keys.qmd
+      - text: "Leaders' guide"
+        href: leaders-guide.qmd
       - text: "About"
         href: about.qmd
   sidebar:
@@ -60,6 +63,8 @@ website:
             href: modules/10-capstone.qmd
       - text: "Answer keys"
         href: answer-keys.qmd
+      - text: "Discussion leaders' guide"
+        href: leaders-guide.qmd
       - text: "About and license"
         href: about.qmd
   page-footer:

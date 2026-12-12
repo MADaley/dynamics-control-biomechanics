@@ -1,0 +1,365 @@
+---
+title: "Discussion leaders' guide"
+description: "Model answers to the discussion questions of all ten modules, in the order of the module pages."
+toc-depth: 2
+---
+
+Numbers are the output of the code templates with their starting parameters. Statements about mechanics and mathematics are exact for the models used; statements about the nervous system are hypotheses that the models motivate.
+
+In a study group, let pairs answer in their own words before the leader offers the model answer. For self-study, write your answer before you read the one given here.
+
+## Module 1: Linear Algebra Essentials
+
+[Module 1 page](modules/01-linear-algebra.qmd)
+
+**To which vectors does the matrix $\begin{bmatrix} 2 & 1 \\ 0 & 1 \end{bmatrix}$ map the two basis vectors?**
+
+To its columns: $(1, 0)$ maps to $(2, 0)$ and $(0, 1)$ maps to $(1, 1)$.
+
+**What shape does the unit square become under this matrix? Check your prediction in Step 1.**
+
+A parallelogram with corners $(0, 0)$, $(2, 0)$, $(3, 1)$ and $(1, 1)$. Its two edges from the origin are the two columns of the matrix.
+
+**For a shear, which vectors stay on their own span?**
+
+Only the vectors along the shear direction. For $\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$ these are the vectors on the x axis, with eigenvalue 1. Every other vector is tilted.
+
+**Does a rotation of the plane by 90 degrees have a real eigenvector?**
+
+No. Every vector changes direction, and the eigenvalues are $\pm i$. Complex eigenvalues indicate rotation, and Module 3 relates them to oscillation.
+
+**What motion of the arm does each eigenvector correspond to?**
+
+Each eigenvector is a combination of shoulder and elbow rotation. The eigenvector with the smaller eigenvalue, $(0.24, -0.97)$ in (shoulder, elbow) coordinates, is mainly elbow rotation with a small opposite shoulder rotation, so mainly the forearm moves. The eigenvector with the larger eigenvalue, $(-0.97, -0.24)$, is mainly shoulder rotation: the whole arm rotates about the shoulder.
+
+**What does each eigenvalue mean physically?**
+
+It is the inertia of the arm for motion along its eigenvector, in $\mathrm{kg\,m^2}$: the torque required per unit of angular acceleration in that direction. Here the values are 0.0282 and 0.4218, so acceleration along the second direction requires about 15 times the torque.
+
+**If recorded EMG also reached 95 percent of the variance with two components, would that show that the nervous system uses two control signals?**
+
+No. In the template two components are sufficient because the data were built from two synergies. In recorded data, the mechanics of the limb and the constraints of the task can also produce a small number of components. The count gives the dimension of the data; the origin of that dimension needs further evidence (see the frequently asked questions of Modules 1 and 8).
+
+## Module 2: Differential Equations and Numerical Integration
+
+[Module 2 page](modules/02-differential-equations.qmd)
+
+**Why is the angle alone not enough to predict the pendulum's next motion?**
+
+The same angle occurs with different angular velocities, and the motion that follows differs in each case. The equation of motion gives the angular acceleration, so the angle and the angular velocity together determine the future.
+
+**Why is a second-order equation rewritten as two first-order equations before Euler's method is applied?**
+
+Euler's method advances each state by its rate of change multiplied by the time step, so it needs a rate for every state. A second-order equation gives the acceleration. With velocity added as a second state, the rate of the position is the velocity and the rate of the velocity is the acceleration.
+
+**In the phase-space picture of the pendulum, what does one point represent?**
+
+One state of the pendulum: one angle together with one angular velocity.
+
+**What does the arrow drawn at that point represent?**
+
+The rate of change of the state at that point: its horizontal component is the angular velocity and its vertical component is the angular acceleration.
+
+**Why can two trajectories in this picture never cross?**
+
+Each point has one arrow, because the rate of change depends only on the state. Two trajectories that crossed would need two different arrows at the crossing point.
+
+**When you reduce the relative tolerance in Step 3, why does the number of adaptive steps increase?**
+
+The solver estimates the error of each step and shortens the step until the estimate is below the tolerance. A smaller tolerance requires shorter steps, and the same 2 s then needs more of them.
+
+**How does `h_max` follow from the eigenvalues printed in Step 0?**
+
+From $h_{\max} = -2\,\mathrm{Re}(\lambda)/|\lambda|^2$. For $\lambda = -2 \pm 9.80i$, $-2\,\mathrm{Re}(\lambda) = 4$ and $|\lambda|^2 = 100$, so $h_{\max} = 0.040\ \mathrm{s}$. At that step $|1 + h\lambda| = 1$, and the amplitude neither decays nor grows, as in the third panel of Step 5.
+
+**Why does that eigenvalue require a small Forward Euler step?**
+
+The limit $-2\,\mathrm{Re}(\lambda)/|\lambda|^2$ applies to every eigenvalue, and the smallest value sets the step. A real eigenvalue of $-1000\ \mathrm{s^{-1}}$ gives a limit of 0.002 s. That mode decays within a few milliseconds and contributes little to the motion, yet it limits the step for the whole simulation.
+
+**For which uses would you still choose a fixed step?**
+
+When the simulation must run in step with a clock: a model connected to hardware or to a controller with a fixed sample rate needs each step to cover the same time and to take a predictable amount of computation. A fixed step also returns samples at equal intervals, which simplifies comparison and filtering. With the starting parameters the adaptive solver needed 32 steps in MATLAB and 27 in Python, against 400 fixed steps.
+
+## Module 3: Dynamical Systems I
+
+[Module 3 page](modules/03-phase-plane.qmd)
+
+**Which eigenvalue belongs to each direction?**
+
+Trajectories approach along the eigenvector of the negative eigenvalue and leave along the eigenvector of the positive one. At the inverted pendulum the two values are $-3.13$ and $3.13\ \mathrm{s^{-1}}$, and near the saddle the separatrix lies along these two directions.
+
+**What do the real part and the imaginary part of a complex eigenvalue pair each determine about the trajectories?**
+
+The real part is the rate at which the amplitude decays (negative) or grows (positive). The imaginary part is the angular frequency of the rotation around the fixed point. For the damped hanging pendulum, $-0.25 \pm 3.12i$ gives a slow decay with an oscillation of about 3.1 rad/s.
+
+**For which types of fixed point does the linearization give the correct type for the nonlinear system?**
+
+For saddles, nodes and spirals, in which every eigenvalue has a nonzero real part. When the real part is zero, as at a center, the nonlinear terms determine the type. The undamped hanging pendulum is a true center because its energy is conserved.
+
+**Which motions does the separatrix divide?**
+
+Swinging back and forth, inside the separatrix, and rotation over the top, outside it.
+
+**How do the stable spiral at `bD = 0.5` and the stable node at `bD = 7` correspond to the under-damped and over-damped cases of Module 2?**
+
+They are the same two cases. The spiral has a complex pair of eigenvalues, so the motion oscillates as it decays (under-damped). The node has two negative real eigenvalues, so the pendulum returns with no oscillation (over-damped). The boundary is $b = 2\sqrt{g/L} = 6.26\ \mathrm{s^{-1}}$.
+
+**At `bD = 7` the two eigenvalues differ in size. Which one determines how fast the pendulum finally comes to rest?**
+
+The one closer to zero, $-1.94\ \mathrm{s^{-1}}$. The part of the motion associated with $-5.06\ \mathrm{s^{-1}}$ decays about 2.6 times faster, so the late motion follows the slower eigenvalue and its eigenvector. Texts call this the dominant mode.
+
+**How would a constant torque (a muscle bias) shift the fixed points?**
+
+A fixed point is an angle at which the gravity torque balances the applied torque: $\sin\theta = uL/g$ for a torque $u$ per unit inertia. The hanging position moves up to $\arcsin(uL/g)$ and the inverted position moves down by the same angle, so the two fixed points approach each other.
+
+**What motion results when that torque exceeds the largest torque that gravity can produce?**
+
+The two fixed points meet at the horizontal position when $u = g/L$ and then no longer exist. No angle balances the torque, and the pendulum rotates continuously in the direction of the torque.
+
+**How would a spring-like torque toward the upright position (a spring-loaded muscle) change the stability of the inverted position?**
+
+The spring adds a restoring term to the Jacobian at the inverted position, which changes $g/L$ to $g/L - k$ for a stiffness $k$ per unit inertia. When $k > g/L$ the inverted position is no longer a saddle: it is a center with no damping and a stable spiral or node with damping. A torque proportional to angle is position feedback, the subject of Module 6.
+
+## Module 4: Dynamical Systems II
+
+[Module 4 page](modules/04-limit-cycles-hopf.qmd)
+
+**In the van der Pol equation, for which values of $x$ does the damping term add energy?**
+
+For $|x| < 1$, where the coefficient $-\mu(1 - x^2)$ of the velocity is negative.
+
+**For which values of $x$ does it remove energy?**
+
+For $|x| > 1$. Small oscillations therefore grow and large ones shrink, and the two effects balance on the limit cycle, whose amplitude in $x$ is close to 2.
+
+**At a Hopf bifurcation, how do the eigenvalues of the fixed point move in the complex plane?**
+
+A complex-conjugate pair crosses the imaginary axis from the left half to the right half. In the normal form the eigenvalues are $\mu \pm i\omega$: the real part changes sign at $\mu = 0$ and the imaginary part stays at $\omega$.
+
+**Which features of a train of neural spikes does the velocity trace reproduce?**
+
+Brief events of large amplitude, separated by long intervals of slow change, that repeat at a regular interval with the same form each time. It differs from a spike train in that successive events alternate in sign.
+
+**What does the Hopf bifurcation suggest about how a quiescent neural circuit could switch on a rhythm?**
+
+A gradual change in one parameter, such as a tonic drive or the excitability of the circuit, could change a resting state into a rhythmic one at a threshold, with no rhythmic input. In the supercritical case the amplitude grows continuously from zero as $\sqrt{\mu}$ and the frequency is set by the circuit.
+
+**After a brief push, which returns to its earlier amplitude: the limit cycle of Step 3 or the undamped pendulum of Module 3?**
+
+The limit cycle. In Steps 3 and 4, trajectories started inside and outside end on the same circle. The undamped pendulum keeps the amplitude that it has after the push, because each of its closed orbits has its own energy.
+
+**Why is that property useful for a rhythm that drives locomotion?**
+
+The amplitude and the frequency of the rhythm recover after a perturbation with no corrective command. Module 5 uses this property for the stride of a passive walker and Module 7 for a central pattern generator.
+
+## Module 5: Biomechanical Templates
+
+[Module 5 page](modules/05-gait-templates.qmd)
+
+**In this model, at which point of the stride is mechanical energy lost?**
+
+At heel strike, when the leading leg collides with the ground and the velocity of the center of mass is redirected from one pendular arc to the next.
+
+**What replaces that energy?**
+
+A push-off impulse along the trailing leg just before heel strike, or a hip torque on the stance leg. To sustain the same gait, push-off needs one quarter of the mechanical work that the hip torque needs (Kuo 2002).
+
+**Which combinations of spoke number and slope stop the wheel from settling into steady rolling?**
+
+Few spokes combined with a shallow slope. Fewer spokes give a larger collision loss per step, and a shallower slope gives less energy from gravity per step. With the template's wheel, steady rolling requires a half-angle between spokes of at most 0.33 rad on a slope of 0.04 rad, 0.41 rad on 0.08 rad and 0.47 rad on 0.12 rad.
+
+**Which feature of the vertical ground reaction force in walking can a stiff inverted pendulum not reproduce?**
+
+Its M shape: two peaks separated by a minimum near midstance.
+
+**Which two features of the bipedal spring-mass model reproduce it?**
+
+Compliant legs and a double-support phase in which both legs are on the ground (Geyer et al. 2006).
+
+**What is that condition at touchdown?**
+
+The mass is moving down and its height falls to the rest length of the leg. From that instant the spring is compressed and the stance equation applies.
+
+**What is that condition at liftoff?**
+
+The mass is moving up and its height returns to the rest length of the leg, at which the spring force is zero. The flight equation then applies.
+
+**What does that slope indicate about a small error in speed?**
+
+Each step multiplies an error in $\omega^2$ by $\cos^2 2\alpha$, which is 0.485 with the starting parameters. The error is roughly halved at each step, so the speed converges to the fixed point. Any slope below 1 gives convergence.
+
+**Why is a larger fraction of the wheel's energy lost at each collision when the step is longer?**
+
+A longer step is a larger angle $2\alpha$ between spokes, and the collision changes the direction of the velocity by that angle. Only the component $\cos 2\alpha$ of the speed remains, so the fraction of kinetic energy lost is $1 - \cos^2 2\alpha$: 0.23 at $\alpha = 0.25$, 0.52 at 0.40 and 0.71 at 0.50.
+
+**Why does the wheel return to one speed after a disturbance while the hopper repeats any apex height?**
+
+The wheel loses a fixed fraction of its energy at each collision and gains a fixed amount from the slope at each step, and only one speed balances the two. The hopper conserves energy, so every drop height is a periodic orbit of its own, and no process returns the hopper to an earlier height after a disturbance.
+
+**What makes a passive gait self-stable?**
+
+An energy loss that increases with speed, together with an energy source. A walker that moves too fast loses more than it gains at each step, and one that moves too slowly gains more than it loses. The slope of the return map is then below 1, with no sensing and no control.
+
+**What is left for a controller to do?**
+
+Supply the energy on level ground, set the speed and the direction, and respond to disturbances that the passive mechanics do not correct, including motion in directions that are passively unstable. How the nervous system divides these tasks between mechanics and control is the question of Modules 6 through 10.
+
+**Why does the walker fall when the desired step is too long?**
+
+The expected cause is the collision loss. A longer step increases the angle between the legs at heel strike, and the fraction of energy lost at the collision increases with that angle, as for the rimless wheel. When push-off and hip torque no longer replace the loss, the stance leg does not pass the vertical. In the linked code the walker falls within 12 steps for desired step lengths of 0.80 or more.
+
+**What does the planar model have that the vertical hopper lacks?**
+
+A forward speed and a leg angle at touchdown. The energy is divided between forward and vertical motion, and the leg angle determines how each stance redistributes it. With a suitable leg angle and stiffness an error in apex height decreases from stride to stride while the total energy stays fixed.
+
+**What errors do you expect at the next two strides?**
+
+$-0.6$ cm and then $+0.36$ cm. Each stride multiplies the error by $\lambda = -0.6$, so the error alternates in sign and decays.
+
+## Module 6: State-Space Representation and Feedback Control
+
+[Module 6 page](modules/06-state-space-feedback.qmd)
+
+**How can one input change both states?**
+
+The torque changes the angular velocity directly, and the angular velocity changes the angle. In the controllability matrix $[B,\ AB]$, $B$ is the direct effect of the input and $AB$ is its effect after it has passed once through the dynamics. The two columns are independent, so the rank is 2.
+
+**If the weight on the angle error in $Q$ is made 100 times larger, how do you expect the settling time and the torque to change? Check your prediction in Step 3.**
+
+The pendulum returns sooner and the torque is larger. From $Q = \mathrm{diag}(1, 1)$ to $\mathrm{diag}(100, 1)$ the 2 percent settling time falls from 1.90 to 1.35 s and the peak torque rises from 5.90 to 7.15 N m.
+
+**With the joint stiffness of the template, why does a velocity sensor alone make the angle observable?**
+
+The stiffness torque $-k\theta$ changes the angular velocity, so a record of the velocity over time contains information about the angle. With `kstiff = 0` the angle has no effect on the velocity, the observability matrix has rank 1, and the angle is known only up to an unknown constant.
+
+**Which of the three sensor sets is closest to the signals that these receptors provide?**
+
+Angle and velocity together. Spindle signals depend on muscle length and its rate of change, which are related to joint angle and angular velocity through the geometry of the muscle. Tendon organs add a force signal that the template does not include.
+
+**What would limit how aggressive a muscle-driven controller can be?**
+
+Several factors are plausible. Muscle force is limited and develops with a delay. Large torques have a metabolic cost. A high gain multiplies sensor noise in the command (Module 10). Feedback is delayed, and a delay lowers the gain at which the loop remains stable (Module 8).
+
+**How do the assumptions of LQR (the full state, measured at once and free of noise; linear dynamics; a fixed quadratic cost) compare with what a nervous system has?**
+
+- The nervous system senses part of the state, with noise and with delays of tens to hundreds of milliseconds, so the state must be estimated (Kuo 1995).
+- Limb dynamics are nonlinear, and gains computed at one posture do not apply at all postures.
+- The modeler chooses the cost. Which quantity the nervous system minimizes is a hypothesis, examined in Module 9.
+- LQR also assumes unlimited, immediate torque and one fixed gain. Muscles have force limits and activation dynamics.
+
+## Module 7: Coupled Oscillators and Central Pattern Generators
+
+[Module 7 page](modules/07-oscillators-cpgs.qmd)
+
+**What evidence shows that a spinal circuit can produce a locomotor rhythm with no rhythmic input?**
+
+Fictive locomotion. An isolated spinal cord, for example of the lamprey, produces a coordinated, alternating motor rhythm under constant electrical or chemical stimulation, with no movement and no movement-related sensory feedback (reviewed by Ijspeert 2008).
+
+**Why does halving both time constants halve the period and leave the amplitude unchanged?**
+
+The time constants appear only as multipliers of the time derivatives. Halving both is the same as running the same solution at twice the speed, so the values that the states reach are unchanged. The period falls from 8.92 to 4.46 and the peak-to-peak output stays at 0.96.
+
+**Why does doubling the tonic drive double the amplitude and leave the period unchanged?**
+
+Every term of the equations scales in proportion when $u$, $f$, $y$ and $c$ are multiplied by the same positive factor, including the rectification $\max(0, u)$. Doubling $c$ therefore doubles the whole solution with no change in timing. The output rises from 0.96 to 1.92 at a period of 8.92.
+
+**Why does the rhythm stop when the mutual inhibition is raised to `a = 3.5`?**
+
+With one neuron active alone, its output settles at $c/(1 + b) = 0.286$. The inhibition that it applies to its partner is $a \times 0.286 = 1.0$, equal to the tonic drive $c$, so the input to the partner never rises above zero. Fatigue of the active neuron then cannot reduce the inhibition enough for the partner to become active. The rhythm requires $a < 1 + b$.
+
+**What explains the phase difference at each coupling weight, including the weight that stops the rhythm?**
+
+- At $w_c = 0$ the legs are uncoupled and keep their starting offset, 2.6 degrees.
+- At $w_c = 0.25$ and $0.5$ each neuron inhibits the matching neuron of the other leg. While neuron 1 of leg A is active, neuron 1 of leg B is suppressed and neuron 2 of leg B is active, so the two motor outputs settle 180 degrees apart.
+- At $w_c = 1.0$ the total inhibition on each neuron is too large for the fatigue to reverse, and the network settles in a fixed state with one neuron active in each leg.
+
+**How does a CPG differ from the feedback controller of Module 6?**
+
+A CPG produces a rhythmic output from a constant input through its own dynamics, with no sensory signal. The LQR controller maps a measured state error to a command, so its output is zero at the target and is rhythmic only if the reference is rhythmic.
+
+**What is the role of sensory feedback in Ijspeert's framework?**
+
+Feedback adjusts the timing and amplitude of the rhythm, resets its phase after a perturbation, and entrains the oscillator to the movement of the body (Ijspeert 2008).
+
+**When would you choose the amplitude-controlled phase oscillator over Matsuoka?**
+
+When frequency, amplitude and phase difference must each be set by one parameter and changed smoothly during the movement, as in a robot controller. The Matsuoka oscillator suits questions about neural mechanism, since its parameters are mutual inhibition and adaptation.
+
+## Module 8: Sensorimotor Feedback Control of Balance
+
+[Module 8 page](modules/08-balance-feedback.qmd)
+
+**To which part of the muscle response do you expect each of the three CoM signals to contribute most, the first burst or the later activity? Check your prediction in Step 2.**
+
+Acceleration contributes most to the first burst, and velocity and position to the later activity (Welch and Ting 2008). With the template's starting gains the burst follows the delayed acceleration term, with a peak of 3.04 at 0.25 s, and the velocity and position terms are small.
+
+**Why does the muscle response begin some time after the perturbation?**
+
+The response requires sensory transduction, conduction to the central nervous system, central processing, conduction back to the muscle and muscle activation, and each stage takes time. The template represents the total as one delay of 0.10 s.
+
+**What would real EMG need to show before those components can be called neural synergies?**
+
+In the template two components account for the variance (0.78 and 0.22) because the data were built from two synergies. In recorded EMG, limb mechanics and task constraints can also produce few components. Evidence for a neural origin would include the same muscle groupings across tasks and perturbation directions whose mechanical requirements differ (Ting and Macpherson 2005; Ting and McKay 2007).
+
+**How does that compare with the CPG of Module 7 and the LQR of Module 6?**
+
+Like LQR, it is feedback: the command depends on a measured error. It differs from LQR in using one task-level variable, the CoM, with three gains and a delay, where LQR uses the full state with gains computed from a cost. The CPG is feedforward and rhythmic, and the balance response is reactive and transient.
+
+**Why can a delayed corrective response increase the motion that it was meant to reduce?**
+
+The response is computed from the state at an earlier time. When the delay is a large fraction of the period of the motion, the correction arrives after the motion has reversed and then acts in the direction of the motion. In an inverted-pendulum model of standing (70 kg, CoM height 0.9 m) with delayed position and velocity feedback, the loop becomes unstable at a delay of 182 ms for gains of $1.5\,mgh$ and $0.30\,mgh\ \mathrm{s}$. A position gain of $2.0\,mgh$ lowers that limit to 137 ms, and halving the velocity gain lowers it to 98 ms.
+
+## Module 9: Optimal Control and the Cost of Movement
+
+[Module 9 page](modules/09-optimal-control.qmd)
+
+**For a movement that you study, what would the decision variables, the cost and the constraints be?**
+
+The answer depends on the movement. Check each proposal against three definitions: the decision variables are the quantities that the optimizer may change (for example forces or muscle activations at a set of times, and the duration); the cost is one number to minimize (effort, time, energy or error); the constraints are conditions that every solution must satisfy (the equations of motion, the start and end states, and limits on force).
+
+**What does a choice of cost (effort, time, accuracy) assume about what the nervous system minimizes?**
+
+Each cost is a hypothesis about the animal, and each predicts a different movement. An effort cost predicts gradual force profiles, a time cost predicts forces at their limits, and an accuracy cost predicts corrections only of errors that affect the task (Todorov and Jordan 2002). A cost that predicts measured behavior supports the hypothesis; it does not show how neurons compute the movement.
+
+**For the walking model of Kuo (2002), what are the decision variables, the cost and the constraints?**
+
+One formulation: the decision variables are the push-off impulse and the hip torque, which together set the speed and the step length. The cost is the mechanical work per step, as a proxy for metabolic energy. The constraints are the equations of motion, including the heel-strike collision, and a periodic gait at the required speed.
+
+**Why does each cost lead to its force profile?**
+
+- With time as the cost, the fastest solution uses the largest available acceleration and then the largest available braking, so every force node is at a limit. With the template's target and limit the minimum time is 0.896 s.
+- With effort as the cost, the sum of squared forces penalizes large forces, so the force is distributed over the whole 3 s as a gradual change from push to brake. Its peak is 0.605, about one eighth of the limit of 5, and no limit is active.
+
+The predicted command therefore depends on the cost and on which constraints are active.
+
+## Module 10: Capstone
+
+[Module 10 page](modules/10-capstone.qmd)
+
+**Which controller performs best under which conditions, and why?**
+
+- With an accurate model and no noise, the feedforward CPG tracks the rhythm (error 0.0005 rad), and sensor noise does not enter its command.
+- Under process noise the CPG has the largest error (0.0457 rad, against 0.0058 for the reflex and 0.0090 for the combination), because it receives no information about the disturbance.
+- Under sensor noise the reflex has the largest error (0.0172 rad) and the largest change in its command (0.289 N m), because its high gain multiplies the noise.
+- With changed mechanics the reflex has the smallest error in every case.
+- With both kinds of noise, the total cost of the gain sweep is lowest at an intermediate gain: 0.0196 at $L = 8$, against 0.0886 at $L = 0$ and 0.0258 at $L = 25$.
+
+**Which result of the two activities could explain why everyday walking combines feedforward and feedback control?**
+
+The gain sweep. Walking is subject to both external disturbances and sensor noise. Each pure controller has a large error under one of the two, and the total cost is lowest when a feedforward command is combined with feedback of moderate gain (Ryu and Kuo 2021).
+
+**What must a feedforward command do to remain accurate as a limb grows, fatigues or is injured?**
+
+It must be updated to the changed mechanics. In Step 3 the error of the CPG rose from 0.0005 rad to between 0.07 and 0.25 rad when one parameter of the plant changed, because its torque was computed from the nominal values. This suggests that a nervous system that uses feedforward commands needs a process that recalibrates them from sensory error, with feedback correcting the mismatch in the meantime.
+
+**Which paper or model in your own research area can you now read or build that you could not before?**
+
+There is no model answer. Ask each participant to name one equation or one figure of that paper and to state which module covers it.
+
+**Which assumption of the pendulum comparison would you change first to represent the system you study more accurately?**
+
+Candidates include the ideal torque source (replace it with muscles, Option B of the extensions), the single joint, the absence of a feedback delay, the idealized feedforward command (replace it with a neural oscillator) and the known, fixed target rhythm. Ask what each change would add to the comparison of feedforward and feedback control.
+
+## References
+
+{{< include _includes/readings-guide.md >}}

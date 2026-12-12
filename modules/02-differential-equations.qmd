@@ -136,7 +136,7 @@ Step 4: Compare the states over time (position and velocity).
 ![Example output of Step 4 in MATLAB with the starting parameters.](../figures/02/w02_integrators_fig1.png){fig-alt="Two panels against time from 0 to 2 seconds for damping ratio 0.20. Top: position starts at 1 m and oscillates with decaying amplitude, reaching about -0.5 m near 0.3 s. Bottom: velocity oscillates between about -7.5 and 4 m/s and decays. Three solutions are overlaid: Forward Euler (dashed), RK4 (solid) and the adaptive solver (dotted, one marker per step). RK4 and the adaptive solver nearly coincide; the Forward Euler peaks are slightly larger. The adaptive solver's markers are closely spaced at the start and widely spaced later."}
 
 ::: {.discuss}
-- When you tighten the tolerance in Step 3, why does the adaptive solver take more steps?
+- When you reduce the relative tolerance in Step 3, why does the number of adaptive steps increase?
 :::
 
 ::: {.step}
@@ -171,8 +171,13 @@ RK45: 27 adaptive steps (smallest 1.0e-05 s, largest 0.0983 s); Euler and RK4: 4
 The complete code is on the [answer-key page](../answer-keys.qmd#module-2).
 
 ::: {.discuss}
-- Why does Forward Euler become unstable for stiff systems?
-- What is the trade-off between fixed-step and adaptive solvers for a real-time closed-loop model running against hardware?
+A stiff system has one eigenvalue much larger in magnitude than the others.
+
+- Why does that eigenvalue require a small Forward Euler step?
+
+The adaptive solver used far fewer steps than the two fixed-step methods.
+
+- For which uses would you still choose a fixed step?
 :::
 
 ## Frequently asked questions

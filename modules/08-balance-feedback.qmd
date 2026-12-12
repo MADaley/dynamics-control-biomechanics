@@ -28,7 +28,7 @@ IMSI workshop, The Brain and Balance (Ting, 2025). Ting builds the center-of-mas
 {{< video https://www.youtube.com/watch?v=cIybWaUAAEk title="IMSI Workshop: The brain and balance, Summer 2025, by Lena Ting" >}}
 
 ::: {.discuss}
-- Which part of the muscle response do you expect each of the three CoM signals to shape, the first burst or the later activity? Check your prediction in Step 2.
+- To which part of the muscle response do you expect each of the three CoM signals to contribute most, the first burst or the later activity? Check your prediction in Step 2.
 - Why does the muscle response begin some time after the perturbation?
 :::
 
@@ -107,9 +107,10 @@ The complete code is on the [answer-key page](../answer-keys.qmd#module-8).
 Feedback here uses delayed, task-level signals (CoM), not joint-by-joint control.
 
 - How does that compare with the CPG of Module 7 and the LQR of Module 6?
-- What does a delay do to stability?
 
-In the template the CoM motion is prescribed, so the delay only shifts the burst in time; reason about a closed loop, in which the delayed muscle response acts back on the CoM motion.
+In the template the CoM motion is prescribed, so the delay only shifts the burst in time. In a closed loop the delayed muscle response acts back on the CoM motion.
+
+- Why can a delayed corrective response increase the motion that it was meant to reduce?
 :::
 
 ## Optional: sensory feedback beyond the center of mass

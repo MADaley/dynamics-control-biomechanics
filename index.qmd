@@ -46,6 +46,7 @@ The course includes 10 self-paced modules, and suits a study group or self-study
 - Preparation takes about 2 to 4 hours per module, depending on prior experience.
 - In a study group, a 2-hour meeting works well: participants pair up and work through the code examples and discuss together. Then the group comes together for a round-table discussion in which each member offers a discussion question or a reflection on what they learned.
 - For self-study, write a short reflection response to each discussion question before reading the frequently asked questions of the module.
+- Model answers to the discussion questions are in the [discussion leaders' guide](leaders-guide.qmd).
 
 ## What you need
 

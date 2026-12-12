@@ -108,7 +108,7 @@ The complete code is on the [answer-key page](../answer-keys.qmd#module-9).
 LQR (Module 6) was optimal control with a quadratic cost solved in closed form; this is the general, numerical version.
 
 - What does a choice of cost (effort, time, accuracy) assume about what the nervous system minimizes?
-- Where does the push-off cost of Kuo (2002) fit?
+- For the walking model of Kuo (2002), what are the decision variables, the cost and the constraints?
 
 Compare the two car problems: in the workshop the cost is the final time, and the optimal force switches between its limits (bang-bang); in the template the cost is the control effort, and the force ramps from push to brake.
 

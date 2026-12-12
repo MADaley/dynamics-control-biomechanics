@@ -30,9 +30,9 @@ Lecture 5, Two dimensional linear systems:
 {{< video https://www.youtube.com/watch?v=QrHRaA93Nrg title="Two dimensional linear systems, lecture 5 of Nonlinear Dynamics and Chaos (Cornell MAE 5790) by Steven Strogatz" >}}
 
 ::: {.discuss}
-A saddle has one positive and one negative real eigenvalue.
+A saddle has one positive and one negative real eigenvalue. Trajectories approach the fixed point along one eigenvector and leave along the other.
 
-- Which directions in the phase plane do the two eigenvectors mark?
+- Which eigenvalue belongs to each direction?
 - What do the real part and the imaginary part of a complex eigenvalue pair each determine about the trajectories?
 :::
 
@@ -116,6 +116,7 @@ Step 4: Add damping and re-classify.
 
 ::: {.discuss}
 - How do the stable spiral at `bD = 0.5` and the stable node at `bD = 7` correspond to the under-damped and over-damped cases of Module 2?
+- At `bD = 7` the two eigenvalues differ in size. Which one determines how fast the pendulum finally comes to rest?
 :::
 
 ### Check your work
@@ -134,8 +135,10 @@ The eigenvalues also have closed forms. At the hanging position they are $-b/2 \
 
 ::: {.discuss}
 - How would a constant torque (a muscle bias) shift the fixed points?
-- What if the torque depends on angle (a spring-loaded muscle)?
-- Where do bifurcations come from physically?
+- What motion results when that torque exceeds the largest torque that gravity can produce?
+- How would a spring-like torque toward the upright position (a spring-loaded muscle) change the stability of the inverted position?
+
+Module 4 names a change in the number or type of fixed points a bifurcation.
 :::
 
 ## Frequently asked questions

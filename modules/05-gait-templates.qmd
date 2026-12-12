@@ -46,7 +46,7 @@ Geyer, Seyfarth, and Blickhan (2006), [Compliant leg behaviour explains basic dy
 
 ::: {.discuss}
 - Which feature of the vertical ground reaction force in walking can a stiff inverted pendulum not reproduce?
-- Which two ingredients of the bipedal spring-mass model reproduce it?
+- Which two features of the bipedal spring-mass model reproduce it?
 :::
 
 ### Watch: adding the switch between stance and flight

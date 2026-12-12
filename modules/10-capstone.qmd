@@ -180,19 +180,18 @@ Present your comparison with one or two figures.
 :::
 
 ::: {.discuss}
-Fictive locomotion is rhythmic motor output recorded from a spinal cord isolated from movement and from sensory input.
+Fictive locomotion is rhythmic motor output recorded from a spinal cord isolated from movement and from sensory input. Fictive locomotion, a withdrawal reflex and everyday walking are examples of near-pure feedforward, near-pure feedback and combined control.
 
-- Where in nature do we see near-pure CPG behavior (fictive locomotion), near-pure reflex behavior (withdrawal and postural reflexes), and combined behavior (everyday locomotion)?
+- Which result of the two activities could explain why everyday walking combines feedforward and feedback control?
 
-For the next two questions, recall that the feedforward torque is computed from the nominal mass, length, and damping.
+In Step 3 the feedforward torque was computed from the nominal mass, length, and damping, and the tracking error of the CPG increased when the plant changed.
 
-- Which controller best tolerated changing mechanics?
-- What does that imply for how the nervous system handles growth, fatigue, and injury?
+- What must a feedforward command do to remain accurate as a limb grows, fatigues or is injured?
 :::
 
 ::: {.discuss}
 - Which paper or model in your own research area can you now read or build that you could not before?
-- What would a Part II cover: nonlinear control, optimal estimation (the Kalman filter that Ryu and Kuo formally derive), system identification, or multi-segment musculoskeletal models?
+- Which assumption of the pendulum comparison would you change first to represent the system you study more accurately?
 :::
 
 ## Extensions

@@ -44,7 +44,7 @@ Lecture 5, Controllability:
 ::: {.discuss}
 A joint with two states, angle and angular velocity, has one input, a torque.
 
-- How can one input reach both states?
+- How can one input change both states?
 :::
 
 Lecture 14, LQR control for the inverted pendulum on a cart:
@@ -108,10 +108,11 @@ Step 2: Controllability (by hand) and observability (for different sensors).
 :::
 
 ::: {.discuss}
-For the biology, muscle spindles signal muscle length and its rate of change, and Golgi tendon organs signal muscle force.
+- With the joint stiffness of the template, why does a velocity sensor alone make the angle observable?
 
-- Which sensor sets make the system observable?
-- Which sensors does the nervous system actually have for a joint?
+Muscle spindles signal muscle length and its rate of change, and Golgi tendon organs signal muscle force.
+
+- Which of the three sensor sets is closest to the signals that these receptors provide?
 :::
 
 ::: {.step}
@@ -124,7 +125,9 @@ Step 3: Stabilize an inverted pendulum with LQR.
 ![Example output of Step 3 with R = 1.](../figures/06/w06_statespace_lqr_fig1.png){fig-alt="Two panels against time from 0 to 4 seconds for three Q weightings. Top: the pendulum angle starts at 0.3 rad in all three cases. With Q = diag([100 1]) it reaches zero by about 1.5 seconds, with Q = diag([1 1]) by about 2.5 seconds, and with Q = diag([1 100]) it is still about 0.01 rad at 4 seconds. Bottom: the control torque starts at about -7 for Q = diag([100 1]) and about -6 for the other two weightings, and all three return toward zero."}
 
 ::: {.discuss}
-- What is the physical meaning of aggressive versus conservative control?
+A controller with high gains is called aggressive, and one with low gains conservative.
+
+- What would limit how aggressive a muscle-driven controller can be?
 :::
 
 ### Check your work
@@ -145,10 +148,9 @@ The joint poles are $-b/(2J) \pm i\sqrt{k/J - (b/(2J))^2}$. With `kstiff = 0` th
 ::: {.discuss}
 When motor-control theory invokes optimal feedback control, this is the math it means.
 
-- What does LQR leave out as a model of biological control?
 - How do the assumptions of LQR (the full state, measured at once and free of noise; linear dynamics; a fixed quadratic cost) compare with what a nervous system has?
 
-Modules 8 and 9 return to these questions.
+Modules 8 and 9 return to this question.
 :::
 
 ## Frequently asked questions
