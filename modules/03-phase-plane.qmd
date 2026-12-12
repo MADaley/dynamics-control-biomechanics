@@ -10,7 +10,7 @@ Reading a system's behavior off its geometry. Trajectories in state space, fixed
 
 Goal: plot phase portraits for a gravity-loaded pendulum and learn to interpret them.
 
-Learning objectives for this module:
+Learning objectives:
 
 - find the fixed points of a two-state system and write the Jacobian at each one;
 - classify a fixed point as a center, saddle, spiral or node from the eigenvalues of its Jacobian;

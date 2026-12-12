@@ -10,7 +10,7 @@ How the nervous system stabilizes the body with delayed, noisy sensory feedback.
 
 Goal: reproduce a postural muscle response with a simple feedback model, then identify synergies in the output.
 
-Learning objectives for this module:
+Learning objectives:
 
 - write the center-of-mass (CoM) feedback law of Welch and Ting (2008) and explain the role of each gain and of the delay;
 - reproduce the shape of a postural electromyography (EMG) burst from prescribed CoM kinematics;

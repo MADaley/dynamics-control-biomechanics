@@ -10,7 +10,7 @@ Instead of specifying a controller, specify a cost and let the optimizer find th
 
 Goal: solve a trajectory-optimization problem by single shooting, using the ready-made IMSI activity.
 
-Learning objectives for this module:
+Learning objectives:
 
 - pose an optimization problem as decision variables, a cost and constraints;
 - solve a constrained optimization problem with `fmincon` (MATLAB) or `scipy.optimize.minimize` (Python);

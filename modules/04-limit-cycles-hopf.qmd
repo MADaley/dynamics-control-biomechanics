@@ -10,7 +10,7 @@ The mathematics of rhythm. How limit cycles arise, how the van der Pol oscillato
 
 Goal: create a limit cycle from a Hopf bifurcation in your own code.
 
-Learning objectives for this module:
+Learning objectives:
 
 - simulate the van der Pol oscillator and describe how its limit cycle changes with the nonlinearity parameter;
 - write the supercritical Hopf normal form in polar coordinates and find its steady amplitudes;

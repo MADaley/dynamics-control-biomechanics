@@ -10,7 +10,7 @@ The simplest possible starting components for gait. A passive walker's stride is
 
 Goal: simulate two reduced gait templates and analyze a stride as a limit cycle.
 
-Learning objectives for this module:
+Learning objectives:
 
 - describe one step of a rimless wheel as a continuous roll followed by a collision, and write both parts as equations;
 - find the steady rolling speed as the fixed point of a return map, and judge its stability from the slope of the map;

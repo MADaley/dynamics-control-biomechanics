@@ -10,7 +10,7 @@ How rhythms coordinate. Two coupled oscillators can lock in phase, and networks 
 
 Goal: build a CPG step by step and produce a two-leg rhythm.
 
-Learning objectives for this module:
+Learning objectives:
 
 - predict from the coupling strength whether two phase oscillators lock, and at which phase difference;
 - simulate a two-neuron Matsuoka oscillator and state which parameters set its period and its amplitude;

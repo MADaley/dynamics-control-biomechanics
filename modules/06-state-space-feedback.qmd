@@ -10,7 +10,7 @@ Express a mechanical system as $\dot{x} = Ax + Bu$, $y = Cx + Du$. Check whether
 
 Goal: convert a biomechanical ODE to state-space form, test which states are observable from different sensors, and stabilize an inverted pendulum.
 
-Learning objectives for this module:
+Learning objectives:
 
 - write a second-order equation of motion as the matrices $A$, $B$, $C$ and $D$;
 - build the controllability matrix and test its rank;

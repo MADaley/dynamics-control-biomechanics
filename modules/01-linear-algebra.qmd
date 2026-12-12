@@ -10,7 +10,7 @@ Geometric intuition for vectors and matrices, and just enough mechanics to handl
 
 Goal: build physical intuition for what eigenvalues, eigenvectors, and the SVD indicate about a mechanical system and about movement data.
 
-Learning objectives for this module:
+Learning objectives:
 
 - predict how a 2x2 matrix transforms the unit square, and identify the directions that keep their orientation;
 - assemble the joint-space inertia matrix of a two-link arm, and interpret its eigenvectors and eigenvalues as the directions of least and greatest inertia;

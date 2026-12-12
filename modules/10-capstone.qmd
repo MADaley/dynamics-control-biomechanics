@@ -10,7 +10,7 @@ One comparison study that uses the whole toolkit. Drive a single pendulum three 
 
 Goal: present a comparison of feedforward, feedback, and combined control on the shared pendulum model $J\ddot{\theta} = -mgL\sin\theta - b\dot{\theta} + T(t)$, varying mass, length, and damping to test robustness to changing mechanical properties.
 
-Learning objectives for this module:
+Learning objectives:
 
 - compute a feedforward torque by inverse dynamics and add a proportional-derivative (PD) feedback torque to it;
 - show in simulation where process noise and sensor noise each appear, in the motion or in the command;

@@ -10,7 +10,7 @@ How to turn a differential equation into a running simulation. The spring-mass-d
 
 Goal: implement and compare integrators on one simple system, and identify when a numerical solution becomes unstable.
 
-Learning objectives for this module:
+Learning objectives:
 
 - write a second-order equation of motion as a first-order system in a state vector;
 - implement Forward Euler and the classical fourth-order Runge-Kutta method (RK4) by hand;
