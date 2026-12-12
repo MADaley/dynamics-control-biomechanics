@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Geometric intuition for matrices, the eigendecomposition of a two-link arm’s inertia matrix, and the singular value decomposition of movement data.">
+
+<title>Module 1: Linear Algebra Essentials – Dynamics and Control for Biomechanics</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../modules/02-differential-equations.html" rel="next">
+<link href="../index.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-e7b5c1d90a1fb19a2f6a376230da322f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-7d072385fb80e2fd710cf7274a43f0ae.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-e7b5c1d90a1fb19a2f6a376230da322f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title"><span class="title-full">Dynamics and Control for Biomechanics</span><span class="title-short">Dynamics &amp; Control</span></span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../answer-keys.html"> 
+<span class="menu-text">Answer keys</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../modules/01-linear-algebra.html">Modules</a></li><li class="breadcrumb-item"><a href="../modules/01-linear-algebra.html">1. Linear algebra</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Home and course map</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Modules</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../modules/01-linear-algebra.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">1. Linear algebra</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../modules/02-differential-equations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2. Differential equations</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../modules/03-phase-plane.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. Phase-plane analysis</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../modules/04-limit-cycles-hopf.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Limit cycles and Hopf</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../modules/05-gait-templates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5. Gait templates</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../modules/06-state-space-feedback.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6. State space and feedback</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../modules/07-oscillators-cpgs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7. Oscillators and CPGs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../modules/08-balance-feedback.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8. Balance feedback</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../modules/09-optimal-control.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Optimal control</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../modules/10-capstone.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Capstone</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../answer-keys.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Answer keys</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../about.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">About and license</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
+  <li><a href="#prepare" id="toc-prepare" class="nav-link" data-scroll-target="#prepare">Prepare</a></li>
+  <li><a href="#activity-matrices-eigenvectors-and-the-svd" id="toc-activity-matrices-eigenvectors-and-the-svd" class="nav-link" data-scroll-target="#activity-matrices-eigenvectors-and-the-svd">Activity: matrices, eigenvectors and the SVD</a></li>
+  <li><a href="#optional-best-practices-for-scientific-programming" id="toc-optional-best-practices-for-scientific-programming" class="nav-link" data-scroll-target="#optional-best-practices-for-scientific-programming">Optional: best practices for scientific programming</a></li>
+  <li><a href="#frequently-asked-questions" id="toc-frequently-asked-questions" class="nav-link" data-scroll-target="#frequently-asked-questions">Frequently asked questions</a></li>
+  <li><a href="#background-reading" id="toc-background-reading" class="nav-link" data-scroll-target="#background-reading">Background reading</a></li>
+  </ul>
+<div class="toc-actions"><ul class="collapse"><li><a href="https://github.com/MADaley/dynamics-control-biomechanics/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li><li><a href="https://github.com/MADaley/dynamics-control-biomechanics/edit/main/modules/01-linear-algebra.qmd" class="toc-action"><i class="bi empty"></i>Edit this page</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<a class="skip-link" href="#quarto-document-content">Skip to main content</a>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../modules/01-linear-algebra.html">Modules</a></li><li class="breadcrumb-item"><a href="../modules/01-linear-algebra.html">1. Linear algebra</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Module 1: Linear Algebra Essentials</h1>
+<p class="subtitle lead">Matrices as transformations, eigenvectors and the singular value decomposition</p>
+</div>
+
+<div>
+  <div class="description">
+    Geometric intuition for matrices, the eigendecomposition of a two-link arm’s inertia matrix, and the singular value decomposition of movement data.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="overview" class="level2">
+<h2 class="anchored" data-anchor-id="overview">Overview</h2>
+<p>Geometric intuition for vectors and matrices, and just enough mechanics to handle eigenvalues, eigenvectors, and the singular value decomposition when they appear later in state-space analysis and muscle synergies.</p>
+<p>Goal: build physical intuition for what eigenvalues, eigenvectors, and the SVD indicate about a mechanical system and about movement data.</p>
+<p>Learning objectives for this module:</p>
+<ul>
+<li>predict how a 2x2 matrix transforms the unit square, and identify the directions that keep their orientation;</li>
+<li>assemble the joint-space inertia matrix of a two-link arm, and interpret its eigenvectors and eigenvalues as the directions of least and greatest inertia;</li>
+<li>compute the singular value decomposition (SVD) of a centered data matrix and convert the singular values to fractions of variance;</li>
+<li>choose the number of components that a data set needs from the cumulative fraction of variance.</li>
+</ul>
+<p>Time: six videos (about 75 minutes) and 45 to 60 minutes of coding.</p>
+</section>
+<section id="prepare" class="level2">
+<h2 class="anchored" data-anchor-id="prepare">Prepare</h2>
+<section id="watch-essence-of-linear-algebra" class="level3">
+<h3 class="anchored" data-anchor-id="watch-essence-of-linear-algebra">Watch: Essence of Linear Algebra</h3>
+<p>3Blue1Brown, <a href="https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab">Essence of Linear Algebra</a>. Animated and geometry-first.</p>
+<table class="table-striped caption-top table">
+<caption>Chapters of Essence of Linear Algebra assigned in Module 1</caption>
+<thead>
+<tr class="header">
+<th>Chapter</th>
+<th>Topic</th>
+<th>Used in</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><a href="https://www.youtube.com/watch?v=fNk_zzaMoSs">Vectors</a></td>
+<td>All steps</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><a href="https://www.youtube.com/watch?v=k7RM-ot2NWY">Linear combinations, span, and basis vectors</a></td>
+<td>Step 3</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><a href="https://www.youtube.com/watch?v=kYB8IZa5AuE">Linear transformations and matrices</a></td>
+<td>Step 1</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><a href="https://www.youtube.com/watch?v=XkY2DOUCWMU">Matrix multiplication as composition</a></td>
+<td>Step 1</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td><a href="https://www.youtube.com/watch?v=P2LTAUO1TdA">Change of basis</a></td>
+<td>Steps 2 and 3</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td><a href="https://www.youtube.com/watch?v=PFDu9oVAE-g">Eigenvectors and eigenvalues</a></td>
+<td>Step 2</td>
+</tr>
+</tbody>
+</table>
+<p>Chapter 3, below, provides a demonstration central to Step 1.</p>
+<div class="quarto-video ratio ratio-16x9"><iframe data-external="1" src="https://www.youtube.com/embed/kYB8IZa5AuE" title="Linear transformations and matrices, Chapter 3 of Essence of Linear Algebra by 3Blue1Brown" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe></div>
+<div class="discuss">
+<p>A 2x2 matrix is fully described by where it sends the two basis vectors.</p>
+<ul>
+<li>Where does the matrix <span class="math inline">\(\begin{bmatrix} 2 &amp; 1 \\ 0 &amp; 1 \end{bmatrix}\)</span> send each basis vector?</li>
+</ul>
+</div>
+<p>Chapter 14 introduces the eigenvectors and eigenvalues computed in Step 2.</p>
+<div class="quarto-video ratio ratio-16x9"><iframe data-external="1" src="https://www.youtube.com/embed/PFDu9oVAE-g" title="Eigenvectors and eigenvalues, Chapter 14 of Essence of Linear Algebra by 3Blue1Brown" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe></div>
+<div class="discuss">
+<ul>
+<li>For a shear, which vectors stay on their own span?</li>
+<li>Does a rotation of the plane by 90 degrees have a real eigenvector?</li>
+</ul>
+</div>
+</section>
+</section>
+<section id="activity-matrices-eigenvectors-and-the-svd" class="level2">
+<h2 class="anchored" data-anchor-id="activity-matrices-eigenvectors-and-the-svd">Activity: matrices, eigenvectors and the SVD</h2>
+<section id="get-the-templates" class="level3">
+<h3 class="anchored" data-anchor-id="get-the-templates">Get the templates</h3>
+<p><a href="../code/zips/module01_linear_algebra.zip" class="btn btn-primary" download="">Download all Module 1 files (zip)</a></p>
+<p>The zip contains the fill-in versions and the answer keys in MATLAB and Python. Keep its folder layout: each script loads a figure style helper (<code>daleyStyle.m</code>, <code>daley_style.py</code>) from the folder above it.</p>
+<table class="table-striped caption-top table">
+<caption>Template files for Module 1</caption>
+<thead>
+<tr class="header">
+<th>Activity</th>
+<th>Fill-in templates</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Matrices, eigenvectors and the SVD</td>
+<td>MATLAB: <a href="../code/matlab/student/w01_linear_algebra_student.m" download="">w01_linear_algebra_student.m</a><br>Python: <a href="../code/python/student/w01_linear_algebra_student.py" download="">w01_linear_algebra_student.py</a><br>In the browser: <a href="https://colab.research.google.com/github/MADaley/dynamics-control-biomechanics/blob/main/code/python/notebooks/w01_linear_algebra_student.ipynb">Open w01_linear_algebra in Colab</a></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="work-through-w01_linear_algebra" class="level3">
+<h3 class="anchored" data-anchor-id="work-through-w01_linear_algebra">Work through <code>w01_linear_algebra</code></h3>
+<div class="step">
+<p>Step 1: A matrix is a transformation.</p>
+<p>The template maps the corners of the unit square with a 2x2 matrix <span class="math inline">\(A\)</span> and plots the square before and after.</p>
+<ul>
+<li>Do: define <code>A</code> and run; then try a matrix of your own (a rotation, a shear, a reflection).</li>
+<li>Look for: which edge of the square keeps its direction, and how much is it stretched?</li>
+</ul>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/01/w01_linear_algebra_fig1.png" class="img-fluid figure-img" alt="One panel with x and y axes. A solid outline marks the unit square with corners at (0,0), (1,0), (1,1) and (0,1). A dashed outline marks the same square after multiplication by the matrix: a parallelogram with corners at (0,0), (2,0), (3,1) and (1,1). The bottom edge stays on the x axis and is twice as long."></p>
+<figcaption>Example output of Step 1 with the suggested matrix.</figcaption>
+</figure>
+</div>
+<div class="step">
+<p>Step 2: Compute the eigendecomposition of the joint-space inertia matrix <span class="math inline">\(M(q)\)</span> of a two-link planar arm.</p>
+<p>The kinetic energy of the arm is <span class="math inline">\(\tfrac{1}{2}\,\dot{q}^{\mathsf{T}} M(q)\,\dot{q}\)</span>, so <span class="math inline">\(M\)</span> determines how much torque a given angular acceleration requires in each direction of joint space. With link masses <span class="math inline">\(m_1\)</span> and <span class="math inline">\(m_2\)</span>, upper-arm length <span class="math inline">\(l_1\)</span>, joint-to-center-of-mass distances <span class="math inline">\(l_{c1}\)</span> and <span class="math inline">\(l_{c2}\)</span>, link inertias <span class="math inline">\(I_1\)</span> and <span class="math inline">\(I_2\)</span> about the centers of mass, and elbow angle <span class="math inline">\(q_2\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+M_{11} &amp;= I_1 + I_2 + m_1 l_{c1}^2 + m_2\left(l_1^2 + l_{c2}^2 + 2\,l_1 l_{c2}\cos q_2\right) \\
+M_{12} &amp;= M_{21} = I_2 + m_2\left(l_{c2}^2 + l_1 l_{c2}\cos q_2\right) \\
+M_{22} &amp;= I_2 + m_2\, l_{c2}^2
+\end{aligned}
+\]</span></p>
+<p>The template starts with <span class="math inline">\(m_1 = 2\ \mathrm{kg}\)</span>, <span class="math inline">\(m_2 = 1\ \mathrm{kg}\)</span>, <span class="math inline">\(l_1 = 0.4\ \mathrm{m}\)</span>, <span class="math inline">\(l_{c1} = l_{c2} = 0.2\ \mathrm{m}\)</span>, <span class="math inline">\(I_1 = 0.03\ \mathrm{kg\,m^2}\)</span>, <span class="math inline">\(I_2 = 0.01\ \mathrm{kg\,m^2}\)</span> and <span class="math inline">\(q_2 = \pi/3\)</span>. The eigenvector with the smaller eigenvalue is the direction in joint space that has the least inertia.</p>
+<ul>
+<li>Do: write <code>M11</code>, <code>M12</code> and <code>M22</code> from the formulas above and assemble <code>M</code>; run; then change <code>q2</code> and rerun.</li>
+<li>Look for: how many times larger is the larger eigenvalue? Which joint dominates the direction of least inertia?</li>
+</ul>
+</div>
+<div class="discuss">
+<ul>
+<li>What motion of the arm does each eigenvector correspond to?</li>
+<li>What does each eigenvalue mean physically?</li>
+</ul>
+</div>
+<div class="step">
+<p>Step 3: Apply the SVD to movement data.</p>
+<p>The template builds a synthetic electromyography (EMG) data set of 200 time samples by 8 muscles from two activation profiles (two synergies) plus uniform noise with a standard deviation of 0.03, and subtracts the mean of each channel. The SVD of the centered matrix is <span class="math inline">\(D_c = U \Sigma V^{\mathsf{T}}\)</span>, and component <span class="math inline">\(i\)</span> accounts for the fraction <span class="math inline">\(\sigma_i^2 / \sum_j \sigma_j^2\)</span> of the variance, where <span class="math inline">\(\sigma_i\)</span> is the <span class="math inline">\(i\)</span>-th singular value. Module 8 uses the same analysis on the output of a balance model.</p>
+<ul>
+<li>Do: center the data (given), fill in the SVD and the variance fractions, and run.</li>
+<li>Look for: how many components reach the 95 percent line? Does that match the 2 synergies we built in?</li>
+</ul>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/01/w01_linear_algebra_fig2.png" class="img-fluid figure-img" alt="Two panels. Left: a bar chart of the fraction of variance for each of eight components; component 1 is about 0.62, component 2 is about 0.37 and components 3 to 8 are near zero. Right: the cumulative fraction of variance against the number of components rises from about 0.62 with one component to about 0.99 with two, above a dotted line at 95 percent, and is nearly flat from two to eight components."></p>
+<figcaption>Example output of Step 3.</figcaption>
+</figure>
+</div>
+</section>
+<section id="check-your-work" class="level3">
+<h3 class="anchored" data-anchor-id="check-your-work">Check your work</h3>
+<p>With the starting parameters both languages print:</p>
+<pre class="text"><code>Inertia eigenvalues: 0.0282, 0.4218
+Eigenvectors (columns) are the joint-space directions of least/most inertia:
+    0.2353   -0.9719
+   -0.9719   -0.2353
+Variance explained, first three components: 0.62  0.37  0.00
+Components needed to reach 95 percent of the variance: 2 (cumulative 0.99)</code></pre>
+<p>The larger inertia eigenvalue is about 15 times the smaller one. The complete code is on the <a href="../answer-keys.html#module-1">answer-key page</a>.</p>
+<div class="discuss">
+<ul>
+<li>When a text says the state evolves along the dominant eigenmode, what does that mean physically?</li>
+</ul>
+<p>Look ahead: the eigenvalues of a system matrix <span class="math inline">\(A\)</span> will set the stability of every state-space model in the course.</p>
+</div>
+</section>
+</section>
+<section id="optional-best-practices-for-scientific-programming" class="level2">
+<h2 class="anchored" data-anchor-id="optional-best-practices-for-scientific-programming">Optional: best practices for scientific programming</h2>
+<p>IMSI 2026 workshop, Best Practices for Scientific Programming (Finley). A compact set of scientific-programming principles, for participants who want to firm up computational habits before the coding modules.</p>
+<div class="quarto-video ratio ratio-16x9"><iframe data-external="1" src="https://www.youtube.com/embed/U-g5AuVbGP8" title="Best Practices for Scientific Programming, IMSI workshop by James Finley, 2026" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe></div>
+</section>
+<section id="frequently-asked-questions" class="level2">
+<h2 class="anchored" data-anchor-id="frequently-asked-questions">Frequently asked questions</h2>
+<details class="faq">
+<summary>
+What does it mean to decompose a matrix, and what do linear dependence, rank and a zero determinant mean for data?
+</summary>
+<p>Decomposing a data matrix means rewriting it as a product of simpler matrices that show how many independent patterns the data contain. A column is linearly dependent when it equals a weighted sum of other columns. If an exoskeleton forces the ankle angle to be a fixed multiple of the knee angle, the ankle column adds no information to the knee column. The rank of a matrix is its number of linearly independent columns.</p>
+<p>A determinant exists only for a square matrix, and a zero determinant means that the columns are linearly dependent. A data matrix is usually rectangular, and its rank equals the number of nonzero singular values returned by the singular value decomposition. With measurement noise, the singular values of redundant directions are small and nonzero.</p>
+</details>
+<details class="faq">
+<summary>
+What is the singular value decomposition (SVD), and how does it relate to principal component analysis (PCA)?
+</summary>
+<p>The SVD factors any matrix <span class="math inline">\(X\)</span> as <span class="math inline">\(X = U S V^T\)</span>. PCA is the SVD of a data matrix with observations in rows, variables in columns and the mean of each column subtracted (a centered matrix). The columns of <span class="math inline">\(V\)</span> are the principal components, each a pattern across the variables. The columns of <span class="math inline">\(US\)</span> are the scores, which state how strongly each component is expressed in each observation. The singular values <span class="math inline">\(s_i\)</span> on the diagonal of <span class="math inline">\(S\)</span> are ordered from largest to smallest, and the variance along component <span class="math inline">\(i\)</span> is <span class="math inline">\(s_i^2/(n-1)\)</span> for <span class="math inline">\(n\)</span> observations.</p>
+<p>A second route, which returns the same components, computes the eigenvectors and eigenvalues of the covariance matrix of the centered data, <span class="math inline">\(X^T X/(n-1)\)</span>, a square matrix with one row and one column per variable. Forming <span class="math inline">\(X^T X\)</span> loses numerical precision, and the SVD of <span class="math inline">\(X\)</span> is the default algorithm of MATLAB <code>pca</code>.</p>
+</details>
+<details class="faq">
+<summary>
+How should the data matrix be arranged for PCA, and what kinds of variables can go in?
+</summary>
+<p>Put each observation in a row and each variable in a column, the layout that MATLAB <code>pca</code> requires. An observation can be a time sample, a stride, a trial, an individual or a species, and a variable can be a joint angle, an EMG channel, a morphometric trait or a clinical score. In the course template, the rows are time samples and the columns are eight EMG channels. The layout matters because PCA subtracts the mean of each column: a transposed matrix is centered along the other dimension and returns a different decomposition.</p>
+<p>Pool all individuals, trials and conditions in one matrix so that every observation is expressed in the same components. Labels such as individual and speed stay outside the matrix and are used afterward to compare the scores. PCA assumes continuous variables; multiple correspondence analysis is the counterpart for categorical variables.</p>
+</details>
+<details class="faq">
+<summary>
+Why are data centered and scaled before PCA?
+</summary>
+<p>PCA orders patterns by variance, so a variable with large numerical values contributes most of the total variance and the first components align with it. Centering subtracts the mean of each variable, so that the components describe variation about the mean. Scaling then gives the variables comparable ranges. The most common choice is the z-score, which divides each centered variable by its standard deviation, so that a value of 1 equals one standard deviation. EMG is often divided by its maximum, which expresses each channel as a fraction of its peak activity.</p>
+<p>Scaling matters most when variables differ in units or range, such as joint angles combined with EMG. MATLAB <code>pca</code> centers by default and standardizes only on request. A z-score also raises a flat, faulty channel to the same variance as the others, so inspect each channel first.</p>
+</details>
+<details class="faq">
+<summary>
+What do the eigenvectors and eigenvalues of a PCA of movement data represent?
+</summary>
+<p>Each eigenvector of the covariance matrix is a principal component: a unit-length vector with one element, called a loading, per measured variable, that describes a pattern in which the variables change together. For ankle, knee and hip angles in standing balance, one component may have a large ankle loading and another may combine hip and ankle motion. Each eigenvalue is the variance along its component, and an eigenvalue divided by the sum of all eigenvalues is the fraction of variance that the component explains. Daffertshofer et al.&nbsp;(2004) work through kinematic and EMG examples from walking.</p>
+<p>The components are mutually orthogonal and ordered from largest to smallest eigenvalue. They belong to one data set, so the order depends on the movements recorded. The overall sign of a component is arbitrary: reversing the signs of its loadings and its scores describes the same axis.</p>
+</details>
+<details class="faq">
+<summary>
+How are the data reconstructed from a few components, and what are loadings, scores and weights?
+</summary>
+<p>Each observation is rebuilt as the mean plus a sum of components, each multiplied by its score: <span class="math inline">\(x(t) \approx \bar{x} + c_1(t) w_1 + \dots + c_k(t) w_k\)</span>. Here <span class="math inline">\(\bar{x}\)</span> is the mean removed before the analysis, <span class="math inline">\(w_i\)</span> is component <span class="math inline">\(i\)</span>, and the score <span class="math inline">\(c_i(t)\)</span> is the projection of the centered observation onto <span class="math inline">\(w_i\)</span>. All components together reproduce the data exactly. The first <span class="math inline">\(k\)</span> components give the closest approximation, in the least-squares sense, that any <span class="math inline">\(k\)</span> patterns can give, and the remainder is the error.</p>
+<p>The names vary. The elements of <span class="math inline">\(w_i\)</span> are called loadings, or coefficients in MATLAB <code>pca</code>. In muscle synergy analysis the word weights is applied to the elements of <span class="math inline">\(w_i\)</span> by some authors and to the <span class="math inline">\(c_i(t)\)</span> by others, so check which is meant. ICA and NMF use a sum of the same form, with different rules for choosing the patterns.</p>
+</details>
+<details class="faq">
+<summary>
+How many components should be kept?
+</summary>
+<p>No single threshold is accepted. One common rule plots the eigenvalues in order (a scree plot) and keeps the components that come before the curve flattens. Another keeps the fewest components that reach a chosen cumulative fraction of variance. In the course template, a synthetic eight-channel EMG matrix is built from two synergies plus noise, and two components reach the 95 percent level. Raising the noise level moves a larger share of the variance into the trailing components.</p>
+<p>Each kept component should have a physiological interpretation, such as co-activation of the stance-phase muscles. The reconstruction should also reproduce known features of the data in each channel, because a high total fraction of variance can coexist with a poorly reconstructed low-amplitude muscle. A component with small variance can still be of biological origin; recording a task that is expected to recruit it is the test.</p>
+</details>
+<details class="faq">
+<summary>
+Does a component that explains much of the variance correspond to a control strategy?
+</summary>
+<p>On its own, no. Two components that explain 95 percent of the variance establish that the sampled data lie close to a two-dimensional plane. Any rotated pair of axes in that plane explains the same total variance, and PCA returns the pair defined by its rules of maximum variance and orthogonality. Reading a component as a neural control strategy is a hypothesis, for example that a group of interneurons drives a fixed muscle pattern. Support comes from evidence outside the decomposition, such as the same component recurring across standing balance, walking and running.</p>
+<p>The components also depend on the experimental design. If every trial is the same task, one component accounts for nearly all the variance and the others describe small trial-to-trial differences. Any feature of a component should also be visible in the raw data.</p>
+</details>
+<details class="faq">
+<summary>
+How do PCA, ICA and non-negative matrix factorization (NMF) differ?
+</summary>
+<p>All three methods approximate each observation as a weighted sum of a few fixed components, and they differ in the constraint that selects those components. In PCA the components are mutually orthogonal, the scores are uncorrelated, and the components are ordered by variance explained. Independent component analysis (ICA) makes the scores as statistically independent as possible, a stronger condition than uncorrelated, and its components can be non-orthogonal. NMF allows only zero or positive values in components and scores. ICA and NMF components are unordered.</p>
+<p>Picture two muscles driven by two neural commands, each activating both muscles in a fixed ratio and recruited only positively. With one muscle on each axis, the observations fill a wedge. PCA returns the direction of greatest variance through the wedge and the perpendicular direction. NMF returns the two edges of the wedge, provided some observations lie near them.</p>
+</details>
+<details class="faq">
+<summary>
+Why is NMF used for muscle activity (EMG) data, and what are its limits?
+</summary>
+<p>An EMG envelope, the rectified and smoothed electrical signal recorded from a muscle, is never negative, and NMF imposes the same constraint on the model. Each component has one loading per muscle, and because the loadings and the scores are all zero or positive, a component can only add activity. Its loadings can then be interpreted as a muscle synergy, a group of muscles hypothesized to be recruited together by one neural command. PCA components are orthogonal and in general mix positive and negative loadings, so each is a blend of the underlying synergies.</p>
+<p>Inhibition appears in EMG only as a drop in the activity of an already active muscle, so NMF represents it poorly. NMF solutions are also not unique in general: the iterative fit can depend on its starting values, so the fit is usually repeated from several random starts.</p>
+</details>
+<details class="faq">
+<summary>
+When do shear, sequences of transformations and changes of coordinate system come up in biomechanics?
+</summary>
+<p>Soft tissue deforms in shear, a rotation about any point other than the origin requires a sequence of transformations, and every multi-segment model uses several coordinate systems. A shear matrix maps the unit square to a parallelogram: layers slide parallel to one another and right angles change. A rigid body cannot shear, while skin and the fascicles of pennate muscle (muscle whose fibers attach at an angle to the tendon) shear during movement.</p>
+<p>A rotation matrix rotates about the origin, so rotating a segment about a joint located elsewhere takes three steps: translate the joint to the origin, rotate, and translate back. In rigid-body models each segment has its own coordinate system that moves with it, and rotation matrices convert vectors between the segment and laboratory systems.</p>
+</details>
+<details class="faq">
+<summary>
+What is the inertia matrix of a rigid body, and what does its eigendecomposition give?
+</summary>
+<p>The rigid-body inertia matrix is a 3 by 3 symmetric matrix that describes how the mass distribution of a body resists rotational acceleration about any axis through its center of mass. The diagonal entries <span class="math inline">\(I_{xx}\)</span>, <span class="math inline">\(I_{yy}\)</span> and <span class="math inline">\(I_{zz}\)</span> are the moments of inertia about the coordinate axes. The off-diagonal entries, called products of inertia, couple the axes: a torque about one axis also produces angular acceleration about another.</p>
+<p>Every rigid body has three perpendicular principal axes, and the inertia matrix written in those axes is diagonal. The eigenvectors of the matrix are the principal axes and the eigenvalues are the principal moments of inertia. An elongated limb segment has one small eigenvalue, for rotation about its long axis, and two larger ones. Products of inertia appear whenever the coordinate axes, such as those of a CT scanner, differ from the principal axes.</p>
+</details>
+<details class="faq">
+<summary>
+How are the center of mass and the moment of inertia of a body measured?
+</summary>
+<p>The center of mass is located from a balance of moments, and the moment of inertia from the period of the body swinging as a pendulum. For a person lying on a board hinged at one end and resting on a force sensor at the other, the moments about the hinge sum to zero at rest, so the sensor force determines the position of the center of mass along the board.</p>
+<p>For the moment of inertia, hang the body of mass <span class="math inline">\(m\)</span> from a pivot at distance <span class="math inline">\(d\)</span> from its center of mass and time the period <span class="math inline">\(T\)</span> of small swings: <span class="math inline">\(I_{pivot} = m g d T^2/(4\pi^2)\)</span>. The parallel axis theorem, <span class="math inline">\(I_{pivot} = I_{COM} + m d^2\)</span>, converts this to the value about the center of mass. The radius of gyration <span class="math inline">\(k\)</span>, defined by <span class="math inline">\(I = m k^2\)</span>, is the distance from the axis at which a point mass <span class="math inline">\(m\)</span> has the same moment of inertia.</p>
+</details>
+<details class="faq">
+<summary>
+What is the joint-space inertia matrix (mass matrix) of a two-link arm, and what are interaction torques?
+</summary>
+<p>The joint-space inertia matrix <span class="math inline">\(M(q)\)</span>, also called the mass matrix, is the 2 by 2 matrix that relates the joint torques of a two-link arm to the angular accelerations of its shoulder (<span class="math inline">\(q_1\)</span>) and elbow (<span class="math inline">\(q_2\)</span>). It is a different object from the 3 by 3 rigid-body inertia matrix. In the equation of motion, <span class="math inline">\(M(q)\ddot{q}\)</span> plus velocity-dependent and gravity terms equals the joint torques. The entries of <span class="math inline">\(M\)</span> depend on the segment masses, lengths and moments of inertia and on <span class="math inline">\(\cos q_2\)</span>, so <span class="math inline">\(M\)</span> changes with elbow posture.</p>
+<p>The off-diagonal entry couples the joints: a torque at the shoulder alone also accelerates the elbow. The torque that motion of one segment produces at the other joint is called an interaction torque. Each eigenvector of <span class="math inline">\(M\)</span> is a combination of shoulder and elbow acceleration, and its eigenvalue is the effective inertia for that combination: a torque of given magnitude produces the largest acceleration along the eigenvector with the smaller eigenvalue.</p>
+</details>
+<p>Readings cited in these answers:</p>
+<ul>
+<li>Daffertshofer, A., Lamoth, C. J. C., Meijer, O. G., and Beek, P. J. (2004). PCA in studying coordination and variability: a tutorial. Clinical Biomechanics 19(4):415-428. <a href="https://doi.org/10.1016/j.clinbiomech.2004.01.005" class="uri">https://doi.org/10.1016/j.clinbiomech.2004.01.005</a></li>
+</ul>
+</section>
+<section id="background-reading" class="level2">
+<h2 class="anchored" data-anchor-id="background-reading">Background reading</h2>
+<section id="recommended-background-reading" class="level3">
+<h3 class="anchored" data-anchor-id="recommended-background-reading">Recommended background reading</h3>
+<ul>
+<li>Daffertshofer, A., Lamoth, C. J. C., Meijer, O. G., and Beek, P. J. (2004), PCA in studying coordination and variability: a tutorial, Clinical Biomechanics 19(4):415-428. <a href="https://doi.org/10.1016/j.clinbiomech.2004.01.005">doi:10.1016/j.clinbiomech.2004.01.005</a>. Primary recommendation. A tutorial on principal component analysis, which is the SVD of the centered data matrix, worked on kinematic and EMG data from treadmill walking; the SVD step of the activity written out in full.</li>
+<li>Tresch, M. C., Cheung, V. C. K., and d’Avella, A. (2006), Matrix factorization algorithms for the identification of muscle synergies: evaluation on simulated and experimental data sets, Journal of Neurophysiology 95(4):2199-2212. <a href="https://doi.org/10.1152/jn.00222.2005">doi:10.1152/jn.00222.2005</a>. Compares PCA, factor analysis, independent component analysis, and nonnegative matrix factorization for recovering muscle synergies; read before doing a synergy analysis.</li>
+<li>Hogan, N. (1985), The mechanics of multi-joint posture and movement control, Biological Cybernetics 52(5):315-331. <a href="https://doi.org/10.1007/BF00355754">doi:10.1007/BF00355754</a>. The stiffness and inertia matrices of a two-joint arm and the ellipse representation set by their eigenvectors and eigenvalues; the inertia-matrix step of the activity in its original setting.</li>
+</ul>
+
+
+</section>
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script>
+// Tables on narrow screens. Each table in the page text is put in a box that scrolls sideways
+// alone. A table that does not fit its box, or whose columns would be narrower than MIN_COLUMN,
+// gets the class "stacked": styles.css then shows it one row at a time, with each cell labeled
+// by its column heading. The table roles are set explicitly because a table laid out as blocks
+// otherwise loses them for screen readers.
+document.addEventListener("DOMContentLoaded", function () {
+  var MIN_COLUMN = 150;   // pixels per column below which a table of three or more columns is stacked
+  document.querySelectorAll("main table").forEach(function (table) {
+    var box = document.createElement("div");
+    box.className = "table-scroll";
+    table.parentNode.insertBefore(box, table);
+    box.appendChild(table);
+
+    var heads = Array.prototype.map.call(table.querySelectorAll("thead th"), function (th) {
+      return th.textContent.trim();
+    });
+    if (heads.length < 2) return;
+    table.setAttribute("role", "table");
+    table.querySelectorAll("thead, tbody").forEach(function (g) { g.setAttribute("role", "rowgroup"); });
+    table.querySelectorAll("tr").forEach(function (tr) { tr.setAttribute("role", "row"); });
+    table.querySelectorAll("th").forEach(function (th) { th.setAttribute("role", "columnheader"); });
+    table.querySelectorAll("tbody tr").forEach(function (tr) {
+      Array.prototype.forEach.call(tr.children, function (td, i) {
+        td.setAttribute("role", "cell");
+        if (i === 0) {
+          td.classList.add("row-title");
+          // A title that starts with a number ("1", "14") needs its column heading to make sense.
+          if (/^[0-9]/.test(td.textContent.trim())) td.setAttribute("data-label", heads[0]);
+        } else if (heads[i]) {
+          td.setAttribute("data-label", heads[i]);
+          if (td.querySelector("br")) td.classList.add("several-lines");
+        }
+      });
+    });
+
+    var lastWidth = -1;
+    function fit(force) {
+      if (!force && box.clientWidth === lastWidth) return;   // a change of height alone needs no new layout
+      lastWidth = box.clientWidth;
+      table.classList.remove("stacked");
+      var narrow = heads.length >= 3 && box.clientWidth / heads.length < MIN_COLUMN;
+      if (narrow || table.offsetWidth > box.clientWidth + 1) table.classList.add("stacked");
+    }
+    fit(true);
+    if (window.ResizeObserver) new ResizeObserver(function () { fit(false); }).observe(box);
+    else window.addEventListener("resize", function () { fit(false); });
+    window.addEventListener("load", function () { fit(true); });   // widths change when the web font arrives
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(true); });
+  });
+});
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/madaley\.github\.io\/dynamics-control-biomechanics\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../index.html" class="pagination-link" aria-label="Home and course map">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Home and course map</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../modules/02-differential-equations.html" class="pagination-link" aria-label="2. Differential equations">
+        <span class="nav-page-text">2. Differential equations</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Text: CC BY-NC-SA 4.0. Code: MIT. See <a href="../about.html">About and license</a>.</p>
+<div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/MADaley/dynamics-control-biomechanics/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li><li><a href="https://github.com/MADaley/dynamics-control-biomechanics/edit/main/modules/01-linear-algebra.qmd" class="toc-action"><i class="bi empty"></i>Edit this page</a></li></ul></div></div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

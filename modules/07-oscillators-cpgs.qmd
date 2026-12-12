@@ -10,28 +10,20 @@ How rhythms coordinate. Two coupled oscillators can lock in phase, and networks 
 
 Goal: build a CPG step by step and produce a two-leg rhythm.
 
-After this module you can:
+Learning objectives for this module:
 
 - predict from the coupling strength whether two phase oscillators lock, and at which phase difference;
 - simulate a two-neuron Matsuoka oscillator and state which parameters set its period and its amplitude;
 - couple two Matsuoka oscillators into an antiphase two-leg rhythm;
 - explain why an oscillator with explicit amplitude and frequency inputs is used to drive gait.
 
-| Part | What it involves | Time |
-|---|---|---|
-| Step 1: Prepare | One review article, two textbook sections and one companion script | About 2 hours 25 minutes |
-| Step 2: Activity | One code template in three steps, worked in MATLAB or Python | 45 to 60 minutes of coding |
-| Step 3: Bring the two oscillators together | Discussion | 20 to 30 minutes |
+Time: one review article (about 90 minutes), two textbook sections (about 40 minutes), one companion script (about 15 minutes), 45 to 60 minutes of coding and 20 to 30 minutes of discussion. The module uses limit cycles and the Hopf normal form from Module 4.
 
-: Parts of Module 7 {.striped}
-
-You need MATLAB (tested with R2025b; this module uses no toolboxes) or Python 3 with NumPy, SciPy and Matplotlib (tested with Python 3.12). The module uses limit cycles and the Hopf normal form from Module 4.
-
-## Step 1: Prepare
+## Prepare
 
 ### Read: central pattern generators for locomotion
 
-Read Ijspeert (2008), [Central pattern generators for locomotion control in animals and robots: a review](https://doi.org/10.1016/j.neunet.2008.03.014) (open-access author copy at [EPFL Infoscience](https://infoscience.epfl.ch/record/125126)). Focus on the sections on oscillator models (phase oscillators and the Matsuoka model) and on coupling for gait. The canonical pedagogical review. Budget about 90 minutes.
+Read Ijspeert (2008), [Central pattern generators for locomotion control in animals and robots: a review](https://doi.org/10.1016/j.neunet.2008.03.014) (open-access author copy at [EPFL Infoscience](https://infoscience.epfl.ch/record/125126)). Focus on the sections on oscillator models (phase oscillators and the Matsuoka model) and on coupling for gait. The canonical pedagogical review.
 
 ::: {.discuss}
 - What evidence shows that a spinal circuit can produce a locomotor rhythm with no rhythmic input?
@@ -39,7 +31,7 @@ Read Ijspeert (2008), [Central pattern generators for locomotion control in anim
 
 ### Read: phase difference, drift and phase locking
 
-Strogatz, Nonlinear Dynamics and Chaos (2nd ed.), sections 4.5, Fireflies, and 8.6, Coupled Oscillators and Quasiperiodicity: phase difference, drift, and phase locking. About 40 minutes.
+Strogatz, Nonlinear Dynamics and Chaos (2nd ed.), sections 4.5, Fireflies, and 8.6, Coupled Oscillators and Quasiperiodicity: phase difference, drift, and phase locking.
 
 ### Run: the amplitude-controlled phase oscillator
 
@@ -51,12 +43,12 @@ $$
 x = r\,(1 + \cos\theta) .
 $$
 
-Step 2 changes the amplitude and frequency mid-run and the output follows smoothly; Step 3 couples two of them to a set phase difference. This online modulation is why the form is used to drive gait. Working the fill-in version is optional. About 15 minutes.
+Step 2 changes the amplitude and frequency mid-run and the output follows smoothly; Step 3 couples two of them to a set phase difference. This online modulation is why the form is used to drive gait. Working the fill-in version is optional.
 
 The complete and fill-in versions are in the [download table](#get-the-templates) below, and the complete code is also on the [answer-key page](../answer-keys.qmd#module-7).
 
 ::: {.step}
-Step 1, a single oscillator: amplitude converges to R, phase advances at the set frequency.
+Step 1: A single oscillator: amplitude converges to R, phase advances at the set frequency.
 
 - Do: run the complete version and look at the figures; the fill-ins are optional.
 - Look for: r rises to R and stays there, and the phase portrait spirals out to a circle of radius R.
@@ -67,7 +59,7 @@ Step 1, a single oscillator: amplitude converges to R, phase advances at the set
 ![Example output of Step 1: the same solution in the plane.](../figures/07/w07b_hopf_oscillator_fig2.png){fig-alt="A trajectory in the plane of r cos theta against r sin theta. It starts near the origin and spirals outward to a circle of radius 1."}
 
 ::: {.step}
-Step 2, online modulation: step the amplitude and frequency mid-run.
+Step 2: Online modulation: step the amplitude and frequency mid-run.
 
 - Look for: at t = 6 s the amplitude and frequency change and the output follows smoothly, with no jump.
 :::
@@ -75,14 +67,14 @@ Step 2, online modulation: step the amplitude and frequency mid-run.
 ![Example output of Step 2.](../figures/07/w07b_hopf_oscillator_fig3.png){fig-alt="Two panels against time from 0 to 12 seconds. Top: a dotted setpoint steps from 0.5 to 1.0 at 6 seconds, and the amplitude r follows along a smooth curve and reaches 1.0 at about 8 seconds. Bottom: the output oscillates between 0 and 1 at 1 Hz before 6 seconds, then between 0 and a peak that grows to 2 at 1.5 Hz, with no jump at the change."}
 
 ::: {.step}
-Step 3, two coupled oscillators lock to a set phase difference (a two-leg CPG).
+Step 3: Two coupled oscillators lock to a set phase difference (a two-leg CPG).
 
 - Look for: the two outputs settle half a cycle apart (`Delta = pi`). Try another `Delta`, such as `pi/2`.
 :::
 
 ![Example output of Step 3.](../figures/07/w07b_hopf_oscillator_fig4.png){fig-alt="Outputs of leg 1 and leg 2 against time from 0 to 8 seconds. Both oscillate at 1 Hz and grow to a range of 0 to 2 within about 2 seconds. From about 1 second onward each peak of leg 2 falls midway between two peaks of leg 1."}
 
-## Step 2: Activity, phase locking and the Matsuoka oscillator
+## Activity: phase locking and the Matsuoka oscillator
 
 ### The models
 
@@ -125,7 +117,7 @@ and the same with A and B exchanged. The template uses $w_c = 0$, $0.25$, $0.5$ 
 ### Work through `w07a_cpg_matsuoka`
 
 ::: {.step}
-Step 1, two coupled phase oscillators lock in phase.
+Step 1: Two coupled phase oscillators lock in phase.
 
 - Do: fill in `coupled_phase_eom`, then run.
 - Look for: does the phase difference keep drifting or settle? Compare each `K` with the printed threshold.
@@ -134,7 +126,7 @@ Step 1, two coupled phase oscillators lock in phase.
 ![Example output of Step 1.](../figures/07/w07a_cpg_matsuoka_fig1.png){fig-alt="Three panels of the sine of the phase difference against time from 0 to 100, for K = 0.00, 0.05 and 0.20. At K = 0.00 the trace oscillates between -1 and 1 with a period of about 31. At K = 0.05 it oscillates between -1 and 1 with a longer period, about 36. At K = 0.20 it settles to a constant 0.5 within about 15 time units."}
 
 ::: {.step}
-Step 2, a single two-neuron Matsuoka oscillator (states over time).
+Step 2: A single two-neuron Matsuoka oscillator (states over time).
 
 - Do: fill in `matsuoka_eom`, then run; the parameter table at the end of the step runs on its own.
 - Look for: the two neurons alternate (a half-center rhythm); then read the table.
@@ -149,7 +141,7 @@ Step 2, a single two-neuron Matsuoka oscillator (states over time).
 :::
 
 ::: {.step}
-Step 3, couple two Matsuoka units into a two-leg rhythm.
+Step 3: Couple two Matsuoka units into a two-leg rhythm.
 
 - Do: fill in the two cross-inhibition lines in `matsuoka_pair_eom`, then run.
 - Look for: the phase difference at each coupling weight, and why the strongest weight stops the rhythm.
@@ -184,7 +176,7 @@ Leg B starts almost in phase with leg A. With $w_c = 0$ the two legs are uncoupl
 - What explains the phase difference at each coupling weight, including the weight that stops the rhythm?
 :::
 
-## Step 3: Bring the two oscillators together
+## Bring the two oscillators together
 
 ::: {.discuss}
 Start from what each controller needs as input to produce its output.
@@ -199,8 +191,6 @@ Start from what each controller needs as input to produce its output.
 {{< include ../_includes/faq-07.md >}}
 
 ## Background reading
-
-Each entry lists an open-access location first where one was found, then the DOI.
 
 ### Assigned reading
 

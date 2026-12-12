@@ -10,27 +10,20 @@ Express a mechanical system as $\dot{x} = Ax + Bu$, $y = Cx + Du$. Check whether
 
 Goal: convert a biomechanical ODE to state-space form, test which states are observable from different sensors, and stabilize an inverted pendulum.
 
-After this module you can:
+Learning objectives for this module:
 
 - write a second-order equation of motion as the matrices $A$, $B$, $C$ and $D$;
 - build the controllability matrix and test its rank;
 - test observability for a chosen set of sensors;
 - compute an LQR gain, simulate the closed loop, and explain how the weights $Q$ and $R$ change the response.
 
-| Part | What it involves | Time |
-|---|---|---|
-| Step 1: Prepare | Five recorded lectures | 1 hour 38 minutes of video; about 2.5 hours with pauses for notes and derivations |
-| Step 2: Activity | One code template in three steps, worked in MATLAB or Python, with discussion | 45 to 60 minutes of coding, plus discussion |
+Time: five lectures (1 hour 38 minutes; about 2.5 hours with pauses for notes and derivations) and 45 to 60 minutes of coding. The MATLAB template needs the Control System Toolbox (`ctrb`, `obsv`, `lqr`); the Python version defines the same three functions with `scipy.linalg`. The module uses eigenvalues from Module 1 and the linearized pendulum from Module 3.
 
-: Parts of Module 6 {.striped}
-
-You need MATLAB with the Control System Toolbox (tested with R2025b; the template calls `ctrb`, `obsv` and `lqr`) or Python 3 with NumPy, SciPy and Matplotlib (tested with Python 3.12). The Python version defines the same three functions as short stand-ins built on `scipy.linalg`, so it needs no toolbox. The module uses eigenvalues from Module 1 and the linearized pendulum from Module 3.
-
-## Step 1: Prepare
+## Prepare
 
 ### Watch: five lectures from Control Bootcamp
 
-Steve Brunton, [Control Bootcamp](https://www.youtube.com/playlist?list=PLMrJAkhIeNNR20Mz-VpzgfQs5zrYi085m), lectures 1, 2, 5, 14 and 16. The five videos run 1 hour 38 minutes; with pauses for notes and derivations, plan on about 2.5 hours.
+Steve Brunton, [Control Bootcamp](https://www.youtube.com/playlist?list=PLMrJAkhIeNNR20Mz-VpzgfQs5zrYi085m), lectures 1, 2, 5, 14 and 16.
 
 | Lecture | Title |
 |---|---|
@@ -60,7 +53,7 @@ Lecture 14, LQR control for the inverted pendulum on a cart:
 - What does each of the matrices $Q$ and $R$ penalize in the LQR cost?
 :::
 
-## Step 2: Activity, state space, observability and LQR
+## Activity: state space, observability and LQR
 
 ### The models
 
@@ -99,14 +92,14 @@ $Q$ weights the state error and $R$ weights the control torque. The template com
 ### Work through `w06_statespace_lqr`
 
 ::: {.step}
-Step 1, a 1-DOF muscle-driven joint as a state-space system.
+Step 1: A 1-DOF muscle-driven joint as a state-space system.
 
 - Do: fill in `A`, `B`, `C` and `D` so that `xdot = A*x + B*u` and `y = C*x + D*u` reproduce the joint equation.
 - Look for: the printed open-loop poles. What do complex poles with a negative real part mean for the joint?
 :::
 
 ::: {.step}
-Step 2, controllability (by hand) and observability (for different sensors).
+Step 2: Controllability (by hand) and observability (for different sensors).
 
 - Do: build the controllability matrix by hand; the loop then tests observability for three sensor sets.
 - Look for: rank 2 means controllable (or observable). Then set `kstiff = 0` in Step 1, rerun Steps 1 and 2, and compare velocity-only sensing.
@@ -120,7 +113,7 @@ For the biology, muscle spindles signal muscle length and its rate of change, an
 :::
 
 ::: {.step}
-Step 3, stabilize an inverted pendulum with LQR.
+Step 3: Stabilize an inverted pendulum with LQR.
 
 - Do: for each `Q`, compute the LQR gain and simulate the closed loop; the plots are drawn for you. Then set `R = 10` and rerun the step.
 - Look for: which `Q` settles fastest, which needs the most torque, and why the heavy velocity weight (`Q = diag([1 100])`) returns slowly. What does the larger `R` change, and why?
@@ -161,8 +154,6 @@ Modules 8 and 9 return to these questions.
 {{< include ../_includes/faq-06.md >}}
 
 ## Background reading
-
-Each entry lists an open-access location first where one was found, then the DOI.
 
 ### Recommended background reading
 

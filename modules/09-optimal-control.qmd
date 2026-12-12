@@ -10,27 +10,20 @@ Instead of specifying a controller, specify a cost and let the optimizer find th
 
 Goal: solve a trajectory-optimization problem by single shooting, using the ready-made IMSI activity.
 
-After this module you can:
+Learning objectives for this module:
 
 - pose an optimization problem as decision variables, a cost and constraints;
 - solve a constrained optimization problem with `fmincon` (MATLAB) or `scipy.optimize.minimize` (Python);
 - set up single shooting: force nodes as decision variables, a simulation inside the constraint function, and conditions on the final state;
 - explain how the choice of cost changes the optimal force profile.
 
-| Part | What it involves | Time |
-|---|---|---|
-| Step 1: Prepare | One recorded workshop, three short lectures and one article to skim | The workshop recording is 1 hour 26 minutes long (about 2 hours with pauses); 26 minutes of lectures (about 40 minutes with pauses); about 20 minutes for the article |
-| Step 2: Activity | One code template in two steps, worked in MATLAB or Python, with discussion | 45 to 60 minutes of coding, plus discussion |
+Time: one recorded workshop (1 hour 26 minutes; about 2 hours with pauses), three short lectures (26 minutes; about 40 minutes with pauses), one article to skim (about 20 minutes) and 45 to 60 minutes of coding. The MATLAB template needs the Optimization Toolbox (`fmincon`); the Python version uses `scipy.optimize.minimize`. The module uses numerical integration from Module 2 and LQR from Module 6.
 
-: Parts of Module 9 {.striped}
-
-You need MATLAB with the Optimization Toolbox (tested with R2025b; the template calls `fmincon`) or Python 3 with NumPy, SciPy and Matplotlib (tested with Python 3.12). The Python version uses `scipy.optimize.minimize` with the SLSQP method, so it needs no toolbox. Both reach the same solution. The module uses numerical integration from Module 2 and LQR from Module 6.
-
-## Step 1: Prepare
+## Prepare
 
 ### Watch: Optimal Control and Reinforcement Learning
 
-IMSI workshop, Optimal Control and Reinforcement Learning (Hubicki, 2024): the main preparation, and the source of the activity. The recording is 1 hour 26 minutes long; with pauses, plan on about 2 hours. Hubicki sets up an optimization problem as decision variables, a cost and constraints, using a fence that must enclose the most area, and solves it with `fmincon`. He then poses the gas-pedal problem, a point mass that must stop at a target, and solves it by single shooting. At the end he compares single shooting with direct collocation. The `w09_optimal_control` template rebuilds both exercises, so coding along is optional. Note one difference for the discussion: the workshop's cost is the final time, with limits on the force, and the template's cost is the control effort over a fixed 3 s.
+IMSI workshop, Optimal Control and Reinforcement Learning (Hubicki, 2024): the main preparation, and the source of the activity. Hubicki sets up an optimization problem as decision variables, a cost and constraints, using a fence that must enclose the most area, and solves it with `fmincon`. He then poses the gas-pedal problem, a point mass that must stop at a target, and solves it by single shooting. At the end he compares single shooting with direct collocation. The `w09_optimal_control` template rebuilds both exercises, so coding along is optional.
 
 {{< video https://www.youtube.com/watch?v=RmFdYEhDQ7s title="IMSI Workshop on Optimal Control (Hubicki, 2024)" >}}
 
@@ -40,7 +33,7 @@ IMSI workshop, Optimal Control and Reinforcement Learning (Hubicki, 2024): the m
 
 ### Watch: three lectures on state estimation
 
-Steve Brunton, [Control Bootcamp](https://www.youtube.com/playlist?list=PLMrJAkhIeNNR20Mz-VpzgfQs5zrYi085m), lectures 17, 18 and 22. The three videos run 26 minutes; plan on about 40 minutes.
+Steve Brunton, [Control Bootcamp](https://www.youtube.com/playlist?list=PLMrJAkhIeNNR20Mz-VpzgfQs5zrYi085m), lectures 17, 18 and 22.
 
 | Lecture | Title |
 |---|---|
@@ -54,11 +47,11 @@ In lecture 17 Brunton builds an estimator: a copy of the model that predicts the
 
 ### Read: the cost of walking
 
-Skim Kuo (2002), [Energetics of actively powered locomotion using the simplest walking model](https://doi.org/10.1115/1.1427703), again with an energetic eye: the simplest walking model predicts a metabolic cost of transport, an optimal-control result about the cost of movement rather than a fixed controller. About 20 minutes.
+Skim Kuo (2002), [Energetics of actively powered locomotion using the simplest walking model](https://doi.org/10.1115/1.1427703), again with an energetic eye: the simplest walking model predicts a metabolic cost of transport, an optimal-control result about the cost of movement rather than a fixed controller.
 
-## Step 2: Activity, constrained optimization and single shooting
+## Activity: constrained optimization and single shooting
 
-### The two problems
+### The problems
 
 The fence problem: choose the width $w$ and height $h$ of a rectangle to maximize the area $w h$ with the perimeter fixed at $P = 20$,
 
@@ -81,14 +74,14 @@ Each evaluation of the constraints integrates the equation of motion with the ad
 ### Work through `w09_optimal_control`
 
 ::: {.step}
-Step 1, warm-up: constrained optimization (the "fence" problem).
+Step 1: Warm-up: constrained optimization (the "fence" problem).
 
 - Do: fill in the solver call, then run.
 - Look for: the printed `w` and `h`. Why is a square optimal?
 :::
 
 ::: {.step}
-Step 2, the dynamic problem: choose forces so a point mass stops at a target.
+Step 2: The dynamic problem: choose forces so a point mass stops at a target.
 
 - Do: fill in the solver call that chooses the `N` force nodes, then run.
 - Look for: the force profile (push, then brake) and the printed final position, final speed, control effort and force nodes. Why are the first and last nodes smaller than their neighbors?
@@ -134,8 +127,6 @@ Ryu and Kuo (2021) propose that a CPG can be read as the optimal state estimator
 {{< include ../_includes/faq-09.md >}}
 
 ## Background reading
-
-Each entry lists an open-access location first where one was found, then the DOI.
 
 ### Assigned reading
 

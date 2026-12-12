@@ -10,24 +10,16 @@ The simplest possible starting components for gait. A passive walker's stride is
 
 Goal: simulate two reduced gait templates and analyze a stride as a limit cycle.
 
-After this module you can:
+Learning objectives for this module:
 
 - describe one step of a rimless wheel as a continuous roll followed by a collision, and write both parts as equations;
 - find the steady rolling speed as the fixed point of a return map, and judge its stability from the slope of the map;
 - write a spring-mass hopper as a hybrid system with a flight phase, a stance phase and two switching events;
 - explain why the wheel returns to one speed after a disturbance and the hopper repeats any apex height from which it starts.
 
-| Part | What it involves | Time |
-|---|---|---|
-| Step 1: Prepare | Two papers to skim, one interactive demonstration (about 15 minutes) and one video segment (about 20 minutes) | About 2 to 4 hours, depending on prior experience |
-| Steps 2 to 4: Activities | Two code templates, worked in MATLAB or Python, with discussion | 45 to 60 minutes of coding, plus discussion |
-| Going further | The Spring-Mass Running Lab, optional | Your choice |
+Time: two papers to skim, one interactive demonstration (about 15 minutes), one video segment (about 20 minutes) and 45 to 60 minutes of coding. The module uses the pendulum phase plane from Module 3, limit cycles and return maps from Module 4, and event detection in the ODE solvers from Module 2.
 
-: Parts of Module 5 {.striped}
-
-You need MATLAB (tested with R2025b; this module uses no toolboxes) or Python 3 with NumPy, SciPy and Matplotlib (tested with Python 3.12). The module uses the pendulum phase plane from Module 3, limit cycles and return maps from Module 4, and event detection in the ODE solvers from Module 2.
-
-## Step 1: Prepare
+## Prepare
 
 ### Read: the simplest walking model
 
@@ -40,7 +32,7 @@ Kuo (2002), [Energetics of actively powered locomotion using the simplest walkin
 
 ### Explore: an interactive rimless wheel
 
-[Rimless Wheel Locomotion](https://demonstrations.wolfram.com/RimlessWheelLocomotion/) (Chyou, 2011), Wolfram Demonstrations Project. About 15 minutes. An interactive rimless wheel, the simplest passive walker, after McGeer (1990). Change the number of spokes and the slope and watch whether the wheel settles into steady rolling. More spokes give shorter steps, and each foot collision then removes a smaller fraction of the wheel's speed. Open it in the browser (Open Notebook in Cloud) or download the notebook for the free Wolfram Player. It introduces the rimless wheel activity.
+[Rimless Wheel Locomotion](https://demonstrations.wolfram.com/RimlessWheelLocomotion/) (Chyou, 2011), Wolfram Demonstrations Project. An interactive rimless wheel, the simplest passive walker, after McGeer (1990). Change the number of spokes and the slope and watch whether the wheel settles into steady rolling. More spokes give shorter steps, and each foot collision then removes a smaller fraction of the wheel's speed. Open it in the browser (Open Notebook in Cloud) or download the notebook for the free Wolfram Player.
 
 ::: {.discuss}
 Before you move each slider, predict the result.
@@ -64,7 +56,7 @@ IMSI workshop, So You Want to Simulate Movement (Hubicki, 2025). The full record
 
 {{< video https://www.youtube.com/watch?v=U78D5LDGmCI title="So You Want to Simulate Movement, IMSI workshop by Christian Hubicki, 2025" >}}
 
-[Watch So You Want to Simulate Movement on YouTube](https://www.youtube.com/watch?v=U78D5LDGmCI). The [workshop page on the IMSI curriculum site](https://movementscience.github.io/all-modules/simluating-movement.html) lists its summary and learning objectives.
+The [workshop page on the IMSI curriculum site](https://movementscience.github.io/all-modules/simluating-movement.html) lists its summary and learning objectives.
 
 ::: {.discuss}
 In the simulation, the equations of motion change when a condition on the state becomes true.
@@ -73,7 +65,7 @@ In the simulation, the equations of motion change when a condition on the state 
 - What is that condition at liftoff?
 :::
 
-## Step 2: Activity 1, the rimless wheel
+## Activity 1: the rimless wheel
 
 ### The model
 
@@ -98,21 +90,21 @@ Gravity on the slope replaces the energy lost in the collision, so the step-to-s
 ### Work through `w05b_rimless_wheel`
 
 ::: {.step}
-Step 0, parameters.
+Step 0: Parameters.
 
 - Do: run as is first. Then try `alpha` from 0.25 to 0.5 and `gamma` from 0.04 to 0.12, rerunning Steps 0 to 3 each time.
 - Look for: at `gamma = 0.08`, for which spoke angles `alpha` does the wheel keep rolling, and for which does it stall? How does the slope change that?
 :::
 
 ::: {.step}
-Step 1, iterate the continuous roll and the collision map.
+Step 1: Iterate the continuous roll and the collision map.
 
 - Do: fill in `rimless_eom` and the collision line, then run.
 - Look for: the printed steady rolling speed, or the step at which the wheel stalled.
 :::
 
 ::: {.step}
-Step 2, the return map, $\omega_{n+1}$ against $\omega_n$, and the gait cycle.
+Step 2: The return map, $\omega_{n+1}$ against $\omega_n$, and the gait cycle.
 
 - Do: run; nothing to fill in.
 - Look for: where does the return map cross the identity line? Does the speed approach that point with each step?
@@ -121,7 +113,7 @@ Step 2, the return map, $\omega_{n+1}$ against $\omega_n$, and the gait cycle.
 ![Example output of Step 2 with the starting parameters.](../figures/05/w05b_rimless_wheel_fig1.png){fig-alt="Three panels. Left: the speed after each collision falls from about 1.47 rad/s at step 1 and levels off near 1.07 rad/s by about step 10. Middle: the return map, speed after step n+1 against speed after step n, is a line of points that meets the dotted identity line near 1.07 rad/s. Right: the phase portrait of angular speed against stance angle shows successive steps spiraling in to one closed loop, the limit cycle."}
 
 ::: {.step}
-Step 3, the states over time.
+Step 3: The states over time.
 
 - Do: run; nothing to fill in.
 - Look for: does each step take the same time once the speed has settled?
@@ -153,7 +145,7 @@ In the map for $\omega^2$ the slope is $\cos^2 2\alpha$.
 - Why is a larger fraction of the wheel's energy lost at each collision when the step is longer?
 :::
 
-## Step 3: Activity 2, the spring-mass hopper
+## Activity 2: the spring-mass hopper
 
 ### The model
 
@@ -170,21 +162,21 @@ Touchdown is the event at which $z$ falls through $L_0$, and liftoff is the even
 ### Work through `w05a_slip_hopper`
 
 ::: {.step}
-Step 0, parameters and initial state.
+Step 0: Parameters and initial state.
 
 - Do: run as is first. In Step 4 you will come back here to change the drop height `z0`.
 - Look for: `z0 > L0`, so the hopper starts in flight, at rest at the top of a hop.
 :::
 
 ::: {.step}
-Step 1, run the hybrid simulation.
+Step 1: Run the hybrid simulation.
 
 - Do: fill in `flight_eom` and `stance_eom`, then run.
 - Look for: `tStance` lists the start and end time of each stance phase. How long is one stance?
 :::
 
 ::: {.step}
-Step 2, the two states over time (height and vertical velocity).
+Step 2: The two states over time (height and vertical velocity).
 
 - Do: run; nothing to fill in.
 - Look for: in the shaded stance phases ($z < L_0$), how does the velocity change?
@@ -193,7 +185,7 @@ Step 2, the two states over time (height and vertical velocity).
 ![Example output of Step 2 with the starting parameters.](../figures/05/w05a_slip_hopper_fig1.png){fig-alt="Two panels against time over six hops. Top: height starts at 1.20 m, falls to about 0.95 m in each short shaded stance phase below the leg rest length of 1.0 m, and returns to 1.20 m at every apex. Bottom: vertical velocity falls linearly to -2 m/s during each flight, reverses to +2 m/s within each stance phase, and repeats identically."}
 
 ::: {.step}
-Step 3, the phase portrait.
+Step 3: The phase portrait.
 
 - Do: run; nothing to fill in.
 - Look for: do the six hops trace one loop or six different loops?
@@ -202,7 +194,7 @@ Step 3, the phase portrait.
 ![Example output of Step 3 with the starting parameters.](../figures/05/w05a_slip_hopper_fig2.png){fig-alt="Phase portrait of vertical velocity against height. All six hops trace the same closed loop, a periodic orbit, with the stance part of the loop below the leg rest length of 1.0 m."}
 
 ::: {.step}
-Step 4, check periodicity.
+Step 4: Check periodicity.
 
 - Do: change the drop height `z0` in Step 0 (for example 1.05 or 1.50), rerun Steps 0 to 4, and confirm from the printed apex heights that each height repeats.
 - Look for: does the hopper repeat the new apex height, or does the apex height return toward 1.20 m?
@@ -226,7 +218,7 @@ Compare the two models.
 - Why does the wheel return to one speed after a disturbance while the hopper repeats any apex height?
 :::
 
-## Step 4: Bring the two models together
+## Bring the two models together
 
 ::: {.discuss}
 - What makes a passive gait self-stable?
@@ -263,8 +255,6 @@ Hint: relate your answer to the collision loss of the rimless wheel in Activity 
 
 The hopper in Activity 2 moves only vertically. In the [Spring-Mass Running Lab](https://madaley.github.io/HybridDynamics/) the model is a planar runner with a forward speed and a leg angle. The lab runs in any browser with nothing to install, and its seven lessons use the terms of this module: phases, switching events, periodic gaits and return maps. The same lessons, with an eighth on numerical methods, are MATLAB live scripts in the [HybridDynamics toolkit](https://github.com/MADaley/HybridDynamics) (MIT license; no toolboxes; tested with MATLAB R2025b).
 
-Lessons 1 to 4 continue directly from this module. In Lessons 5 to 7 the model is applied to research questions on leg stiffness, swing-leg control and uneven ground. Lesson 8 covers event detection, introduced in Module 2.
-
 | Lesson | Goal | Link to this module | MATLAB live script |
 |---|---|---|---|
 | 1. Hybrid systems: a ball in a box | Identify the three parts of a hybrid model: flows, guards and resets. | The hopper's two equations of motion are flows, and touchdown and liftoff are guards. The wheel's collision is a reset. | `L1_hybridSystems.m` |
@@ -278,7 +268,7 @@ Lessons 1 to 4 continue directly from this module. In Lessons 5 to 7 the model i
 
 : Lessons of the Spring-Mass Running Lab and their links to Module 5. Lesson 8 is in the MATLAB toolkit only. {.striped}
 
-Each lesson in the lab has a goal, a short text, tasks to try in the simulator and a check question with its answer. The toolkit's [concept notes](https://github.com/MADaley/HybridDynamics/blob/main/docs/concepts.md) explain how a hybrid model is written as phases, guards, resets and transitions, and its [live scripts](https://github.com/MADaley/HybridDynamics/tree/main/livescripts) repeat each lesson in MATLAB.
+The toolkit's [concept notes](https://github.com/MADaley/HybridDynamics/blob/main/docs/concepts.md) explain how a hybrid model is written as phases, guards, resets and transitions; the scripts are in its [`livescripts` folder](https://github.com/MADaley/HybridDynamics/tree/main/livescripts).
 
 ::: {.discuss}
 After Lesson 4: the vertical hopper repeats any apex height from which it starts. With the total energy held fixed, the planar runner can return to its apex height after a small error.
@@ -298,8 +288,6 @@ After Lesson 4 (the lab's own check question): a gait has $\lambda = -0.6$. An e
 
 ## Background reading
 
-Each entry lists an open-access location first where one was found, then the DOI.
-
 ### Assigned reading
 
 {{< include ../_includes/readings-05-assigned.md >}}
@@ -310,11 +298,11 @@ Each entry lists an open-access location first where one was found, then the DOI
 
 ### Related workshop videos
 
-IMSI workshop, Balance, stability, and agility (Sawicki, 2025), 1 hour 34 minutes. Presents stability and agility in terms of limit cycles and phase portraits, and reviews practical stability metrics (margin of stability, whole-body angular momentum, foot-placement predictability). A strong conceptual companion to this module. [Workshop page](https://movementscience.github.io/all-modules/balance-stability-agility.html); [watch Balance, stability, and agility on YouTube](https://www.youtube.com/watch?v=mjeVAn8aH58).
+IMSI workshop, Balance, stability, and agility (Sawicki, 2025), 1 hour 34 minutes. Presents stability and agility in terms of limit cycles and phase portraits, and reviews practical stability metrics (margin of stability, whole-body angular momentum, foot-placement predictability). A strong conceptual companion to this module. [Workshop page](https://movementscience.github.io/all-modules/balance-stability-agility.html).
 
 {{< video https://www.youtube.com/watch?v=mjeVAn8aH58 title="Balance, stability, and agility, IMSI workshop by Greg Sawicki, 2025" >}}
 
-IMSI workshop, Scaling and dimensional analysis (Daley, 2025), 1 hour 25 minutes. Useful for nondimensionalizing these templates so that one simulation represents many body sizes. [Workshop page](https://movementscience.github.io/all-modules/scaling-dimensional-analysis.html); [watch Scaling and dimensional analysis on YouTube](https://www.youtube.com/watch?v=ySWWyKLoL7M).
+IMSI workshop, Scaling and dimensional analysis (Daley, 2025), 1 hour 25 minutes. Useful for nondimensionalizing these templates so that one simulation represents many body sizes. [Workshop page](https://movementscience.github.io/all-modules/scaling-dimensional-analysis.html).
 
 {{< video https://www.youtube.com/watch?v=ySWWyKLoL7M title="Scaling and dimensional analysis, IMSI workshop by Monica Daley, 2025" >}}
 

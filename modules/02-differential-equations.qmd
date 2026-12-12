@@ -10,23 +10,16 @@ How to turn a differential equation into a running simulation. The spring-mass-d
 
 Goal: implement and compare integrators on one simple system, and identify when a numerical solution becomes unstable.
 
-After this module you can:
+Learning objectives for this module:
 
 - write a second-order equation of motion as a first-order system in a state vector;
 - implement Forward Euler and the classical fourth-order Runge-Kutta method (RK4) by hand;
 - run an adaptive solver (`ode45` in MATLAB, `solve_ivp` in Python) and interpret the step sizes it chooses;
 - predict the largest stable Forward Euler step from the eigenvalues of the system matrix.
 
-| Part | What it involves | Time |
-|---|---|---|
-| Step 1: Prepare | Two videos (about 75 minutes and about 30 minutes) | 2 to 4 hours in total, depending on prior experience |
-| Step 2: Activity | One code template in six steps, worked in MATLAB or Python, with discussion | 45 to 60 minutes of coding, plus discussion |
+Time: two videos (about 75 and 30 minutes) and 45 to 60 minutes of coding. The module uses eigenvalues from Module 1.
 
-: Parts of Module 2 {.striped}
-
-You need MATLAB (tested with R2025b; this module uses no toolboxes) or Python 3 with NumPy, SciPy and Matplotlib (tested with Python 3.12). The module uses eigenvalues from Module 1.
-
-## Step 1: Prepare
+## Prepare
 
 ### Watch: So You Want to Simulate Movement
 
@@ -34,7 +27,7 @@ IMSI workshop, So You Want to Simulate Movement (Hubicki, 2025). Hubicki derives
 
 {{< video https://www.youtube.com/watch?v=U78D5LDGmCI title="So You Want to Simulate Movement, IMSI workshop by Christian Hubicki, 2025" >}}
 
-[Watch So You Want to Simulate Movement on YouTube](https://www.youtube.com/watch?v=U78D5LDGmCI). The [workshop page on the IMSI curriculum site](https://movementscience.github.io/all-modules/simluating-movement.html) lists its summary and learning objectives.
+The [workshop page on the IMSI curriculum site](https://movementscience.github.io/all-modules/simluating-movement.html) lists its summary and learning objectives.
 
 ::: {.discuss}
 - Which two quantities make up the state of the pendulum?
@@ -43,7 +36,7 @@ IMSI workshop, So You Want to Simulate Movement (Hubicki, 2025). Hubicki derives
 
 ### Watch: a first look at differential equations
 
-3Blue1Brown, [Differential equations, a tourist's guide](https://www.youtube.com/watch?v=p_di4Zn4wz4), chapter 1 of the [Differential Equations series](https://www.3blue1brown.com/topics/differential-equations). Vector fields and phase space intuition. About 30 minutes.
+3Blue1Brown, [Differential equations, a tourist's guide](https://www.youtube.com/watch?v=p_di4Zn4wz4), chapter 1 of the [Differential Equations series](https://www.3blue1brown.com/topics/differential-equations). Vector fields and phase space intuition.
 
 {{< video https://www.youtube.com/watch?v=p_di4Zn4wz4 title="Differential equations, a tourist's guide, chapter 1 of the Differential Equations series by 3Blue1Brown" >}}
 
@@ -52,7 +45,7 @@ IMSI workshop, So You Want to Simulate Movement (Hubicki, 2025). Hubicki derives
 - What does the arrow drawn at that point represent?
 :::
 
-## Step 2: Activity, three integrators for one spring-mass-damper
+## Activity: three integrators for one spring-mass-damper
 
 ### The model
 
@@ -105,35 +98,35 @@ For the starting parameters the eigenvalues are $-2 \pm 9.80i$, so $h_{\max} = 0
 ### Work through `w02_integrators`
 
 ::: {.step}
-Step 0, parameters of $m\ddot{x} + c\dot{x} + kx = 0$.
+Step 0: Parameters of $m\ddot{x} + c\dot{x} + kx = 0$.
 
 - Do: run as is (`zeta = 0.2`, under-damped). Later set `zeta = 1` (critically damped) or `zeta = 2` (over-damped) and rerun Steps 0 to 5.
 - Look for: are the printed eigenvalues a complex pair or two real numbers, and how does that change with `zeta`?
 :::
 
 ::: {.step}
-Step 1, Forward Euler (hand-coded).
+Step 1: Forward Euler (hand-coded).
 
 - Do: fill in `smd_eom` and the Forward Euler update, then run.
 - Look for: nothing is plotted yet; `XE` now holds the Euler solution, one row per time step.
 :::
 
 ::: {.step}
-Step 2, classical fourth-order Runge-Kutta (hand-coded).
+Step 2: Classical fourth-order Runge-Kutta (hand-coded).
 
 - Do: fill in the four slopes `s1` to `s4` and the weighted update, then run.
 - Look for: nothing is plotted yet; `XR` now holds the RK4 solution on the same time grid as `XE`.
 :::
 
 ::: {.step}
-Step 3, an adaptive solver (`ode45` in MATLAB; `solve_ivp` with RK45 in Python).
+Step 3: An adaptive solver (`ode45` in MATLAB; `solve_ivp` with RK45 in Python).
 
 - Do: run; then tighten the relative tolerance (`RelTol` in MATLAB, `rtol` in Python; for example to `1e-6`) and rerun to see how the step count changes.
 - Look for: how many steps did the adaptive solver take, compared with the `N` fixed steps of Euler and RK4?
 :::
 
 ::: {.step}
-Step 4, compare the states over time (position and velocity).
+Step 4: Compare the states over time (position and velocity).
 
 - Do: run; nothing to fill in.
 - Look for: do the three methods agree at `h = 0.005` s? Which one decays more slowly than the other two?
@@ -146,7 +139,7 @@ Step 4, compare the states over time (position and velocity).
 :::
 
 ::: {.step}
-Step 5, where Forward Euler becomes unstable (stability depends on step size).
+Step 5: Where Forward Euler becomes unstable (stability depends on step size).
 
 - Do: run; then change `zeta` in Step 0, rerun Steps 0 to 5, and compare the new `h_max` with the four panels.
 - Look for: which panel's `h` equals the stability limit `h_max`, and what happens to the amplitude of its trace?
@@ -186,8 +179,6 @@ The complete code is on the [answer-key page](../answer-keys.qmd#module-2).
 {{< include ../_includes/faq-02.md >}}
 
 ## Background reading
-
-Each entry lists an open-access location first where one was found, then the DOI.
 
 ### Recommended background reading
 

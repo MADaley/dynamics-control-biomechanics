@@ -16,6 +16,8 @@ main a:not(.btn) { text-decoration: underline; }
 /* Each activity step: what to do and what to look for. */
 .step { border-left: 0.35rem solid #1f3a5f; padding: 0.4rem 1rem; margin: 1rem 0; }
 body.quarto-dark .step { border-left-color: #7fc4ff; }
+/* The first line of a step box is its title. */
+.step > p:first-child { font-weight: 600; }
 
 /* Collapsible FAQ entries. */
 details.faq { border: 1px solid rgba(128, 128, 128, 0.5); border-radius: 0.3rem; padding: 0.6rem 1rem; margin: 0.6rem 0; }

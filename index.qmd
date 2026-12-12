@@ -10,7 +10,7 @@ All ten modules are available. Some discussion questions are drafts that await r
 
 ## Overview
 
-This course is for anyone who who wants to develop working fluency in dynamical systems, state-space representations, and control theory: enough to read, build, and analyze simulations that integrate mechanics and control. The emphasis is biomechanics and movement control, including central pattern generator (CPG) models for locomotion.  
+This course is for anyone who wants to develop working fluency in dynamical systems, state-space representations, and control theory: enough to read, build, and analyze simulations that integrate mechanics and control. The emphasis is biomechanics and movement control, including central pattern generator (CPG) models for locomotion.  
 
 Background in calculus is assumed, but not necessarily linear algebra or differential equations. We provide resources to build the necessary mathematical intuition. The course combines openly available video lectures (3Blue1Brown, Gilbert Strang, Steve Brunton, Steven Strogatz, Christian Hubicki, and Integrative Movement Sciences Institute) with hands-on coding exercises and discussion questions. Every activity is provided in both MATLAB and Python. Fluency in one of the two languages is assumed; you do not need both.
 
@@ -59,6 +59,6 @@ Several modules use recorded research workshops of the Integrative Movement Scie
 
 ## General questions
 
-Answers to conceptual questions that come up often when working through this material.  Answers here are a short starting point; the module's readings and code templates provide furthe depth.
+Answers to conceptual questions that come up often when working through this material.  Answers here are a short starting point; the module's readings and code templates provide further depth.
 
 {{< include _includes/faq-general.md >}}

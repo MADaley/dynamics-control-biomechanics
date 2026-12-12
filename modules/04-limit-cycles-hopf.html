@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="The van der Pol oscillator, the supercritical Hopf normal form and its bifurcation diagram: how a stable equilibrium becomes a stable rhythm.">
+
+<title>Module 4: Dynamical Systems II – Dynamics and Control for Biomechanics</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../modules/05-gait-templates.html" rel="next">
+<link href="../modules/03-phase-plane.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-e7b5c1d90a1fb19a2f6a376230da322f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-7d072385fb80e2fd710cf7274a43f0ae.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-e7b5c1d90a1fb19a2f6a376230da322f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title"><span class="title-full">Dynamics and Control for Biomechanics</span><span class="title-short">Dynamics &amp; Control</span></span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../answer-keys.html"> 
+<span class="menu-text">Answer keys</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../modules/01-linear-algebra.html">Modules</a></li><li class="breadcrumb-item"><a href="../modules/04-limit-cycles-hopf.html">4. Limit cycles and Hopf</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Home and course map</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Modules</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../modules/01-linear-algebra.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1. Linear algebra</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../modules/02-differential-equations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2. Differential equations</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../modules/03-phase-plane.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. Phase-plane analysis</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../modules/04-limit-cycles-hopf.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">4. Limit cycles and Hopf</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../modules/05-gait-templates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5. Gait templates</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../modules/06-state-space-feedback.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6. State space and feedback</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../modules/07-oscillators-cpgs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7. Oscillators and CPGs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../modules/08-balance-feedback.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8. Balance feedback</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../modules/09-optimal-control.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Optimal control</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../modules/10-capstone.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Capstone</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../answer-keys.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Answer keys</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../about.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">About and license</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
+  <li><a href="#prepare" id="toc-prepare" class="nav-link" data-scroll-target="#prepare">Prepare</a></li>
+  <li><a href="#activity-limit-cycles-and-the-hopf-bifurcation" id="toc-activity-limit-cycles-and-the-hopf-bifurcation" class="nav-link" data-scroll-target="#activity-limit-cycles-and-the-hopf-bifurcation">Activity: limit cycles and the Hopf bifurcation</a></li>
+  <li><a href="#frequently-asked-questions" id="toc-frequently-asked-questions" class="nav-link" data-scroll-target="#frequently-asked-questions">Frequently asked questions</a></li>
+  <li><a href="#background-reading" id="toc-background-reading" class="nav-link" data-scroll-target="#background-reading">Background reading</a></li>
+  </ul>
+<div class="toc-actions"><ul class="collapse"><li><a href="https://github.com/MADaley/dynamics-control-biomechanics/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li><li><a href="https://github.com/MADaley/dynamics-control-biomechanics/edit/main/modules/04-limit-cycles-hopf.qmd" class="toc-action"><i class="bi empty"></i>Edit this page</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<a class="skip-link" href="#quarto-document-content">Skip to main content</a>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../modules/01-linear-algebra.html">Modules</a></li><li class="breadcrumb-item"><a href="../modules/04-limit-cycles-hopf.html">4. Limit cycles and Hopf</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Module 4: Dynamical Systems II</h1>
+<p class="subtitle lead">Limit cycles and the Hopf bifurcation</p>
+</div>
+
+<div>
+  <div class="description">
+    The van der Pol oscillator, the supercritical Hopf normal form and its bifurcation diagram: how a stable equilibrium becomes a stable rhythm.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="overview" class="level2">
+<h2 class="anchored" data-anchor-id="overview">Overview</h2>
+<p>The mathematics of rhythm. How limit cycles arise, how the van der Pol oscillator behaves, and how a stable equilibrium turns rhythmic through a Hopf bifurcation. This is the conceptual foundation for central pattern generators (CPGs).</p>
+<p>Goal: create a limit cycle from a Hopf bifurcation in your own code.</p>
+<p>Learning objectives for this module:</p>
+<ul>
+<li>simulate the van der Pol oscillator and describe how its limit cycle changes with the nonlinearity parameter;</li>
+<li>write the supercritical Hopf normal form in polar coordinates and find its steady amplitudes;</li>
+<li>test whether a closed orbit is a limit cycle by starting trajectories inside and outside it;</li>
+<li>interpret a bifurcation diagram: the stable and unstable branches and the parameter value at which stability changes.</li>
+</ul>
+<p>Time: two lectures (about 1 hour 55 minutes) and 45 to 60 minutes of coding. The module uses phase portraits and fixed-point classification from Module 3.</p>
+</section>
+<section id="prepare" class="level2">
+<h2 class="anchored" data-anchor-id="prepare">Prepare</h2>
+<section id="watch-two-lectures-from-nonlinear-dynamics-and-chaos" class="level3">
+<h3 class="anchored" data-anchor-id="watch-two-lectures-from-nonlinear-dynamics-and-chaos">Watch: two lectures from Nonlinear Dynamics and Chaos</h3>
+<p>Strogatz, <a href="https://www.youtube.com/playlist?list=PLbN57C5Zdl6j_qJA-pARJnKsmROzPnO9V">Nonlinear Dynamics and Chaos (Cornell MAE 5790)</a>, lectures 10 and 12: the van der Pol oscillator, then bifurcations in two-dimensional systems including the Hopf.</p>
+<p>Lecture 10, van der Pol oscillator:</p>
+<div class="quarto-video ratio ratio-16x9"><iframe data-external="1" src="https://www.youtube.com/embed/O1lQrHemPsw" title="van der Pol oscillator, lecture 10 of Nonlinear Dynamics and Chaos (Cornell MAE 5790) by Steven Strogatz" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe></div>
+<div class="discuss">
+<ul>
+<li>In the van der Pol equation, for which values of <span class="math inline">\(x\)</span> does the damping term add energy?</li>
+<li>For which values of <span class="math inline">\(x\)</span> does it remove energy?</li>
+</ul>
+</div>
+<p>Lecture 12, Bifurcations in two dimensional systems:</p>
+<div class="quarto-video ratio ratio-16x9"><iframe data-external="1" src="https://www.youtube.com/embed/oqKAVqe71vw" title="Bifurcations in two dimensional systems, lecture 12 of Nonlinear Dynamics and Chaos (Cornell MAE 5790) by Steven Strogatz" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe></div>
+<div class="discuss">
+<ul>
+<li>At a Hopf bifurcation, how do the eigenvalues of the fixed point move in the complex plane?</li>
+</ul>
+</div>
+</section>
+</section>
+<section id="activity-limit-cycles-and-the-hopf-bifurcation" class="level2">
+<h2 class="anchored" data-anchor-id="activity-limit-cycles-and-the-hopf-bifurcation">Activity: limit cycles and the Hopf bifurcation</h2>
+<section id="the-models" class="level3">
+<h3 class="anchored" data-anchor-id="the-models">The models</h3>
+<p>The van der Pol oscillator has a damping term that depends on position, with nonlinearity parameter <span class="math inline">\(\mu\)</span>:</p>
+<p><span class="math display">\[
+\ddot{x} - \mu\,(1 - x^2)\,\dot{x} + x = 0 .
+\]</span></p>
+<p>The template simulates <span class="math inline">\(\mu = 0.1\)</span>, <span class="math inline">\(1\)</span> and <span class="math inline">\(5\)</span> from the initial state <span class="math inline">\(x = 2\)</span>, <span class="math inline">\(\dot{x} = 0\)</span>.</p>
+<p>The supercritical Hopf normal form in polar coordinates has an amplitude <span class="math inline">\(r\)</span> and a phase <span class="math inline">\(\theta\)</span>:</p>
+<p><span class="math display">\[
+\dot{r} = \mu\,r - r^3, \qquad \dot{\theta} = \omega .
+\]</span></p>
+<p>The steady amplitudes are <span class="math inline">\(r = 0\)</span> and <span class="math inline">\(r = \sqrt{\mu}\)</span>. The state <span class="math inline">\(r = 0\)</span> is stable for <span class="math inline">\(\mu &lt; 0\)</span> and unstable for <span class="math inline">\(\mu &gt; 0\)</span>. The limit cycle of radius <span class="math inline">\(\sqrt{\mu}\)</span> exists and is stable for <span class="math inline">\(\mu &gt; 0\)</span>. The template uses <span class="math inline">\(\omega = 1\)</span>, the values <span class="math inline">\(\mu = -0.5\)</span>, <span class="math inline">\(0\)</span>, <span class="math inline">\(0.25\)</span> and <span class="math inline">\(1\)</span>, and two starting amplitudes, <span class="math inline">\(r_0 = 0.05\)</span> (inside the cycle) and <span class="math inline">\(r_0 = 1.5\)</span> (outside it).</p>
+</section>
+<section id="get-the-templates" class="level3">
+<h3 class="anchored" data-anchor-id="get-the-templates">Get the templates</h3>
+<p><a href="../code/zips/module04_limit_cycles_hopf.zip" class="btn btn-primary" download="">Download all Module 4 files (zip)</a></p>
+<p>The zip contains the fill-in versions and the answer keys in MATLAB and Python. Keep its folder layout: each script loads a figure style helper (<code>daleyStyle.m</code>, <code>daley_style.py</code>) from the folder above it.</p>
+<table class="table-striped caption-top table">
+<caption>Template files for Module 4</caption>
+<thead>
+<tr class="header">
+<th>Activity</th>
+<th>Fill-in templates</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Limit cycles and the Hopf bifurcation</td>
+<td>MATLAB: <a href="../code/matlab/student/w04_limit_cycles_hopf_student.m" download="">w04_limit_cycles_hopf_student.m</a><br>Python: <a href="../code/python/student/w04_limit_cycles_hopf_student.py" download="">w04_limit_cycles_hopf_student.py</a><br>In the browser: <a href="https://colab.research.google.com/github/MADaley/dynamics-control-biomechanics/blob/main/code/python/notebooks/w04_limit_cycles_hopf_student.ipynb">Open w04_limit_cycles_hopf in Colab</a></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="work-through-w04_limit_cycles_hopf" class="level3">
+<h3 class="anchored" data-anchor-id="work-through-w04_limit_cycles_hopf">Work through <code>w04_limit_cycles_hopf</code></h3>
+<div class="step">
+<p>Step 1: van der Pol limit cycle for three values of <code>mu</code> (phase portraits).</p>
+<ul>
+<li>Do: fill in <code>vdp_eom</code>, then run; add other values to <code>mus</code> and rerun.</li>
+<li>Look for: read the x axis of each panel. What is the amplitude in x, and does it change much with <code>mu</code>? How does the shape of the loop change as <code>mu</code> grows?</li>
+</ul>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/04/w04_limit_cycles_hopf_fig1.png" class="img-fluid figure-img" alt="Three phase portraits of velocity against position for the van der Pol oscillator. At mu = 0.1 the limit cycle is close to a circle of radius 2. At mu = 1.0 the loop is skewed and the velocity reaches about plus and minus 2.7. At mu = 5.0 the loop has two nearly flat slow branches and two fast jumps, and the velocity reaches about plus and minus 7.5. The position ranges from -2 to 2 in all three panels."></p>
+<figcaption>Example output of Step 1.</figcaption>
+</figure>
+</div>
+<div class="step">
+<p>Step 2: The same oscillator as states over time (relaxation shape at large <code>mu</code>).</p>
+<ul>
+<li>Do: run; nothing to fill in.</li>
+<li>Look for: which parts of the cycle are slow and which are fast, and where does dx/dt spike?</li>
+</ul>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/04/w04_limit_cycles_hopf_fig2.png" class="img-fluid figure-img" alt="Two panels against time from 0 to 40 for mu = 5. Top: position x declines slowly from 2 to about 1, drops quickly to -2, rises slowly to about -1 and jumps quickly back to 2, with a period of about 11.6. Bottom: the velocity is near zero during the slow parts and has narrow peaks of about plus and minus 7.6 at each fast switch."></p>
+<figcaption>Example output of Step 2.</figcaption>
+</figure>
+</div>
+<div class="discuss">
+<p>At large <code>mu</code> the oscillation has the relaxation-oscillator shape, a caricature of a spiking rhythm.</p>
+<ul>
+<li>Which features of a train of neural spikes does the velocity trace reproduce?</li>
+</ul>
+</div>
+<div class="step">
+<p>Step 3: Supercritical Hopf normal form, swept through the bifurcation.</p>
+<ul>
+<li>Do: fill in <code>hopf_polar_eom</code>, then run.</li>
+<li>Look for: at which <code>mu</code> do the inside and outside starts end on the same circle, and what is its radius?</li>
+</ul>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/04/w04_limit_cycles_hopf_fig3.png" class="img-fluid figure-img" alt="Four panels of trajectories in the x-y plane for the Hopf normal form. At mu = -0.50 both trajectories spiral into the origin. At mu = 0.00 they approach the origin slowly, with many turns. At mu = 0.25 the trajectory started inside spirals outward and the trajectory started outside spirals inward, and both end on a circle of radius 0.5. At mu = 1.00 both end on a circle of radius 1."></p>
+<figcaption>Example output of Step 3.</figcaption>
+</figure>
+</div>
+<div class="step">
+<p>Step 4: The amplitude r(t) as a state over time (convergence to sqrt(mu)).</p>
+<ul>
+<li>Do: run; then set <code>mu = 0.25</code> and rerun.</li>
+<li>Look for: does r reach the dotted line sooner or later when <code>mu</code> is smaller?</li>
+</ul>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/04/w04_limit_cycles_hopf_fig4.png" class="img-fluid figure-img" alt="Amplitude r against time from 0 to 12 for mu = 1. One trace starts at 1.5 and decreases to 1 within about 2 time units. The other starts at 0.05, rises along an S-shaped curve and reaches 1 at about 6 time units. A dotted line marks r = 1."></p>
+<figcaption>Example output of Step 4 with mu = 1.</figcaption>
+</figure>
+</div>
+<div class="step">
+<p>Step 5: The Hopf bifurcation diagram (steady amplitude versus <code>mu</code>).</p>
+<ul>
+<li>Do: run; nothing to fill in. Each <code>mu</code> is simulated from <code>r0 = 1.5</code> out to <code>t = 200</code>.</li>
+<li>Look for: do the simulated amplitudes fall on the stable branches? Why is the point at <code>mu = 0</code> above zero?</li>
+</ul>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/04/w04_limit_cycles_hopf_fig5.png" class="img-fluid figure-img" alt="Bifurcation diagram of steady amplitude r against mu from -0.5 to 1. A thick line marks the stable branches from theory: r = 0 for mu below 0, and r equal to the square root of mu for mu above 0, rising to 1 at mu = 1. A dotted line marks the unstable branch r = 0 for mu above 0. Dots for the simulated amplitude at t = 200 lie on the stable branches, except the dot at mu = 0, which is slightly above zero."></p>
+<figcaption>Example output of Step 5.</figcaption>
+</figure>
+</div>
+</section>
+<section id="check-your-work" class="level3">
+<h3 class="anchored" data-anchor-id="check-your-work">Check your work</h3>
+<p>Both languages print:</p>
+<pre class="text"><code>Steady amplitude r at t = 200 (theory: 0 for mu &lt;= 0, sqrt(mu) for mu &gt; 0)
+  mu = -0.50:  r = 0.0000   theory 0.0000
+  mu =  0.00:  r = 0.0500   theory 0.0000
+  mu =  0.25:  r = 0.5000   theory 0.5000
+  mu =  1.00:  r = 1.0000   theory 1.0000</code></pre>
+<p>At <span class="math inline">\(\mu = 0\)</span> the amplitude equation is <span class="math inline">\(\dot{r} = -r^3\)</span>, which decays as a power of time, <span class="math inline">\(r(t) = r_0 / \sqrt{1 + 2 r_0^2 t}\)</span>. From <span class="math inline">\(r_0 = 1.5\)</span> this gives <span class="math inline">\(r = 0.0500\)</span> at <span class="math inline">\(t = 200\)</span>, the value printed. For <span class="math inline">\(\mu &lt; 0\)</span> the decay is exponential. The complete code is on the <a href="../answer-keys.html#module-4">answer-key page</a>.</p>
+<div class="discuss">
+<ul>
+<li>What does the Hopf bifurcation suggest about how a quiescent neural circuit could switch on a rhythm?</li>
+</ul>
+<p>A limit cycle is a rhythm you cannot knock off course.</p>
+<ul>
+<li>How does that idea underlie both CPGs (Module 7) and stable gait (Module 5)?</li>
+</ul>
+</div>
+</section>
+</section>
+<section id="frequently-asked-questions" class="level2">
+<h2 class="anchored" data-anchor-id="frequently-asked-questions">Frequently asked questions</h2>
+<details class="faq">
+<summary>
+What is a limit cycle, and does any closed loop in a plot of two variables indicate one?
+</summary>
+<p>A limit cycle is an isolated closed orbit in state space. Every state variable returns to its starting value once per cycle, and neighboring trajectories either approach the orbit (stable) or move away from it (unstable). State variables are the quantities that together describe the system at one instant, such as the angle and angular velocity of a pendulum. A stable limit cycle is one kind of attractor: a set of states to which nearby trajectories return.</p>
+<p>A closed loop in a plot of two variables is weaker evidence. States absent from the plot may change from cycle to cycle: for the center of mass in walking, fore-aft velocity against vertical velocity can form a loop while height drifts. A closed orbit can also have closed neighbors: a frictionless pendulum has a continuous family of closed orbits, one for each starting amplitude, and no limit cycle.</p>
+</details>
+<details class="faq">
+<summary>
+Why does an oscillation need at least two state variables?
+</summary>
+<p>A system with one state variable, <span class="math inline">\(\dot{x} = f(x)\)</span>, moves in one direction only, toward or away from a fixed point (a state at which the rate of change is zero), so it cannot oscillate. An oscillation would require the state to pass through the same value of <span class="math inline">\(x\)</span> once while increasing and once while decreasing, and <span class="math inline">\(f(x)\)</span> gives only one rate at each value. The linear case <span class="math inline">\(\dot{x} = ax\)</span> has the solution <span class="math inline">\(x(t) = x_0 e^{at}\)</span>, which decays for <span class="math inline">\(a &lt; 0\)</span> and grows for <span class="math inline">\(a &gt; 0\)</span>.</p>
+<p>A second-order system such as a mass-spring-damper has two state variables, position and velocity, so the mass can return to the same position with the opposite velocity. Two state variables are necessary and not sufficient: the underdamped mass-spring-damper oscillates inside a decaying exponential envelope, and the overdamped one returns to rest as a sum of two real exponentials.</p>
+</details>
+<details class="faq">
+<summary>
+How do I establish that a system has a stable limit cycle, from equations or from an experiment?
+</summary>
+<p>Displace the state a small distance from the closed orbit and check whether it returns to the same orbit. With equations, list every state variable and simulate from many initial conditions: if all starts end on one closed orbit, that orbit is a stable limit cycle. Repeat across parameter values such as damping, because the same equations can give a fixed point or a limit cycle.</p>
+<p>Stability is a local property. The set of starting states that return to the cycle is its basin of attraction, and the basin can be small, so a simulated walker that falls from an arbitrary starting state may still have a stable cycle. For a walking person the equations are unknown and the test is empirical: apply perturbations at several phases of the gait cycle and measure whether, and how quickly, the motion returns.</p>
+</details>
+<details class="faq">
+<summary>
+What does the parameter <span class="math inline">\(\mu\)</span> do in the van der Pol oscillator, and why do its oscillations look like spikes when <span class="math inline">\(\mu\)</span> is large?
+</summary>
+<p>In the van der Pol equation <span class="math inline">\(\ddot{x} - \mu(1 - x^2)\dot{x} + x = 0\)</span>, <span class="math inline">\(\mu\)</span> sets the strength of a damping term whose sign depends on amplitude: the term adds energy when <span class="math inline">\(|x| &lt; 1\)</span> and removes energy when <span class="math inline">\(|x| &gt; 1\)</span>, and the balance produces a stable limit cycle. <span class="math inline">\(\mu\)</span> is a parameter, a property of the system that stays constant during the analysis, like the mass in a mass-spring-damper; <span class="math inline">\(x\)</span> and <span class="math inline">\(\dot{x}\)</span> are states, which change in time.</p>
+<p>For small <span class="math inline">\(\mu\)</span> the orbit in the <span class="math inline">\((x, \dot{x})\)</span> plane is close to a circle and <span class="math inline">\(x(t)\)</span> is close to a sinusoid. For large <span class="math inline">\(\mu\)</span> (5 in the course script) the motion is a relaxation oscillation: <span class="math inline">\(x\)</span> drifts slowly while <span class="math inline">\(\dot{x}\)</span> is small, then switches quickly to the opposite sign. The spike-like waveform is in the velocity <span class="math inline">\(\dot{x}(t)\)</span>, which makes a brief, large excursion at each switch. This slow-fast alternation is a caricature of a spiking neuron.</p>
+</details>
+<details class="faq">
+<summary>
+What is a Hopf bifurcation, and how does the bifurcation diagram relate to the spirals in the phase plane?
+</summary>
+<p>A Hopf bifurcation is the parameter value at which a fixed point changes stability and a limit cycle appears. The course script uses the supercritical normal form, in which the new limit cycle is stable, in polar coordinates, <span class="math inline">\(\dot{r} = \mu r - r^3\)</span> and <span class="math inline">\(\dot{\theta} = \omega\)</span>, with <span class="math inline">\(r\)</span> the distance from the origin and <span class="math inline">\(\theta\)</span> the angle. For <span class="math inline">\(\mu &lt; 0\)</span> every trajectory spirals in to the fixed point at <span class="math inline">\(r = 0\)</span>. For <span class="math inline">\(\mu &gt; 0\)</span> the fixed point is unstable, and trajectories started inside and outside spiral onto a circle of radius <span class="math inline">\(\sqrt{\mu}\)</span>, the stable limit cycle. The bifurcation is at <span class="math inline">\(\mu = 0\)</span>.</p>
+<p>The bifurcation diagram plots one number per phase portrait against <span class="math inline">\(\mu\)</span>: the steady amplitude that the spiral reaches after the transient. In the phase plane, read the amplitude where the trajectory crosses the <span class="math inline">\(x\)</span> axis; successive crossings grow or shrink until they settle. The diagram is flat at zero for <span class="math inline">\(\mu &lt; 0\)</span> and follows <span class="math inline">\(\sqrt{\mu}\)</span> for <span class="math inline">\(\mu &gt; 0\)</span>.</p>
+</details>
+<details class="faq">
+<summary>
+Why study abstract oscillators, and what plays the role of the bifurcation parameter in real systems?
+</summary>
+<p>The van der Pol and Hopf systems are among the simplest equations that produce a limit cycle and a bifurcation. Their properties can be studied in full and then recognized in a larger model: an isolated orbit, return after a perturbation, and a qualitative change at a critical parameter value.</p>
+<p>In a real system, the bifurcation parameter is a physical property whose gradual change produces that qualitative change. In a neuron model it can be the injected current or an ion channel conductance, with rest on one side of the critical value and repetitive firing on the other. In a mechanical system it can be stiffness or damping; with enough damping only a stable fixed point remains. One proposal is that a quiescent neural circuit switches on a locomotor rhythm in this way. For gait, treating walking speed as a bifurcation parameter is an analogy.</p>
+</details>
+<details class="faq">
+<summary>
+What is a delay-embedded (reconstructed) state space?
+</summary>
+<p>A delay-embedded state space is rebuilt from one measured time series by plotting the signal against delayed copies of itself: <span class="math inline">\(x(t)\)</span>, <span class="math inline">\(x(t+\tau)\)</span>, <span class="math inline">\(x(t+2\tau)\)</span>, where <span class="math inline">\(\tau\)</span> is a chosen time lag. For a deterministic system, enough delay coordinates reproduce the geometry of the attractor. A periodic signal, such as a knee angle in steady walking, gives a closed orbit. The signal has to stay bounded, so a joint angle or a trunk acceleration is suitable and distance walked is unsuitable.</p>
+<p>The shape of the orbit depends on <span class="math inline">\(\tau\)</span>: with a lag that is too short, the axes are nearly identical and the orbit collapses toward a diagonal line. A common choice is the first minimum of the average mutual information between <span class="math inline">\(x(t)\)</span> and <span class="math inline">\(x(t+\tau)\)</span>, so that each axis adds new information. Dingwell and Kang (2007) analyzed trunk accelerations and sagittal-plane leg joint angles in walking, each time series separately.</p>
+</details>
+<details class="faq">
+<summary>
+What are a Poincare section and a Floquet multiplier, and how do they measure the stability of walking?
+</summary>
+<p>A Poincare section is a surface in state space that the orbit crosses once per cycle, for example at each heel strike. The crossings define a map from one cycle to the next. The Floquet multipliers are the eigenvalues of that map, linearized where the periodic orbit crosses the section. Each multiplier is the factor applied to a small deviation over one cycle, so the orbit is stable when the largest magnitude is below 1, and a smaller magnitude means faster recovery. This once-per-cycle measure is called orbital stability.</p>
+<p>For an exactly periodic orbit the multipliers are the same wherever the section is placed, so they describe decay over a full cycle and cannot show the phase at which recovery occurs. Dingwell and Kang (2007) computed maximum Floquet multipliers from the natural stride-to-stride variability of walking: all magnitudes were below 1, and variation across the gait cycle was small.</p>
+</details>
+<details class="faq">
+<summary>
+If two people show similar limit cycles and recover from a perturbation at similar rates, do they use the same control strategy?
+</summary>
+<p>No.&nbsp;Similar limit cycles and similar recovery rates describe the dynamics at one level, usually the center of mass, and the body is redundant: many combinations of joint motions and muscle activations produce the same center of mass motion. Two people, or one person in two situations, can show matching center of mass trajectories while one relies mainly on passive joint mechanics followed by reflexes and the other on anticipatory changes in muscle activation that adjust leg stiffness.</p>
+<p>Quantities that stay similar across people often reflect the task goal, such as maintaining balance or limiting effort, which a person can still meet through compensation after an injury. Identifying the control strategy requires measurements at the lower levels, such as joint kinematics and EMG, alongside the whole-body dynamics.</p>
+</details>
+<p>Readings cited in these answers:</p>
+<ul>
+<li>Dingwell, J. B., and Kang, H. G. (2007). Differences between local and orbital dynamic stability during human walking. Journal of Biomechanical Engineering 129(4):586-593. <a href="https://doi.org/10.1115/1.2746383" class="uri">https://doi.org/10.1115/1.2746383</a></li>
+</ul>
+</section>
+<section id="background-reading" class="level2">
+<h2 class="anchored" data-anchor-id="background-reading">Background reading</h2>
+<section id="recommended-background-reading" class="level3">
+<h3 class="anchored" data-anchor-id="recommended-background-reading">Recommended background reading</h3>
+<ul>
+<li>Dingwell, J. B., and Kang, H. G. (2007), Differences between local and orbital dynamic stability during human walking, Journal of Biomechanical Engineering 129(4):586-593. <a href="https://doi.org/10.1115/1.2746383">doi:10.1115/1.2746383</a>. Primary recommendation. Walking treated as a limit cycle: Floquet multipliers at a Poincaré section for orbital stability and local divergence exponents for continuous-time stability, applied to ten adults walking overground and on a treadmill; the eigenvalue tools of Module 1 applied to the stride-to-stride map.</li>
+<li>Kay, B. A., Kelso, J. A. S., Saltzman, E. L., and Schöner, G. (1987), Space-time behavior of single and bimanual rhythmical movements: data and limit cycle model, Journal of Experimental Psychology: Human Perception and Performance 13(2):178-192. <a href="https://doi.org/10.1037/0096-1523.13.2.178">doi:10.1037/0096-1523.13.2.178</a>. A limit-cycle oscillator with van der Pol and Rayleigh damping terms fitted to rhythmic wrist movements paced from 1 to 6 Hz; the van der Pol oscillator applied to a limb.</li>
+<li>Garcia, M., Chatterjee, A., Ruina, A., and Coleman, M. (1998), The simplest walking model: stability, complexity, and scaling, Journal of Biomechanical Engineering 120(2):281-288. <a href="https://doi.org/10.1115/1.2798313">doi:10.1115/1.2798313</a>. The walking limit cycle found from a stride map, its stability from the map’s eigenvalues, and period doubling to chaos as slope increases; the bridge to Module 5.</li>
+</ul>
+
+
+</section>
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script>
+// Tables on narrow screens. Each table in the page text is put in a box that scrolls sideways
+// alone. A table that does not fit its box, or whose columns would be narrower than MIN_COLUMN,
+// gets the class "stacked": styles.css then shows it one row at a time, with each cell labeled
+// by its column heading. The table roles are set explicitly because a table laid out as blocks
+// otherwise loses them for screen readers.
+document.addEventListener("DOMContentLoaded", function () {
+  var MIN_COLUMN = 150;   // pixels per column below which a table of three or more columns is stacked
+  document.querySelectorAll("main table").forEach(function (table) {
+    var box = document.createElement("div");
+    box.className = "table-scroll";
+    table.parentNode.insertBefore(box, table);
+    box.appendChild(table);
+
+    var heads = Array.prototype.map.call(table.querySelectorAll("thead th"), function (th) {
+      return th.textContent.trim();
+    });
+    if (heads.length < 2) return;
+    table.setAttribute("role", "table");
+    table.querySelectorAll("thead, tbody").forEach(function (g) { g.setAttribute("role", "rowgroup"); });
+    table.querySelectorAll("tr").forEach(function (tr) { tr.setAttribute("role", "row"); });
+    table.querySelectorAll("th").forEach(function (th) { th.setAttribute("role", "columnheader"); });
+    table.querySelectorAll("tbody tr").forEach(function (tr) {
+      Array.prototype.forEach.call(tr.children, function (td, i) {
+        td.setAttribute("role", "cell");
+        if (i === 0) {
+          td.classList.add("row-title");
+          // A title that starts with a number ("1", "14") needs its column heading to make sense.
+          if (/^[0-9]/.test(td.textContent.trim())) td.setAttribute("data-label", heads[0]);
+        } else if (heads[i]) {
+          td.setAttribute("data-label", heads[i]);
+          if (td.querySelector("br")) td.classList.add("several-lines");
+        }
+      });
+    });
+
+    var lastWidth = -1;
+    function fit(force) {
+      if (!force && box.clientWidth === lastWidth) return;   // a change of height alone needs no new layout
+      lastWidth = box.clientWidth;
+      table.classList.remove("stacked");
+      var narrow = heads.length >= 3 && box.clientWidth / heads.length < MIN_COLUMN;
+      if (narrow || table.offsetWidth > box.clientWidth + 1) table.classList.add("stacked");
+    }
+    fit(true);
+    if (window.ResizeObserver) new ResizeObserver(function () { fit(false); }).observe(box);
+    else window.addEventListener("resize", function () { fit(false); });
+    window.addEventListener("load", function () { fit(true); });   // widths change when the web font arrives
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(true); });
+  });
+});
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/madaley\.github\.io\/dynamics-control-biomechanics\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../modules/03-phase-plane.html" class="pagination-link" aria-label="3. Phase-plane analysis">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">3. Phase-plane analysis</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../modules/05-gait-templates.html" class="pagination-link" aria-label="5. Gait templates">
+        <span class="nav-page-text">5. Gait templates</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Text: CC BY-NC-SA 4.0. Code: MIT. See <a href="../about.html">About and license</a>.</p>
+<div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/MADaley/dynamics-control-biomechanics/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li><li><a href="https://github.com/MADaley/dynamics-control-biomechanics/edit/main/modules/04-limit-cycles-hopf.qmd" class="toc-action"><i class="bi empty"></i>Edit this page</a></li></ul></div></div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

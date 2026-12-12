@@ -10,27 +10,20 @@ Reading a system's behavior off its geometry. Trajectories in state space, fixed
 
 Goal: plot phase portraits for a gravity-loaded pendulum and learn to interpret them.
 
-After this module you can:
+Learning objectives for this module:
 
 - find the fixed points of a two-state system and write the Jacobian at each one;
 - classify a fixed point as a center, saddle, spiral or node from the eigenvalues of its Jacobian;
 - interpret a phase portrait: the vector field, the trajectories and the separatrix;
 - predict how damping changes the eigenvalues and the type of each fixed point.
 
-| Part | What it involves | Time |
-|---|---|---|
-| Step 1: Prepare | Two recorded lectures | About 2 hours 20 minutes of video; 2 to 4 hours in total |
-| Step 2: Activity | One code template in four steps, worked in MATLAB or Python, with discussion | 45 to 60 minutes of coding, plus discussion |
+Time: two lectures (about 2 hours 20 minutes) and 45 to 60 minutes of coding. The module uses eigenvalues from Module 1, and the state vector and the adaptive solver from Module 2.
 
-: Parts of Module 3 {.striped}
-
-You need MATLAB (tested with R2025b; this module uses no toolboxes) or Python 3 with NumPy, SciPy and Matplotlib (tested with Python 3.12). The module uses eigenvalues from Module 1, and the state vector and the adaptive solver from Module 2.
-
-## Step 1: Prepare
+## Prepare
 
 ### Watch: two lectures from Nonlinear Dynamics and Chaos
 
-Strogatz, [Nonlinear Dynamics and Chaos (Cornell MAE 5790)](https://www.youtube.com/playlist?list=PLbN57C5Zdl6j_qJA-pARJnKsmROzPnO9V), lectures 5 and 6: the phase plane, the classification of linear fixed points, then linearization and fixed points of nonlinear systems, which is the toolkit the pendulum activity uses. About 2 hours 20 minutes for the two lectures.
+Strogatz, [Nonlinear Dynamics and Chaos (Cornell MAE 5790)](https://www.youtube.com/playlist?list=PLbN57C5Zdl6j_qJA-pARJnKsmROzPnO9V), lectures 5 and 6: the phase plane, the classification of linear fixed points, then linearization and fixed points of nonlinear systems, which is the toolkit the pendulum activity uses.
 
 Lecture 5, Two dimensional linear systems:
 
@@ -49,7 +42,7 @@ Lecture 6, Two dimensional nonlinear systems: fixed points:
 - For which types of fixed point does the linearization give the correct type for the nonlinear system?
 :::
 
-## Step 2: Activity, phase-plane analysis of the pendulum
+## Activity: phase-plane analysis of the pendulum
 
 ### The model
 
@@ -82,14 +75,14 @@ It joins the saddles at $-\pi$ and $\pi$.
 ### Work through `w03_phase_plane`
 
 ::: {.step}
-Step 1, fixed points and their stability (linearize).
+Step 1: Fixed points and their stability (linearize).
 
 - Do: fill in `pendulum_eom` and the two Jacobians with their eigenvalues, then run.
 - Look for: are the eigenvalues at each fixed point imaginary, complex or real, and what does that predict?
 :::
 
 ::: {.step}
-Step 2, vector field, flow lines, and trajectories (undamped).
+Step 2: Vector field, flow lines, and trajectories (undamped).
 
 - Do: run; nothing to fill in.
 - Look for: which trajectories stay inside the magenta separatrix (swinging) and which cross the top (rotating)?
@@ -102,7 +95,7 @@ Step 2, vector field, flow lines, and trajectories (undamped).
 :::
 
 ::: {.step}
-Step 3, a trajectory released near the top (`theta0 = 3.0` rad), as states over time.
+Step 3: A trajectory released near the top (`theta0 = 3.0` rad), as states over time.
 
 - Do: run; then set `theta0` to 1.0 and to 3.1 and rerun this step.
 - Look for: how does the period change as `theta0` approaches pi, and does the swing still look sinusoidal?
@@ -111,7 +104,7 @@ Step 3, a trajectory released near the top (`theta0 = 3.0` rad), as states over 
 ![Example output of Step 3 with the starting release angle.](../figures/03/w03_phase_plane_fig2.png){fig-alt="Two panels against time from 0 to 12 seconds for a release at 3.0 rad. Top: the angle swings between 3 and -3 rad with flat tops and bottoms and a period of about 5.2 seconds. Bottom: the angular velocity stays near zero while the angle is near 3 or -3 rad and has narrow peaks of about plus and minus 6.2 rad/s as the pendulum passes the bottom."}
 
 ::: {.step}
-Step 4, add damping and re-classify.
+Step 4: Add damping and re-classify.
 
 - Do: run; then try a larger damping `bD` (for example 7) and rerun this step.
 - Look for: how did the eigenvalues at each fixed point change from Step 1, and what type is each point now?
@@ -148,8 +141,6 @@ The eigenvalues also have closed forms. At the hanging position they are $-b/2 \
 {{< include ../_includes/faq-03.md >}}
 
 ## Background reading
-
-Each entry lists an open-access location first where one was found, then the DOI.
 
 ### Recommended background reading
 

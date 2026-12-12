@@ -10,27 +10,20 @@ The mathematics of rhythm. How limit cycles arise, how the van der Pol oscillato
 
 Goal: create a limit cycle from a Hopf bifurcation in your own code.
 
-After this module you can:
+Learning objectives for this module:
 
 - simulate the van der Pol oscillator and describe how its limit cycle changes with the nonlinearity parameter;
 - write the supercritical Hopf normal form in polar coordinates and find its steady amplitudes;
 - test whether a closed orbit is a limit cycle by starting trajectories inside and outside it;
 - interpret a bifurcation diagram: the stable and unstable branches and the parameter value at which stability changes.
 
-| Part | What it involves | Time |
-|---|---|---|
-| Step 1: Prepare | Two recorded lectures | About 1 hour 55 minutes of video; 2 to 4 hours in total |
-| Step 2: Activity | One code template in five steps, worked in MATLAB or Python, with discussion | 45 to 60 minutes of coding, plus discussion |
+Time: two lectures (about 1 hour 55 minutes) and 45 to 60 minutes of coding. The module uses phase portraits and fixed-point classification from Module 3.
 
-: Parts of Module 4 {.striped}
-
-You need MATLAB (tested with R2025b; this module uses no toolboxes) or Python 3 with NumPy, SciPy and Matplotlib (tested with Python 3.12). The module uses phase portraits and fixed-point classification from Module 3.
-
-## Step 1: Prepare
+## Prepare
 
 ### Watch: two lectures from Nonlinear Dynamics and Chaos
 
-Strogatz, [Nonlinear Dynamics and Chaos (Cornell MAE 5790)](https://www.youtube.com/playlist?list=PLbN57C5Zdl6j_qJA-pARJnKsmROzPnO9V), lectures 10 and 12: the van der Pol oscillator, then bifurcations in two-dimensional systems including the Hopf. About 1 hour 55 minutes for the two lectures.
+Strogatz, [Nonlinear Dynamics and Chaos (Cornell MAE 5790)](https://www.youtube.com/playlist?list=PLbN57C5Zdl6j_qJA-pARJnKsmROzPnO9V), lectures 10 and 12: the van der Pol oscillator, then bifurcations in two-dimensional systems including the Hopf.
 
 Lecture 10, van der Pol oscillator:
 
@@ -49,7 +42,7 @@ Lecture 12, Bifurcations in two dimensional systems:
 - At a Hopf bifurcation, how do the eigenvalues of the fixed point move in the complex plane?
 :::
 
-## Step 2: Activity, limit cycles and the Hopf bifurcation
+## Activity: limit cycles and the Hopf bifurcation
 
 ### The models
 
@@ -76,7 +69,7 @@ The steady amplitudes are $r = 0$ and $r = \sqrt{\mu}$. The state $r = 0$ is sta
 ### Work through `w04_limit_cycles_hopf`
 
 ::: {.step}
-Step 1, van der Pol limit cycle for three values of `mu` (phase portraits).
+Step 1: van der Pol limit cycle for three values of `mu` (phase portraits).
 
 - Do: fill in `vdp_eom`, then run; add other values to `mus` and rerun.
 - Look for: read the x axis of each panel. What is the amplitude in x, and does it change much with `mu`? How does the shape of the loop change as `mu` grows?
@@ -85,7 +78,7 @@ Step 1, van der Pol limit cycle for three values of `mu` (phase portraits).
 ![Example output of Step 1.](../figures/04/w04_limit_cycles_hopf_fig1.png){fig-alt="Three phase portraits of velocity against position for the van der Pol oscillator. At mu = 0.1 the limit cycle is close to a circle of radius 2. At mu = 1.0 the loop is skewed and the velocity reaches about plus and minus 2.7. At mu = 5.0 the loop has two nearly flat slow branches and two fast jumps, and the velocity reaches about plus and minus 7.5. The position ranges from -2 to 2 in all three panels."}
 
 ::: {.step}
-Step 2, the same oscillator as states over time (relaxation shape at large `mu`).
+Step 2: The same oscillator as states over time (relaxation shape at large `mu`).
 
 - Do: run; nothing to fill in.
 - Look for: which parts of the cycle are slow and which are fast, and where does dx/dt spike?
@@ -100,7 +93,7 @@ At large `mu` the oscillation has the relaxation-oscillator shape, a caricature 
 :::
 
 ::: {.step}
-Step 3, supercritical Hopf normal form, swept through the bifurcation.
+Step 3: Supercritical Hopf normal form, swept through the bifurcation.
 
 - Do: fill in `hopf_polar_eom`, then run.
 - Look for: at which `mu` do the inside and outside starts end on the same circle, and what is its radius?
@@ -109,7 +102,7 @@ Step 3, supercritical Hopf normal form, swept through the bifurcation.
 ![Example output of Step 3.](../figures/04/w04_limit_cycles_hopf_fig3.png){fig-alt="Four panels of trajectories in the x-y plane for the Hopf normal form. At mu = -0.50 both trajectories spiral into the origin. At mu = 0.00 they approach the origin slowly, with many turns. At mu = 0.25 the trajectory started inside spirals outward and the trajectory started outside spirals inward, and both end on a circle of radius 0.5. At mu = 1.00 both end on a circle of radius 1."}
 
 ::: {.step}
-Step 4, the amplitude r(t) as a state over time (convergence to sqrt(mu)).
+Step 4: The amplitude r(t) as a state over time (convergence to sqrt(mu)).
 
 - Do: run; then set `mu = 0.25` and rerun.
 - Look for: does r reach the dotted line sooner or later when `mu` is smaller?
@@ -118,7 +111,7 @@ Step 4, the amplitude r(t) as a state over time (convergence to sqrt(mu)).
 ![Example output of Step 4 with mu = 1.](../figures/04/w04_limit_cycles_hopf_fig4.png){fig-alt="Amplitude r against time from 0 to 12 for mu = 1. One trace starts at 1.5 and decreases to 1 within about 2 time units. The other starts at 0.05, rises along an S-shaped curve and reaches 1 at about 6 time units. A dotted line marks r = 1."}
 
 ::: {.step}
-Step 5, the Hopf bifurcation diagram (steady amplitude versus `mu`).
+Step 5: The Hopf bifurcation diagram (steady amplitude versus `mu`).
 
 - Do: run; nothing to fill in. Each `mu` is simulated from `r0 = 1.5` out to `t = 200`.
 - Look for: do the simulated amplitudes fall on the stable branches? Why is the point at `mu = 0` above zero?
@@ -153,8 +146,6 @@ A limit cycle is a rhythm you cannot knock off course.
 {{< include ../_includes/faq-04.md >}}
 
 ## Background reading
-
-Each entry lists an open-access location first where one was found, then the DOI.
 
 ### Recommended background reading
 
