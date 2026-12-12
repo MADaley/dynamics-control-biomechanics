@@ -28,7 +28,7 @@ IMSI workshop, The Brain and Balance (Ting, 2025). Ting builds the center-of-mas
 {{< video https://www.youtube.com/watch?v=cIybWaUAAEk title="IMSI Workshop: The brain and balance, Summer 2025, by Lena Ting" >}}
 
 ::: {.discuss}
-- Which three CoM signals does the sensorimotor response model combine?
+- Which part of the muscle response do you expect each of the three CoM signals to shape, the first burst or the later activity? Check your prediction in Step 2.
 - Why does the muscle response begin some time after the perturbation?
 :::
 

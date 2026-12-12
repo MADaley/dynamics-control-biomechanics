@@ -30,8 +30,10 @@ Lecture 5, Two dimensional linear systems:
 {{< video https://www.youtube.com/watch?v=QrHRaA93Nrg title="Two dimensional linear systems, lecture 5 of Nonlinear Dynamics and Chaos (Cornell MAE 5790) by Steven Strogatz" >}}
 
 ::: {.discuss}
-- Which signs of the two eigenvalues give a saddle?
-- What do complex eigenvalues indicate about the trajectories near a fixed point?
+A saddle has one positive and one negative real eigenvalue.
+
+- Which directions in the phase plane do the two eigenvectors mark?
+- What do the real part and the imaginary part of a complex eigenvalue pair each determine about the trajectories?
 :::
 
 Lecture 6, Two dimensional nonlinear systems: fixed points:

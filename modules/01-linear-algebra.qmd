@@ -44,6 +44,7 @@ Chapter 3, below, provides a demonstration central to Step 1.
 A 2x2 matrix is fully described by where it sends the two basis vectors.
 
 - Where does the matrix $\begin{bmatrix} 2 & 1 \\ 0 & 1 \end{bmatrix}$ send each basis vector?
+- What shape does the unit square become under this matrix? Check your prediction in Step 1.
 :::
 
 Chapter 14 introduces the eigenvectors and eigenvalues computed in Step 2.

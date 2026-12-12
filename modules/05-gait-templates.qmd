@@ -45,9 +45,8 @@ Before you move each slider, predict the result.
 Geyer, Seyfarth, and Blickhan (2006), [Compliant leg behaviour explains basic dynamics of walking and running](https://doi.org/10.1098/rspb.2006.3637) ([free full text at PubMed Central](https://pmc.ncbi.nlm.nih.gov/articles/PMC1664632/)). Skim the abstract and Figure 1. One spring-mass template (the spring-loaded inverted pendulum, SLIP) reproduces both walking and running ground-reaction patterns.
 
 ::: {.discuss}
-The same model produces a walking pattern and a running pattern.
-
-- Which quantities differ between the two solutions?
+- Which feature of the vertical ground reaction force in walking can a stiff inverted pendulum not reproduce?
+- Which two ingredients of the bipedal spring-mass model reproduce it?
 :::
 
 ### Watch: adding the switch between stance and flight
@@ -140,7 +139,6 @@ which is $1.0733\ \mathrm{rad/s}$ for the starting parameters. The complete code
 ::: {.discuss}
 In the map for $\omega^2$ the slope is $\cos^2 2\alpha$.
 
-- What makes this passive gait self-stable?
 - What does that slope indicate about a small error in speed?
 - Why is a larger fraction of the wheel's energy lost at each collision when the step is longer?
 :::

@@ -30,7 +30,7 @@ IMSI workshop, So You Want to Simulate Movement (Hubicki, 2025). Hubicki derives
 The [workshop page on the IMSI curriculum site](https://movementscience.github.io/all-modules/simluating-movement.html) lists its summary and learning objectives.
 
 ::: {.discuss}
-- Which two quantities make up the state of the pendulum?
+- Why is the angle alone not enough to predict the pendulum's next motion?
 - Why is a second-order equation rewritten as two first-order equations before Euler's method is applied?
 :::
 
@@ -43,6 +43,7 @@ The [workshop page on the IMSI curriculum site](https://movementscience.github.i
 ::: {.discuss}
 - In the phase-space picture of the pendulum, what does one point represent?
 - What does the arrow drawn at that point represent?
+- Why can two trajectories in this picture never cross?
 :::
 
 ## Activity: three integrators for one spring-mass-damper
@@ -135,7 +136,7 @@ Step 4: Compare the states over time (position and velocity).
 ![Example output of Step 4 in MATLAB with the starting parameters.](../figures/02/w02_integrators_fig1.png){fig-alt="Two panels against time from 0 to 2 seconds for damping ratio 0.20. Top: position starts at 1 m and oscillates with decaying amplitude, reaching about -0.5 m near 0.3 s. Bottom: velocity oscillates between about -7.5 and 4 m/s and decays. Three solutions are overlaid: Forward Euler (dashed), RK4 (solid) and the adaptive solver (dotted, one marker per step). RK4 and the adaptive solver nearly coincide; the Forward Euler peaks are slightly larger. The adaptive solver's markers are closely spaced at the start and widely spaced later."}
 
 ::: {.discuss}
-- Where does the adaptive solver take small steps?
+- When you tighten the tolerance in Step 3, why does the adaptive solver take more steps?
 :::
 
 ::: {.step}
