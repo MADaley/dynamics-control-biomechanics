@@ -236,6 +236,8 @@ The stiffness torque $-k\theta$ changes the angular velocity, so a record of the
 
 Angle and velocity together. Spindle signals depend on muscle length and its rate of change, which are related to joint angle and angular velocity through the geometry of the muscle. Tendon organs add a force signal that the template does not include.
 
+Recent work indicates that spindle function is more complex than this textbook description. During stretch of passive muscle, the firing rate of spindle primary afferents was predicted by muscle force and its rate of change, including transients that length and velocity do not explain (Blum et al. 2017). A model of the spindle during locomotion suggests that gamma motor drive may adjust spindle firing so that the spindle acts as a tunable feedback controller, which signals the error from an intended muscle fascicle length (Simha et al. 2026, a preprint).
+
 **What would limit how aggressive a muscle-driven controller can be?**
 
 Several factors are plausible. Muscle force is limited and develops with a delay. Large torques have a metabolic cost. A high gain multiplies sensor noise in the command (Module 10). Feedback is delayed, and a delay lowers the gain at which the loop remains stable (Module 8).

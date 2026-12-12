@@ -10,7 +10,7 @@ Dynamics and Control for Biomechanics began as a graduate study group at the Uni
 - [Monica A. Daley](https://neuromechanics.bio.uci.edu/lab-members/)
   - Professor, Department of Ecology and Evolutionary Biology, Dunlop School of Biological Sciences, University of California, Irvine
   - Professor (joint appointments), Department of Biomedical Engineering and Department of Mechanical and Aerospace Engineering, Samueli School of Engineering, University of California, Irvine
-  - Director, Integrative Movement Sciences Institute, University of California, Irvine
+  - Director, Integrative Movement Sciences Institute (IMSI), a multi-institution institute funded by the National Science Foundation
 - [Lena Ting](https://scholarblogs.emory.edu/neuromechanicslab/)
   - McCamish Foundation Distinguished Chaired Professor, Wallace H. Coulter Department of Biomedical Engineering, Emory University and Georgia Institute of Technology
   - Professor, Division of Physical Therapy, Department of Rehabilitation Medicine, Emory University
