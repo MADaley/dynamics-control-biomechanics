@@ -7,13 +7,14 @@ description: "Authorship, acknowledgments, licenses and how to report a problem.
 
 Dynamics and Control for Biomechanics began as a graduate study group at the University of California, Irvine, under the title Mathematical and Computational Foundations for Dynamical Systems, Control, and Biomechanics. It was written by:
 
-- Monica A. Daley
-  - Director, Integrative Movement Sciences Institute
-  - Department of Ecology and Evolutionary Biology
-  - Joint affiliations: Department of Biomedical Engineering; Department of Mechanical and Aerospace Engineering
-  - University of California, Irvine
-- [Lena Ting](https://med.emory.edu/directory/profile/?u=LTING)
-  - Professor, Emory University
+- [Monica A. Daley](https://neuromechanics.bio.uci.edu/lab-members/)
+  - Professor, Department of Ecology and Evolutionary Biology, Dunlop School of Biological Sciences, University of California, Irvine
+  - Professor (joint appointments), Department of Biomedical Engineering and Department of Mechanical and Aerospace Engineering, Samueli School of Engineering, University of California, Irvine
+  - Director, Integrative Movement Sciences Institute, University of California, Irvine
+- [Lena Ting](https://scholarblogs.emory.edu/neuromechanicslab/)
+  - McCamish Foundation Distinguished Chaired Professor, Wallace H. Coulter Department of Biomedical Engineering, Emory University and Georgia Institute of Technology
+  - Professor, Division of Physical Therapy, Department of Rehabilitation Medicine, Emory University
+  - Co-Director, Georgia Tech Neural Engineering Center
 
 ## Acknowledgments
 
