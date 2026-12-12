@@ -21,7 +21,8 @@ website:
     location: navbar
     type: textbox
   navbar:
-    title: "Dynamics and Control for Biomechanics"
+    # Full title on wide screens, short title on phones (styles.css shows one of the two spans).
+    title: "<span class='title-full'>Dynamics and Control for Biomechanics</span><span class='title-short'>Dynamics &amp; Control</span>"
     left:
       - text: "Home"
         href: index.qmd

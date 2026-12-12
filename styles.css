@@ -59,3 +59,15 @@ main table.stacked caption { display: block; }
 
 /* A display equation wider than the screen scrolls inside its own line. */
 mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+
+/* Navigation bar title: the full title on wide screens, the short one where the full one is cut. */
+.navbar-title .title-short { display: none; }
+@media (max-width: 575.98px) {
+  .navbar-title .title-full { display: none; }
+  .navbar-title .title-short { display: inline; }
+  /* The theme limits the title to the bar width less 115 px; with a smaller right margin the
+     short title fits from 360 px up. */
+  .navbar-brand { margin-right: 0.4rem; }
+}
+/* On the narrowest phones (320 px) the short title fits at a slightly smaller size. */
+@media (max-width: 359.98px) { .navbar-title .title-short { font-size: 0.95rem; } }
