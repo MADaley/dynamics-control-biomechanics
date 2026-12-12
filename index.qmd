@@ -10,9 +10,9 @@ All ten modules are available. Some discussion questions are drafts that await r
 
 ## Overview
 
-This course is for students, faculty, and lab members who have background in calculus but not necessarily linear algebra or differential equations, and who want to develop working fluency in dynamical systems, state-space representations, and control theory: enough to read, build, and analyze simulations that integrate mechanics and control. The emphasis is biomechanics and movement control, including central pattern generator (CPG) models for locomotion.
+This course is for anyone who who wants to develop working fluency in dynamical systems, state-space representations, and control theory: enough to read, build, and analyze simulations that integrate mechanics and control. The emphasis is biomechanics and movement control, including central pattern generator (CPG) models for locomotion.  
 
-The course combines openly available video lectures (3Blue1Brown, Gilbert Strang, Steve Brunton, Steven Strogatz, and Christian Hubicki) with hands-on coding exercises and discussion questions. Every activity is provided in both MATLAB and Python, and you may work in whichever you prefer. Fluency in one of the two languages is assumed; you do not need both.
+Background in calculus is assumed, but not necessarily linear algebra or differential equations. We provide resources to build the necessary mathematical intuition. The course combines openly available video lectures (3Blue1Brown, Gilbert Strang, Steve Brunton, Steven Strogatz, Christian Hubicki, and Integrative Movement Sciences Institute) with hands-on coding exercises and discussion questions. Every activity is provided in both MATLAB and Python. Fluency in one of the two languages is assumed; you do not need both.
 
 The design principle is lamplight, not a firehose. We do not try to cover everything. Each module lights one well-chosen path with the most relevant example, built from the simple starting components, and you are encouraged to expand it in your own research directions. Biomechanics include the pendulum, a passive walker, a spring-mass 'runner', a feedback-controlled joint, and a rhythm-generating, sensor-informed 'limb'.
 
@@ -22,36 +22,34 @@ The design principle is lamplight, not a firehose. We do not try to cover everyt
 
 The modules are ordered as one learning sequence:
 
-- Modules 1 and 2 introduce the mathematical language: linear algebra and differential equations.
-- Modules 3 and 4 introduce the conceptual framework: phase-plane thinking, stability, limit cycles, and the Hopf bifurcation, at which a quiescent system becomes rhythmic.
-- Module 5 applies the framework to locomotion: the simplest walking model and the spring-mass runner reproduce gait as a limit cycle built from a pendulum and a spring.
-- Modules 6 through 9 add control: state-space and feedback, coupled oscillators and CPGs, sensorimotor feedback for balance, and optimal control.
+- Modules 1 and 2 build the mathematical language: linear algebra and differential equations.
+- Modules 3 and 4 introduce the conceptual framework: phase-plane thinking, stability, limit cycles.
+- Module 5 applies the framework to locomotion: the simplest walking model and the spring-mass runner.
+- Modules 6 through 9 add control: state-space and feedback, coupled oscillators and CPGs, sensorimotor feedback, and optimal control.
 - Module 10 integrates the knowledge into a single pendulum-based analysis of feedforward-only, feedback-only and hybrid control inspired by Ryu and Kuo 2021.
 
 ## How each module works
 
-Every module page has the same order, read from top to bottom.
+Every module follows a similar structure:
 
-1. Overview: the theme, the goals, the time each part takes and what you need installed.
-2. Prepare: one or two curated videos plus a short reading or figure to skim. Watch for intuition; do not grind. Each video is embedded where it is used.
-3. Activities: a pair of matched code templates in MATLAB and Python. The fill-in version has the steps and prompts with the key lines left for you to write. Each step lists what to do and what to look for.
-4. Check your work: the text the completed script prints, with a link to the complete code on the [answer-key page](answer-keys.qmd).
-5. Frequently asked questions: short answers to conceptual questions that come up often in the module.
-6. Background reading: recommended papers, with an open-access link where one exists.
-
-Discussion questions appear in marked boxes beside the video, reading or activity step they refer to.
+1. Overview: the theme, the goals and software requirements.
+2. Prepare: Curated videos plus a recommended reading. Watch and read for intuition; do not grind.
+3. Coding activities: a fill-in version with prompts for key lines left for you to write.
+4. Check your work: the completed code is available in the [answer-key page](answer-keys.qmd).
+5. Frequently asked questions: answers to conceptual questions that come up often.
+6. Background reading: recommended papers.
 
 ## Working through the course
 
-The course was designed for ten weekly sessions, one module per week, and suits a study group or self-study.
+The course includes 10 self-paced modules, and suits a study group or self-study.
 
 - Preparation takes about 2 to 4 hours per module, depending on prior experience.
-- In a study group, a 2-hour meeting works well: participants pair up and work through the module's code examples together (45 minutes to 1 hour) and discuss the questions as they reach them. The meeting ends with a round-table discussion in which each member offers a discussion question or a reflection on what they learned.
-- For self-study, write a short answer to each discussion question before reading the frequently asked questions of the module.
+- In a study group, a 2-hour meeting works well: participants pair up and work through the code examples and discuss together. Then the group comes together for a round-table discussion in which each member offers a discussion question or a reflection on what they learned.
+- For self-study, write a short reflection response to each discussion question before reading the frequently asked questions of the module.
 
 ## What you need
 
-- MATLAB or Python, whichever you prefer. The activities were tested with MATLAB R2025b and with Python 3.12 (NumPy, SciPy, Matplotlib).
+- MATLAB or Python. The activities were tested with MATLAB R2025b and with Python 3.12 (NumPy, SciPy, Matplotlib).
 - For Python, each fill-in template also opens in Google Colab from its module page, with nothing to install.
 - Background in calculus. Linear algebra and differential equations are introduced in Modules 1 and 2.
 
@@ -61,6 +59,6 @@ Several modules use recorded research workshops of the Integrative Movement Scie
 
 ## General questions
 
-Answers to conceptual questions that come up often when working through this material. Each answer is a short starting point; the module's readings and code templates give the details.
+Answers to conceptual questions that come up often when working through this material.  Answers here are a short starting point; the module's readings and code templates provide furthe depth.
 
 {{< include _includes/faq-general.md >}}
