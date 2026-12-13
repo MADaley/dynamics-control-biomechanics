@@ -1,0 +1,87 @@
+---
+title: "Resources"
+description: "IMSI research workshops, interactive labs and modeling tutorials, lecture series and background reading, grouped by topic."
+---
+
+Each entry names the modules that use it.
+
+## IMSI research workshops
+
+The [Integrative Movement Sciences Institute (IMSI) curriculum site](https://movementscience.github.io/) has a page for each workshop, with its summary and learning objectives, and groups the workshops into [learning pathways](https://movementscience.github.io/pathways.html). The recordings are on the [Integrative Movement Science YouTube channel](https://www.youtube.com/@IntegrativeMovementScience); play times are those of the YouTube recordings.
+
+### Simulation and scientific programming
+
+- [So you want to simulate movement?](https://movementscience.github.io/all-modules/simluating-movement.html) (Christian Hubicki, 2025). [Recording](https://www.youtube.com/watch?v=U78D5LDGmCI), 1 hour 30 minutes. Modules 2 and 5.
+- So You Want to Simulate Movement (Christian Hubicki, 2026): the follow-on workshop, on optimal-control and trajectory-optimization tools. [Recording](https://www.youtube.com/watch?v=NjUxmHTegy4), 1 hour 27 minutes. Module 9.
+- [Best practices for scientific programming](https://movementscience.github.io/all-modules/best-practices-scientific-programming.html) (James Finley, 2026). [Recording](https://www.youtube.com/watch?v=U-g5AuVbGP8), 1 hour 21 minutes. Module 1, optional.
+
+### Locomotion, stability and scaling
+
+- [Balance, stability, and agility](https://movementscience.github.io/all-modules/balance-stability-agility.html) (Greg Sawicki, 2025). [Recording](https://www.youtube.com/watch?v=mjeVAn8aH58), 1 hour 34 minutes. Module 5.
+- [Scaling and dimensional analysis](https://movementscience.github.io/all-modules/scaling-dimensional-analysis.html) (Monica Daley, 2025). [Recording](https://www.youtube.com/watch?v=ySWWyKLoL7M), 1 hour 25 minutes. Module 5.
+
+### Sensorimotor control and balance
+
+- [The brain and balance](https://movementscience.github.io/all-modules/brain-and-balance.html) (Lena Ting, 2025). [Recording](https://www.youtube.com/watch?v=cIybWaUAAEk), 1 hour 25 minutes. Module 8.
+- [Sensory feedback](https://movementscience.github.io/all-modules/sensory-feedback.html) (James Finley and Kelli Sharp, 2024). [Recording](https://www.youtube.com/watch?v=oF_kEXJJbjI), 1 hour 34 minutes. Module 8.
+- [Modeling the muscle spindle](https://movementscience.github.io/all-modules/modeling-muscle-spindles.html) (Surabhi Simha, 2026). [Recording](https://www.youtube.com/watch?v=2y1oO3FlXy0), 1 hour 1 minute.
+
+### Optimal control
+
+- Optimal Control and Reinforcement Learning (Christian Hubicki, 2024): the source of the Module 9 activity. [Recording](https://www.youtube.com/watch?v=RmFdYEhDQ7s), 1 hour 26 minutes. Module 9.
+
+### Muscle models
+
+- [Biophysical muscle models](https://movementscience.github.io/all-modules/biophysical-muscle-models.html) (Hansol Ryu, 2026). [Recording](https://www.youtube.com/watch?v=VfILeD4jD04), 1 hour 17 minutes. Module 10.
+- [Computational modeling](https://movementscience.github.io/all-modules/computational-modeling-2025.html) (Bert Tanner, 2025). [Recording](https://www.youtube.com/watch?v=VXU6B909z1s), 1 hour 14 minutes.
+- [System identification](https://movementscience.github.io/all-modules/system-ID.html) (Kiisa Nishikawa and Adwait Mane, 2026). [Recording](https://www.youtube.com/watch?v=Vx9BBlf3kik), 1 hour 13 minutes.
+
+## Interactive labs and modeling tutorials
+
+- [Spring-Mass Running Lab](https://madaley.github.io/HybridDynamics/): a planar spring-mass runner in the browser, with lessons on phases, switching events, periodic gaits and return maps. The [HybridDynamics toolkit](https://github.com/MADaley/HybridDynamics) has the same lessons as MATLAB live scripts. Module 5.
+- [Rimless Wheel Locomotion](https://demonstrations.wolfram.com/RimlessWheelLocomotion/) (Chyou, 2011), Wolfram Demonstrations Project: the rimless wheel of McGeer (1990), with the number of spokes and the slope as sliders. Runs in the browser or in the free Wolfram Player. Module 5.
+- [Passive-Dynamic-Walking](https://github.com/horchler/Passive-Dynamic-Walking) (Horchler, GitHub): MATLAB simulations of the simplest walking model, passive (`simpwm.m`) and powered as in Kuo (2002) (`actuwm.m`), with an animation (`wmview.m`). Module 5.
+- [simplelocomotionmodel](https://github.com/kuo-lab/simplelocomotionmodel) (Kuo lab, GitHub): Julia notebooks, with MATLAB code in a subfolder, that add trajectory optimization to the simplest walking model to plan short walking bouts and walking over uneven terrain. Module 5.
+- [CPG_biped_walker_Ryu_Kuo](https://github.com/hansolxryu/CPG_biped_walker_Ryu_Kuo) (Hansol Ryu, GitHub): the code of Ryu and Kuo (2021). Module 10.
+- [MuJoCo Python tutorial notebook](https://github.com/google-deepmind/mujoco/blob/main/python/tutorial.ipynb) (Google DeepMind): the starting point for the physics-engine variant of the capstone. Module 10.
+
+## Lecture series and courses
+
+### Linear algebra
+
+- 3Blue1Brown, [Essence of Linear Algebra](https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab): geometry-first animations. Module 1.
+- Gilbert Strang, [MIT 18.06, Linear Algebra](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/) (MIT OpenCourseWare): the full course, with videos, problem sets and exams. [Lecture 21](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/video_galleries/video-lectures/), eigenvalues and eigenvectors, derives the results that Module 1 uses.
+
+### Differential equations and simulation
+
+- 3Blue1Brown, [Differential Equations](https://www.3blue1brown.com/topics/differential-equations): vector fields, phase space and the harmonic oscillator. Module 2.
+- Steve Brunton, [ME564, Mechanical Engineering Analysis](http://faculty.washington.edu/sbrunton/me564/) (University of Washington): course notes and a [YouTube playlist](https://www.youtube.com/playlist?list=PLMrJAkhIeNNR2W2sPWsYxfrxcASrUt_9j), with MATLAB examples.
+
+### Nonlinear dynamics
+
+- Steven Strogatz, [Nonlinear Dynamics and Chaos (Cornell MAE 5790)](https://www.youtube.com/playlist?list=PLbN57C5Zdl6j_qJA-pARJnKsmROzPnO9V), filmed in 2014. Lectures 5 and 6 are in Module 3, and lectures 10 and 12 in Module 4. Lectures 1 and 2 (overview; one-dimensional systems), 8 and 9 (index theory; testing for closed orbits) and 13 (Hopf bifurcations in aeroelastic instabilities and chemical oscillators) extend them.
+
+### State space and feedback control
+
+- Steve Brunton, [Control Bootcamp](https://www.youtube.com/playlist?list=PLMrJAkhIeNNR20Mz-VpzgfQs5zrYi085m). Lectures 1, 2, 5, 14 and 16 are in Module 6, and lectures 17, 18 and 22 in Module 9. Lectures 3 and 4 (stability and eigenvalues; linearizing around a fixed point), 12 and 13 (the inverted pendulum on a cart; pole placement), [15](https://www.youtube.com/watch?v=LTNMf8X21cY) (motivation for full-state estimation) and [39](https://www.youtube.com/watch?v=YwodGM2eoy4) (model predictive control) extend them.
+- Brian Douglas, [Control Systems Lectures](https://engineeringmedia.com/): intuition-building lectures that complement Control Bootcamp.
+- [MIT 6.241, Dynamic Systems and Control](https://ocw.mit.edu/courses/6-241j-dynamic-systems-and-control-spring-2011/) (MIT OpenCourseWare): a more rigorous treatment.
+
+### Optimal control
+
+- Christian Hubicki, [Applied Optimal Control](https://www.youtube.com/playlist?list=PLvtFIs65UftHma3iGabhZBCfi1a3flkRg) (Spring 2025): state space and coding simulations (OPT25_01 to OPT25_05), optimization (OPT25_06 to OPT25_10), trajectory optimization by shooting and collocation (OPT25_11 to OPT25_14) and model predictive control (OPT25_17 to OPT25_19). [OPT25_06, Introduction to Optimization Problems](https://www.youtube.com/watch?v=tN04Er6s46M) and [OPT25_11, Trajectory Optimization: Introduction to Shooting and Collocation Methods](https://www.youtube.com/watch?v=x_ZvjpV3fRI) extend Module 9. From the Spring 2023 course, [lecture 10a, The Linear Quadratic Regulator (LQR)](https://www.youtube.com/watch?v=IRu-7YT8lHU) treats the LQR of Module 6.
+- [CMU 16-745, Optimal Control](https://optimalcontrol.ri.cmu.edu/lectures/): a rigorous graduate course. Module 9.
+
+### Robotics and musculoskeletal simulation
+
+- Russ Tedrake, [Underactuated Robotics](https://underactuated.csail.mit.edu/) (MIT): course notes on nonlinear control of walking and other underactuated systems, with Python notebooks.
+- Pranav Bhounsule, [MuJoCo Bootcamp](https://pab47.github.io/mujoco.html): a free course with Python code for pendulums, hoppers and bipeds.
+- [MyoSuite](https://github.com/MyoHub/myosuite) (MyoHub): musculoskeletal models in MuJoCo; the elbow model (`myoElbow`) is the simplest starting point.
+- Uchida and Delp, [Biomechanics of Movement](https://biomech.stanford.edu/) (Stanford): the companion site of the book, with lectures, homework and OpenSim models.
+- [EPFL Biorobotics Laboratory](https://www.epfl.ch/labs/biorob/) (Auke Ijspeert): papers, robots and video, including the [salamander robot](https://www.epfl.ch/labs/biorob/research/amphibious/salamandra/). Module 7.
+
+## Background reading
+
+Every reading on the module pages, once, grouped by topic. The module page linked after each reading says what to read it for.
+
+{{< include _includes/readings-topics.md >}}
