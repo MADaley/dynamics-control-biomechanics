@@ -31,12 +31,12 @@ website:
     left:
       - text: "Home"
         href: index.qmd
+      - text: "Resources"
+        href: resources.qmd
       - text: "Answer keys"
         href: answer-keys.qmd
       - text: "Leaders' guide"
         href: leaders-guide.qmd
-      - text: "Resources"
-        href: resources.qmd
       - text: "About"
         href: about.qmd
   sidebar:
@@ -69,12 +69,12 @@ website:
             href: modules/09-optimal-control.qmd
           - text: "10. Capstone"
             href: modules/10-capstone.qmd
+      - text: "Resources"
+        href: resources.qmd
       - text: "Answer keys"
         href: answer-keys.qmd
       - text: "Discussion leaders' guide"
         href: leaders-guide.qmd
-      - text: "Resources"
-        href: resources.qmd
       - text: "About and license"
         href: about.qmd
   page-footer:
