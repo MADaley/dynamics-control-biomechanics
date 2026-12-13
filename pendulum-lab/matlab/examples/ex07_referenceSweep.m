@@ -31,10 +31,7 @@ opts = odeset('RelTol', 1e-8, 'AbsTol', 1e-10, 'MaxStep', 0.02);
 
 fig = figure('Name', 'ex07: reference sweep');
 ax = axes(fig); hold(ax, 'on');
-for s = segs
-    if s.stable, a = S.series(1); else, a = S.series(4); a{2} = S.col.magenta; end
-    plot(ax, s.x*180/pi, s.y*180/pi, a{:});
-end
+plotBranches(ax, segs, 180/pi);
 up = t <= T;
 a = S.series(3); plot(ax, ref(t(up))*180/pi, X(up, 1)*180/pi, a{:}, 'DisplayName', 'sweep up');
 a = S.series(5); plot(ax, ref(t(~up))*180/pi, X(~up, 1)*180/pi, a{:}, 'DisplayName', 'sweep down');

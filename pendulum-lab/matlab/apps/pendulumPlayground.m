@@ -32,11 +32,15 @@ ip.addParameter('Autostart', true);
 ip.parse(varargin{:});
 
 %% ===== Settings =====
-[p, x0] = pend.defaults();
-kick = 0.5;                       % change in omega per kick (rad/s)
-bars = struct( ...                % clickable parameter bars: x position and range
-    'name', {'m', 'k', 'b'}, 'x', {1.50, 1.70, 1.90}, ...
-    'lo', {0.1, 0, 0}, 'hi', {5, 100, 10}, 'label', {'m', 'k', 'b'});
+[p, x0, spec] = pend.defaults();  % kick size and ranges from the settings table, as in the web lab
+gOn = p.g;                        % gravity when switched on (m/s^2)
+kick = spec.value(spec.name == "kick");                    % change in omega per kick (rad/s)
+Lrange = [spec.min(spec.name == "L"), spec.max(spec.name == "L")];   % length set by a click (m)
+bars = struct('name', {'m', 'k', 'b'}, 'x', {1.50, 1.70, 1.90}, 'lo', 0, 'hi', 0);   % clickable parameter bars
+for i = 1:numel(bars)
+    bars(i).lo = spec.min(spec.name == bars(i).name);
+    bars(i).hi = spec.max(spec.name == bars(i).name);
+end
 speeds = [1 0.5 0.25];
 frame = 0.02;                     % timer period (s)
 odeOpts = odeset('RelTol', 1e-8, 'AbsTol', 1e-10);
@@ -65,7 +69,7 @@ for i = 1:numel(bars)
     plot(ax, bars(i).x*[1 1], [0 1], 'Color', S.col.navy, 'LineWidth', 1.2, 'ButtonDownFcn', @onClick);
     patch(ax, bars(i).x + 0.06*[-1 1 1 -1], [0 0 1 1], 'w', 'FaceAlpha', 0.01, 'EdgeColor', 'none', ...
         'ButtonDownFcn', @onClick);   % wider invisible target for clicks
-    text(ax, bars(i).x, -0.08, bars(i).label, 'FontSize', 13, 'FontAngle', 'italic', ...
+    text(ax, bars(i).x, -0.08, bars(i).name, 'FontSize', 13, 'FontAngle', 'italic', ...
         'HorizontalAlignment', 'center', 'PickableParts', 'none');
 end
 text(ax, 1.70, 1.12, 'click to set', 'FontSize', 9, 'HorizontalAlignment', 'center', 'PickableParts', 'none');
@@ -129,7 +133,7 @@ app = struct('press', @onKey, 'step', @step, 'state', @getState, 'params', @getP
             case {'q', 'leftarrow'},  x(2) = x(2) - kick;
             case {'p', 'rightarrow'}, x(2) = x(2) + kick;
             case 'space', play(strcmp(tmr.Running, 'off'));
-            case 'g', if p.g > 0, p.g = 0; else, p.g = 9.81; end
+            case 'g', if p.g > 0, p.g = 0; else, p.g = gOn; end
             case 'i', placeAt(pi);
             case 'n', placeAt(0);
             case 'h', placeAt(pi/2);
@@ -139,7 +143,8 @@ app = struct('press', @onKey, 'step', @step, 'state', @getState, 'params', @getP
     end
 
     function placeAt(th)
-        % Start at rest at th + 2 pi n, the copy nearest the spring reference.
+        % Start at rest at th + 2 pi n, the copy nearest the spring reference
+        % (half a turn away rounds up, as in the web lab).
         play(false);
         x = [th + 2*pi*floor((p.thetaRef - th)/(2*pi) + 0.5); 0];
     end
@@ -150,7 +155,7 @@ app = struct('press', @onKey, 'step', @step, 'state', @getState, 'params', @getP
             ang = atan2(c(1), -c(2));
             if e.Button == 1
                 play(false);
-                p.L = min(1, max(0.1, hypot(c(1), c(2))));
+                p.L = min(Lrange(2), max(Lrange(1), hypot(c(1), c(2))));
                 x = [ang; 0];
                 p.thetaRef = nearestCopy(p.thetaRef, x(1));   % keep the spring unwound
             elseif e.Button == 3

@@ -43,13 +43,12 @@ apply_style()
 def eig_text(lam):
     """Eigenvalues as text, sorted by real part, then by decreasing imaginary part.
     Parts smaller than 1e-12 print as zero, so rounding error does not show as -0.0000."""
-    parts = []
-    for z in sorted(np.asarray(lam, dtype=complex),
-                    key=lambda z: (0.0 if abs(z.real) < 1e-12 else z.real, 0.0 if abs(z.imag) < 1e-12 else -z.imag)):
-        re = 0.0 if abs(z.real) < 1e-12 else z.real
-        im = 0.0 if abs(z.imag) < 1e-12 else z.imag
-        parts.append("%.4f" % re if im == 0 else "%.4f %s %.4fi" % (re, "+" if im > 0 else "-", abs(im)))
-    return ", ".join(parts)
+    def clean(x):
+        return 0.0 if abs(x) < 1e-12 else x
+    parts = sorted(((clean(z.real), clean(z.imag)) for z in np.asarray(lam, dtype=complex)),
+                   key=lambda reim: (reim[0], -reim[1]))
+    return ", ".join("%.4f" % re if im == 0 else "%.4f %s %.4fi" % (re, "+" if im > 0 else "-", abs(im))
+                     for re, im in parts)
 
 
 def inertia_matrix(q2, p):

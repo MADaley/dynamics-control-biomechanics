@@ -51,15 +51,16 @@ The equilibrium is a saddle when $\kappa < 0$. With $\theta_{ref} = 180$ deg the
 
 | Folder or file | Contents |
 |---|---|
-| `index.html`, `css/`, `js/` | The web lab: page, simulator (`js/pendsim.js`), lessons (`js/lessons.js`), plots (`js/plot.js`), app (`js/app.js`) and the settings and reference results exported from MATLAB (`js/reference.js`) |
-| `data/reference.json`, `tests/test_pendsim.mjs` | Reference results and the test that compares the web simulator with MATLAB |
+| `index.html`, `css/`, `js/` | The web lab: page, simulator (`js/pendsim.js`), lesson text (`js/lessons.js`), plots (`js/plot.js`), and the defaults and settings table exported from MATLAB (`js/defaults.js`) |
+| `js/app/` | The page code, sharing one namespace: `core.js` (state and history), `controls.js` (sidebar, readouts and actions), `animation.js` (animation loop and phase portrait), `tabs.js` (the five analysis tabs), `lessons-ui.js` (lesson panel) and `input.js` (keyboard, pointer, theme and start-up) |
+| `data/reference.json`, `tests/test_pendsim.mjs` | Reference results exported from MATLAB (read by the test only) and the test that compares the web simulator with MATLAB |
 | `matlab/setupPendulumLab.m` | Adds the toolkit folders to the MATLAB path |
-| `matlab/+pend/` | Toolkit: `defaults`, `rhs`, `energy`, `simulate` (ode45, kicks, energy removed by the damper), `equilibria`, `linearize`, `period`, `periodExact` (elliptic integral), `maxKick`, `branches`, `folds` |
+| `matlab/+pend/` | Toolkit: `defaults`, `rhs`, `energy`, `simulate` (ode45, kicks, energy removed by the damper), `equilibria`, `linearize`, `period`, `periodExact` (elliptic integral), `maxKick`, `branches`, `folds`; `private/getOpt` reads options |
 | `matlab/apps/` | `pendulumPlayground.m`: the original interactive figure, refactored onto the toolkit |
-| `matlab/plotting/` | `daleyStyle.m` (lab teaching style), `plotPhasePortrait.m`, `plotEnergy.m`, `animatePendulum.m` |
+| `matlab/plotting/` | `daleyStyle.m` (lab teaching style), `plotPhasePortrait.m`, `plotEnergy.m`, `plotBranches.m`, `animatePendulum.m` |
 | `matlab/examples/` | `ex01` to `ex07`: one script per web lesson |
 | `matlab/tests/` | `runAllTests.m` and the MATLAB test suite |
-| `matlab/tools/` | `exportWebReference.m`: exports reference results for the web simulator tests into `data/` and `js/` |
+| `matlab/tools/` | `exportWebReference.m`: exports the reference results for the web simulator tests (`data/reference.json`) and the defaults and settings table of the page (`js/defaults.js`) |
 
 ## Lessons
 

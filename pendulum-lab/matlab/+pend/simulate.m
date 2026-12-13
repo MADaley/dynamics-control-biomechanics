@@ -69,7 +69,3 @@ end
 out = struct('t', tGrid, 'theta', X(:, 1), 'omega', X(:, 2), ...
     'dissipated', X(:, 3), 'kickWork', kickWork);
 end
-
-function v = getOpt(s, name, default)
-if isfield(s, name) && ~isempty(s.(name)), v = s.(name); else, v = default; end
-end

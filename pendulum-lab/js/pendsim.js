@@ -29,6 +29,7 @@
   const MAX_STEP = 0.05;      // s
   const MIN_STEP = 1e-12;     // s
   const ROOT_SAMPLE = 0.005;  // rad, sampling step for equilibrium search
+  const MAX_KICK = 64;        // rad/s, largest kick tried by maxKick
 
   /* ===================== Model ===================== */
   function inertia(p) { return p.m * p.L * p.L; }
@@ -240,8 +241,13 @@
   }
 
   // The equilibrium closest to the angle th, with its linearization, or null.
+  // With a spring every equilibrium lies within mgL / k of thetaRef, and one
+  // lies within 2 pi of each end of that interval, so the search window is
+  // centered on th moved into the interval.
   function nearestEquilibrium(p, th) {
-    const eq = equilibria(p, th - 2 * Math.PI, th + 2 * Math.PI);
+    const r = p.k > 0 ? gravityTorque(p) / p.k : Infinity;
+    const c = Math.min(p.thetaRef + r, Math.max(p.thetaRef - r, th));
+    const eq = equilibria(p, c - 2 * Math.PI, c + 2 * Math.PI);
     if (eq.every || !eq.list.length) return null;
     let best = eq.list[0];
     eq.list.forEach(function (v) { if (Math.abs(v - th) < Math.abs(best - th)) best = v; });
@@ -308,11 +314,11 @@
   // limit (rad). With b >= 0 the largest excursion on each side occurs in the
   // first swing to that side, so each trial stops after two turning points.
   // Returns {value, start}; value is 0 when no stable posture exists and
-  // Infinity when no kick up to maxKick fails.
+  // Infinity when no kick up to opts.maxKick (default MAX_KICK) fails.
   function maxKick(p, opts) {
     opts = opts || {};
     const limit = opts.limit === undefined ? Math.PI / 2 : opts.limit;
-    const dir = opts.dir || 1, tol = opts.tol || 1e-4, horizon = opts.horizon || 10, cap = opts.maxKick || 64;
+    const dir = opts.dir || 1, tol = opts.tol || 1e-4, horizon = opts.horizon || 10, cap = opts.maxKick || MAX_KICK;
     const post = postureNearReference(p);
     if (!post || Math.abs(post.thetaStar - p.thetaRef) >= limit) return { value: 0, start: post ? post.thetaStar : null };
     const th0 = post.thetaStar;
@@ -408,7 +414,7 @@
   }
 
   return {
-    REL_TOL: REL_TOL, ABS_TOL: ABS_TOL,
+    REL_TOL: REL_TOL, ABS_TOL: ABS_TOL, MAX_KICK: MAX_KICK,
     inertia: inertia, gravityTorque: gravityTorque, accel: accel, rhs: rhs, energy: energy,
     integrate: integrate, advance: advance, simulate: simulate,
     staticTorque: staticTorque, equilibria: equilibria, linearize: linearize,

@@ -59,7 +59,3 @@ value = limit - abs(x(1) - thRef);
 isterminal = 1;
 direction = -1;
 end
-
-function v = getOpt(s, name, default)
-if isfield(s, name) && ~isempty(s.(name)), v = s.(name); else, v = default; end
-end

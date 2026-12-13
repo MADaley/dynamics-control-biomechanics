@@ -8,6 +8,8 @@
  *   R.base     default parameters {m, L, g, k, b, thetaRef} (from MATLAB)
  *   R.sim      the PendSim module
  *   R.f(v, d)  number formatted with d decimals
+ *   R.fc(z, d) complex number {re, im} formatted as a + bi
+ *   R.kick     kick size (rad/s), from the settings table
  *
  * Each lesson: id, module (course module it supports), title, settings
  * (parameter changes; angles in degrees), start {theta0 (deg), omega0},
@@ -44,7 +46,7 @@ var PEND_LESSONS = {
 
     /* ----- Lesson 3: phase portrait ----- */
     var wSep = 2 * Math.sqrt(p0.g / p0.L);
-    var kicksOver = Math.floor(wSep / 0.5) + 1;
+    var kicksOver = Math.floor(wSep / R.kick) + 1;
     // Time to fall from a small tilt to 90 deg from upright, without damping.
     var fallTime = function (tiltDeg) {
       var x = [Math.PI - tiltDeg * DEG, 0, 0], t = 0;
@@ -60,10 +62,7 @@ var PEND_LESSONS = {
     var p4w = with_({ thetaRef: Math.PI, k: 5, b: 1 });
     var side = P.equilibria(p4w, 0, 2 * Math.PI).list.filter(function (v) { return Math.abs(v - Math.PI) > 1e-6; });
     var L4w = P.linearize(p4w, Math.PI);
-    var lam = function (L, i) {
-      var z = L.lambda[i];
-      return z.im === 0 ? f(z.re, 2) : f(z.re, 2) + (z.im < 0 ? ' - ' : ' + ') + f(Math.abs(z.im), 2) + 'i';
-    };
+    var lam = function (L, i) { return R.fc(L.lambda[i], 2); };
 
     /* ----- Lesson 5: damping as derivative feedback ----- */
     var p5 = with_({ thetaRef: Math.PI, k: 20, b: 1 });
@@ -140,7 +139,7 @@ var PEND_LESSONS = {
         body: [
           'Each point of the phase portrait is a state (theta, omega), and the arrows show the direction in which the state moves. The next state depends only on the current one, so a trajectory never crosses itself or another trajectory.',
           'The pendulum has two kinds of equilibrium: hanging, at 0 deg (filled circle), and upright, at 180 deg (open circle). Near the hanging position the trajectories are closed curves around the equilibrium, a center. Near the upright position they approach along one direction and leave along another, a saddle.',
-          'The dotted curve is the energy level of the upright position, 2 m g L = ' + f(2 * G, 2) + ' J. Inside it the pendulum swings back and forth; outside it the pendulum rotates over the top. From rest at the bottom it needs an angular velocity above 2 sqrt(g / L) = ' + f(wSep, 2) + ' rad/s to go over the top: ' + kicksOver + ' kicks of 0.5 rad/s in quick succession.',
+          'The dotted curve is the energy level of the upright position, 2 m g L = ' + f(2 * G, 2) + ' J. Inside it the pendulum swings back and forth; outside it the pendulum rotates over the top. From rest at the bottom it needs an angular velocity above 2 sqrt(g / L) = ' + f(wSep, 2) + ' rad/s to go over the top: ' + kicksOver + ' kicks of ' + f(R.kick, 1) + ' rad/s in quick succession.',
           'Started exactly upright, the simulated pendulum stays there, because nothing tilts it. Started 1 deg from upright it falls to horizontal in ' + f(tFall1, 2) + ' s, and started 0.01 deg from upright in ' + f(tFall001, 2) + ' s: a tilt 100 times smaller adds only ' + f(tFall001 - tFall1, 2) + ' s, because near upright a tilt grows by a factor e every 1 / sqrt(g / L) = ' + f(tGrow, 2) + ' s.'
         ],
         steps: [

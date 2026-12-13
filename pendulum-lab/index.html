@@ -29,7 +29,7 @@
   </header>
 
   <div class="layout">
-    <!-- ===== Settings sidebar (built by app.js from the MATLAB settings table) ===== -->
+    <!-- ===== Settings sidebar (built by js/app/controls.js from the MATLAB settings table) ===== -->
     <aside id="sidebar" class="sidebar" aria-label="Settings">
       <h2>Model</h2>
       <div class="equation">
@@ -181,10 +181,16 @@
     </div>
   </footer>
 
-  <script src="js/reference.js"></script>
+  <!-- Classic scripts in this order, so the page also opens from the file system -->
+  <script src="js/defaults.js"></script>
   <script src="js/pendsim.js"></script>
   <script src="js/plot.js"></script>
   <script src="js/lessons.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/app/core.js"></script>
+  <script src="js/app/controls.js"></script>
+  <script src="js/app/animation.js"></script>
+  <script src="js/app/tabs.js"></script>
+  <script src="js/app/lessons-ui.js"></script>
+  <script src="js/app/input.js"></script>
 </body>
 </html>

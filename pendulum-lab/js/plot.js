@@ -1,36 +1,31 @@
 /*
  * plot.js
- * Small canvas plotting library, from the Spring-Mass Running Lab
- * (HybridDynamics), with direction arrows and open markers added for the
- * Pendulum Lab. Written to
- * the Daley lab figure style: left and bottom axes only, ticks out, no
- * gridlines, no box, one y axis per panel (stacked panels or small
- * multiples), series told apart by color and line width, solid lines, one
- * marker shape (filled circle), legends without frames, and dotted grey
- * reference lines only where a crossing carries physical meaning.
+ * Small canvas plotting library of the Pendulum Lab, adapted from the
+ * Spring-Mass Running Lab (HybridDynamics). Daley lab figure style: left and
+ * bottom axes only, ticks out, no gridlines, no box, one y axis per panel
+ * (panels stacked in one column), series told apart by color and line width,
+ * solid lines, one marker shape (circle), legends without frames, and dotted
+ * grey reference lines only where a crossing carries physical meaning.
  *
- * Plot.render(canvas, spec)
- *   spec.panels : array of panel objects (below)
- *   spec.cols   : number of columns (default 1)
- *   spec.panelHeight : height of each panel in CSS pixels (default 190)
- *   spec.alt    : text alternative, written to the canvas aria-label
+ * Plot.render(canvas, spec) draws the panels and returns {transforms}, one
+ * {sx, sy, plot, xLim, yLim} per panel, so a caller can draw on an overlay
+ * canvas in data units.
+ *   spec.panels      array of panels (below), stacked top to bottom
+ *   spec.panelHeight height of each panel in CSS pixels (default 190)
+ *   spec.alt         text alternative, written to the canvas aria-label
  * Panel
- *   xLabel, yLabel, title, xLim [a, b], yLim [a, b], square (bool)
- *   series : [{x, y, label, style (0-3), points (bool), color (CSS)}]
- *   refs   : [{y: v} | {x: v} | {identity: true}], optional label (written at
- *            the top of a vertical line or the right end of a horizontal one)
- *   series.dotted : true draws a thin dotted grey annotation line (for
- *            example a reset), never a data series
- *   shade  : [{x0, x1, label}]  light grey spans; label is written at the top
- *   labels : [{x, y, text, color, dx, dy, align}]  text placed beside a point
- *   whiskers : [{x, y, lo, hi, label}]  a point with thin vertical whiskers
- *   legend : 'tl' | 'tr' | 'bl' | 'br' | 'outside' (right of the axes) | null
- *   heat   : {x0, x1, y0, y1, nx, ny, values (row-major, ny rows), vmin, vmax}
+ *   xLabel, yLabel, xLim [a, b], yLim [a, b] (limits fit the data when absent)
+ *   series : [{x, y, label, style (0-3), color (CSS), points, open, radius, dotted}]
+ *            style sets the color and line width; a null value breaks the line.
+ *            points: circles instead of a line (open: open circles).
+ *            dotted: a thin dotted grey annotation line, never a data series.
+ *   refs   : [{x: v} | {y: v}] dotted grey reference lines, with an optional
+ *            label at the top of a vertical line or the right end of a horizontal one
+ *   legend : 'outside' (right of the axes) or absent
+ *   heat   : {x0, x1, y0, y1, nx, ny, values (row-major, ny rows), vmin, vmax, label}
  *   marks  : [{x, y}] open circles for a current setting
  *   arrows : {x, y, u, v} direction field: at each point (x[i], y[i]) a short
  *            grey arrow along (u[i], v[i]) in data units, of fixed length
- *   series.open : true draws the points as open circles (for example
- *            unstable equilibria beside filled stable ones)
  */
 var Plot = (function () {
   'use strict';
@@ -38,6 +33,8 @@ var Plot = (function () {
   var WIDTHS = [3, 2, 1.3, 0.8];        // line width ladder (CSS px)
   var RADII = [5.5, 4.5, 3.5, 2.8];     // marker radius ladder (CSS px)
   var MARGIN = { left: 60, right: 14, top: 18, bottom: 44 };
+  var YLABEL_X = 14;                    // center of the rotated y-axis label (CSS px from the left)
+  var YLABEL_ROOM = 33;                 // from the left edge to the tick labels: y-axis label, gap and tick
 
   function cssVar(name) {
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -48,7 +45,6 @@ var Plot = (function () {
       ink: cssVar('--ink'),
       text: cssVar('--text'),
       grey: cssVar('--grey'),
-      shade: cssVar('--shade'),
       panel: cssVar('--panel-bg'),
       heatLow: cssVar('--heat-low'),
       heatHigh: cssVar('--heat-high'),
@@ -60,20 +56,23 @@ var Plot = (function () {
     return cssVar('--font') || 'Roboto, Helvetica, Arial, sans-serif';
   }
 
+  function finite(v) { return v !== null && isFinite(v); }
+
   /* ---------- Canvas sizing for sharp lines on high-density screens ---------- */
-  function prepare(canvas, cssHeight) {
+  // Sizes the canvas buffer to w x h CSS pixels and clears it; returns {ctx, w, h}.
+  function prepare(canvas, w, h) {
     var dpr = window.devicePixelRatio || 1;
-    var w = Math.max(canvas.clientWidth || canvas.parentNode.clientWidth || 300, 120);
-    canvas.style.height = cssHeight + 'px';
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(cssHeight * dpr);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
     var ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, cssHeight);
-    return { ctx: ctx, w: w, h: cssHeight };
+    ctx.clearRect(0, 0, w, h);
+    return { ctx: ctx, w: w, h: h };
   }
 
-  /* ---------- Ticks ---------- */
+  /* ---------- Limits and ticks ---------- */
   function niceStep(span, n) {
     var raw = span / Math.max(n, 1);
     var mag = Math.pow(10, Math.floor(Math.log10(raw)));
@@ -100,20 +99,77 @@ var Plot = (function () {
     return v.toFixed(Math.min(d, 6));
   }
 
+  // Limits that hold the finite values, padded by pad times the span. A nearly
+  // constant series gets a span of 2 percent of its mean, so solver noise does
+  // not fill the axis, and a series that is zero throughout gets [-1, 1].
   function extent(values, pad) {
     var lo = Infinity, hi = -Infinity;
     values.forEach(function (v) {
-      if (v !== null && isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; }
+      if (finite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; }
     });
     if (!isFinite(lo)) return [0, 1];
-    // A nearly constant series (for example a periodic gait, constant to
-    // 1e-9) gets a span of 2 percent of its mean, so solver noise does not
-    // fill the axis.
+    if (lo === 0 && hi === 0) return [-1, 1];
     var mid = 0.5 * (lo + hi);
     var minSpan = Math.max(0.02 * Math.abs(mid), 1e-3);
-    if (hi - lo < minSpan) { lo = mid - minSpan / 2; hi = mid + minSpan / 2; return [lo, hi]; }
+    if (hi - lo < minSpan) return [mid - minSpan / 2, mid + minSpan / 2];
     var p = (hi - lo) * (pad === undefined ? 0.06 : pad);
     return [lo - p, hi + p];
+  }
+
+  // Axis limits of a panel: given, from the heat map, or fitted to the series
+  // (and, for y, to the horizontal reference lines).
+  function limits(panel) {
+    var xs = [], ys = [], H = panel.heat;
+    (panel.series || []).forEach(function (s) {
+      for (var i = 0; i < s.x.length; i++) {
+        if (finite(s.x[i]) && finite(s.y[i])) { xs.push(s.x[i]); ys.push(s.y[i]); }
+      }
+    });
+    (panel.refs || []).forEach(function (r) { if (r.y !== undefined) ys.push(r.y); });
+    return {
+      x: panel.xLim || (H ? [H.x0, H.x1] : extent(xs, 0.02)),
+      y: panel.yLim || (H ? [H.y0, H.y1] : extent(ys, 0.08))
+    };
+  }
+
+  /* ---------- Series ---------- */
+  function seriesColor(s, k, C) {
+    var st = s.style === undefined ? k : s.style;
+    return { style: st, color: s.color || C.series[st % C.series.length] };
+  }
+
+  // Polyline through the finite points of a series; a missing value lifts the pen.
+  function strokeLine(ctx, s, sx, sy) {
+    ctx.beginPath();
+    var pen = false;
+    for (var i = 0; i < s.x.length; i++) {
+      if (!finite(s.x[i]) || !finite(s.y[i])) { pen = false; continue; }
+      if (pen) ctx.lineTo(sx(s.x[i]), sy(s.y[i])); else ctx.moveTo(sx(s.x[i]), sy(s.y[i]));
+      pen = true;
+    }
+    ctx.stroke();
+  }
+
+  // A filled circle, or an open one (panel color inside).
+  function marker(ctx, x, y, r, open, color, C) {
+    ctx.fillStyle = open ? C.panel : color;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, 2 * Math.PI);
+    ctx.fill();
+    if (open) ctx.stroke();
+  }
+
+  // Text with a thin outline in the panel color, so labels stay legible over lines.
+  function haloText(ctx, text, x, y, C) {
+    ctx.save();
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = C.panel;
+    ctx.strokeText(text, x, y);
+    ctx.restore();
+    ctx.fillText(text, x, y);
   }
 
   /* ---------- One panel ---------- */
@@ -127,63 +183,23 @@ var Plot = (function () {
     return w + 22 + 6 + 16;
   }
 
-  function drawPanel(ctx, box, panel, C, reserve) {
-    var font = fontFamily();
-    // Data ranges
-    var xs = [], ys = [];
-    (panel.series || []).forEach(function (s) {
-      for (var i = 0; i < s.x.length; i++) {
-        if (s.x[i] !== null && s.y[i] !== null && isFinite(s.x[i]) && isFinite(s.y[i])) {
-          xs.push(s.x[i]); ys.push(s.y[i]);
-        }
-      }
-    });
-    (panel.refs || []).forEach(function (r) {
-      if (r.y !== undefined && panel.includeRefs !== false) ys.push(r.y);
-    });
-    var xl = panel.xLim || extent(xs, 0.02);
-    var yl = panel.yLim || extent(ys, 0.08);
-    if (panel.heat) { xl = panel.xLim || [panel.heat.x0, panel.heat.x1]; yl = panel.yLim || [panel.heat.y0, panel.heat.y1]; }
-
-    var legendW = Math.max(reserve || 0, legendWidth(ctx, panel, font));
+  // Draws one panel in box with the given axis limits and y ticks (ax), left
+  // margin and legend width, so that stacked panels share one plot width.
+  function drawPanel(ctx, box, panel, ax, left, legendW, C, font) {
+    var xl = ax.x, yl = ax.y;
     var plot = {
-      x: box.x + MARGIN.left, y: box.y + MARGIN.top,
-      w: box.w - MARGIN.left - MARGIN.right - (panel.heat ? 56 : 0) - legendW,
+      x: box.x + left, y: box.y + MARGIN.top,
+      w: box.w - left - MARGIN.right - (panel.heat ? 56 : 0) - legendW,
       h: box.h - MARGIN.top - MARGIN.bottom
     };
-    if (panel.square) {
-      var side = Math.min(plot.w, plot.h);
-      plot.w = side; plot.h = side;
-    }
     var sx = function (v) { return plot.x + (v - xl[0]) / (xl[1] - xl[0]) * plot.w; };
     var sy = function (v) { return plot.y + plot.h - (v - yl[0]) / (yl[1] - yl[0]) * plot.h; };
 
     ctx.save();
-    // Shaded spans (behind everything)
-    (panel.shade || []).forEach(function (s) {
-      ctx.fillStyle = C.shade;
-      var a = Math.max(sx(s.x0), plot.x), b = Math.min(sx(s.x1), plot.x + plot.w);
-      if (b > a) {
-        ctx.fillRect(a, plot.y, b - a, plot.h);
-        if (s.label) {
-          ctx.save();
-          ctx.fillStyle = C.grey;
-          ctx.font = '11px ' + font;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'top';
-          ctx.fillText(s.label, (a + b) / 2, plot.y + 2);
-          ctx.restore();
-        }
-      }
-    });
-
-    // Heat map cells
     if (panel.heat) drawHeat(ctx, panel.heat, sx, sy, C, plot, font);
-
-    // Direction field
     if (panel.arrows) drawArrows(ctx, panel.arrows, sx, sy, xl, yl, plot, C);
 
-    // Reference lines: dotted, thin, grey
+    // Reference lines, series and marks, clipped to the axes
     ctx.save();
     ctx.beginPath();
     ctx.rect(plot.x, plot.y, plot.w, plot.h);
@@ -193,10 +209,7 @@ var Plot = (function () {
     ctx.setLineDash([2, 3]);
     (panel.refs || []).forEach(function (r) {
       ctx.beginPath();
-      if (r.identity) {
-        var lo = Math.max(xl[0], yl[0]), hi = Math.min(xl[1], yl[1]);
-        ctx.moveTo(sx(lo), sy(lo)); ctx.lineTo(sx(hi), sy(hi));
-      } else if (r.y !== undefined) {
+      if (r.y !== undefined) {
         ctx.moveTo(plot.x, sy(r.y)); ctx.lineTo(plot.x + plot.w, sy(r.y));
       } else if (r.x !== undefined) {
         ctx.moveTo(sx(r.x), plot.y); ctx.lineTo(sx(r.x), plot.y + plot.h);
@@ -204,52 +217,26 @@ var Plot = (function () {
       ctx.stroke();
     });
     ctx.setLineDash([]);
-    var refLabels = (panel.refs || []).filter(function (r) { return r.label; });
 
-    // Series: lines, then markers
     (panel.series || []).forEach(function (s, k) {
-      var st = s.style === undefined ? k : s.style;
-      var col = s.color || C.series[st % C.series.length];
+      var look = seriesColor(s, k, C);
       if (s.dotted) {
         ctx.save();
         ctx.strokeStyle = C.grey;
-        ctx.lineWidth = s.width || 1;
+        ctx.lineWidth = 1;
         ctx.setLineDash([2, 3]);
-        ctx.beginPath();
-        for (var q = 0; q < s.x.length; q++) {
-          if (q === 0 || s.x[q] === null || s.x[q - 1] === null) ctx.moveTo(sx(s.x[q]), sy(s.y[q]));
-          else ctx.lineTo(sx(s.x[q]), sy(s.y[q]));
-        }
-        ctx.stroke();
+        strokeLine(ctx, s, sx, sy);
         ctx.restore();
-        return;
-      }
-      if (!s.points || s.line) {
-        ctx.strokeStyle = col;
-        ctx.lineWidth = s.width || WIDTHS[st % 4];
-        ctx.lineJoin = 'round';
-        ctx.beginPath();
-        var pen = false;
-        for (var i = 0; i < s.x.length; i++) {
-          var ok = s.x[i] !== null && s.y[i] !== null && isFinite(s.x[i]) && isFinite(s.y[i]);
-          if (!ok) { pen = false; continue; }
-          if (pen) ctx.lineTo(sx(s.x[i]), sy(s.y[i])); else ctx.moveTo(sx(s.x[i]), sy(s.y[i]));
-          pen = true;
-        }
-        ctx.stroke();
-      }
-      if (s.points) {
-        ctx.fillStyle = s.open ? C.panel : col;
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 2;
-        var r = s.radius || RADII[st % 4];
+      } else if (s.points) {
+        var r = s.radius || RADII[look.style % 4];
         for (var j = 0; j < s.x.length; j++) {
-          if (s.x[j] === null || s.y[j] === null || !isFinite(s.x[j]) || !isFinite(s.y[j])) continue;
-          ctx.beginPath();
-          ctx.arc(sx(s.x[j]), sy(s.y[j]), r, 0, 2 * Math.PI);
-          ctx.fill();
-          if (s.open) ctx.stroke();
+          if (finite(s.x[j]) && finite(s.y[j])) marker(ctx, sx(s.x[j]), sy(s.y[j]), r, s.open, look.color, C);
         }
+      } else {
+        ctx.strokeStyle = look.color;
+        ctx.lineWidth = WIDTHS[look.style % 4];
+        ctx.lineJoin = 'round';
+        strokeLine(ctx, s, sx, sy);
       }
     });
 
@@ -268,9 +255,9 @@ var Plot = (function () {
     });
     ctx.restore();
 
-    // Whiskers and direct labels are drawn outside the clip so that text
-    // near an edge stays readable.
-    refLabels.forEach(function (r) {
+    // Reference labels, outside the clip so that text near an edge stays readable
+    (panel.refs || []).forEach(function (r) {
+      if (!r.label) return;
       ctx.fillStyle = C.grey;
       ctx.font = '11px ' + font;
       if (r.x !== undefined) {
@@ -283,37 +270,6 @@ var Plot = (function () {
         haloText(ctx, r.label, plot.x + plot.w, sy(r.y) - 2, C);
       }
     });
-    // Data points with thin vertical whiskers (for example mean +/- SD)
-    (panel.whiskers || []).forEach(function (w) {
-      ctx.strokeStyle = C.ink;
-      ctx.fillStyle = C.ink;
-      ctx.lineWidth = 0.8;
-      ctx.beginPath();
-      ctx.moveTo(sx(w.x), sy(w.lo)); ctx.lineTo(sx(w.x), sy(w.hi));
-      ctx.moveTo(sx(w.x) - 4, sy(w.lo)); ctx.lineTo(sx(w.x) + 4, sy(w.lo));
-      ctx.moveTo(sx(w.x) - 4, sy(w.hi)); ctx.lineTo(sx(w.x) + 4, sy(w.hi));
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(sx(w.x), sy(w.y), 3.5, 0, 2 * Math.PI);
-      ctx.fill();
-      if (w.label) {
-        ctx.font = '11px ' + font;
-        ctx.textAlign = w.align || 'left';
-        ctx.textBaseline = 'middle';
-        haloText(ctx, w.label, sx(w.x) + (w.dx === undefined ? 7 : w.dx), sy(w.y) + (w.dy || 0), C);
-      }
-    });
-
-    // Direct labels beside points
-    (panel.labels || []).forEach(function (L) {
-      if (!isFinite(L.x) || !isFinite(L.y)) return;
-      ctx.fillStyle = L.color || C.text;
-      ctx.font = '11px ' + font;
-      ctx.textAlign = L.align || 'left';
-      ctx.textBaseline = 'middle';
-      haloText(ctx, L.text, sx(L.x) + (L.dx === undefined ? 6 : L.dx), sy(L.y) + (L.dy || 0), C);
-    });
-
 
     // Axes: left and bottom rulers, ticks out
     ctx.strokeStyle = C.ink;
@@ -333,13 +289,12 @@ var Plot = (function () {
       ctx.beginPath(); ctx.moveTo(X, plot.y + plot.h); ctx.lineTo(X, plot.y + plot.h + 5); ctx.stroke();
       ctx.fillText(fmtTick(v, tx.step), X, plot.y + plot.h + 7);
     });
-    var ty = ticks(yl[0], yl[1], Math.max(3, Math.floor(plot.h / 40)));
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    ty.values.forEach(function (v) {
+    ax.yTicks.values.forEach(function (v) {
       var Y = sy(v);
       ctx.beginPath(); ctx.moveTo(plot.x, Y); ctx.lineTo(plot.x - 5, Y); ctx.stroke();
-      ctx.fillText(fmtTick(v, ty.step), plot.x - 7, Y);
+      ctx.fillText(fmtTick(v, ax.yTicks.step), plot.x - 7, Y);
     });
     // Axis labels
     ctx.font = '13px ' + font;
@@ -348,66 +303,33 @@ var Plot = (function () {
     if (panel.xLabel) ctx.fillText(panel.xLabel, plot.x + plot.w / 2, box.y + box.h - 4);
     if (panel.yLabel) {
       ctx.save();
-      ctx.translate(box.x + 14, plot.y + plot.h / 2);
+      ctx.translate(box.x + YLABEL_X, plot.y + plot.h / 2);
       ctx.rotate(-Math.PI / 2);
       ctx.textBaseline = 'middle';
       ctx.fillText(panel.yLabel, 0, 0);
       ctx.restore();
-    }
-    if (panel.title) {
-      ctx.font = 'bold 13px ' + font;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText(panel.title, plot.x, plot.y - 4);
     }
     if (panel.legend) drawLegend(ctx, panel, plot, C, font);
     ctx.restore();
     return { sx: sx, sy: sy, plot: plot, xLim: xl, yLim: yl };
   }
 
-  // Text with a thin outline in the panel color, so labels stay legible over lines.
-  function haloText(ctx, text, x, y, C) {
-    ctx.save();
-    ctx.lineWidth = 3;
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = C.panel;
-    ctx.strokeText(text, x, y);
-    ctx.restore();
-    ctx.fillText(text, x, y);
-  }
-
+  // Legend right of the axes, centered vertically, without a frame.
   function drawLegend(ctx, panel, plot, C, font) {
     var items = (panel.series || []).filter(function (s) { return s.label; });
     if (!items.length) return;
     ctx.font = '12px ' + font;
     var lineH = 17, sample = 22;
-    var wMax = 0;
-    items.forEach(function (s) { wMax = Math.max(wMax, ctx.measureText(s.label).width); });
-    var W = sample + 6 + wMax, H = items.length * lineH;
-    var pos = panel.legend;
-    var x0, y0;
-    if (pos === 'outside') {
-      x0 = plot.x + plot.w + 14;
-      y0 = plot.y + Math.max(0, (plot.h - H) / 2);
-    } else {
-      x0 = pos.indexOf('r') >= 0 ? plot.x + plot.w - W - 6 : plot.x + 10;
-      y0 = pos.indexOf('b') >= 0 ? plot.y + plot.h - H - 6 : plot.y + 6;
-    }
+    var x0 = plot.x + plot.w + 14;
+    var y0 = plot.y + Math.max(0, (plot.h - items.length * lineH) / 2);
     items.forEach(function (s, i) {
-      var st = s.style === undefined ? (panel.series.indexOf(s)) : s.style;
-      var col = s.color || C.series[st % C.series.length];
+      var look = seriesColor(s, panel.series.indexOf(s), C);
       var yy = y0 + i * lineH + lineH / 2;
-      if (s.points && !s.line) {
-        ctx.fillStyle = s.open ? C.panel : col;
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(x0 + sample / 2, yy, s.radius || RADII[st % 4], 0, 2 * Math.PI);
-        ctx.fill();
-        if (s.open) ctx.stroke();
+      if (s.points) {
+        marker(ctx, x0 + sample / 2, yy, s.radius || RADII[look.style % 4], s.open, look.color, C);
       } else {
-        ctx.strokeStyle = col;
-        ctx.lineWidth = s.width || WIDTHS[st % 4];
+        ctx.strokeStyle = look.color;
+        ctx.lineWidth = WIDTHS[look.style % 4];
         ctx.beginPath(); ctx.moveTo(x0, yy); ctx.lineTo(x0 + sample, yy); ctx.stroke();
       }
       ctx.fillStyle = C.text;
@@ -460,7 +382,7 @@ var Plot = (function () {
     for (var j = 0; j < H.ny; j++) {
       for (var i = 0; i < H.nx; i++) {
         var v = H.values[j * H.nx + i];
-        if (v === null || v === undefined || !isFinite(v)) continue;
+        if (!finite(v)) continue;
         var t = Math.max(0, Math.min(1, (v - vmin) / (vmax - vmin)));
         ctx.fillStyle = mix(lo, hi, t);
         var X0 = sx(H.x0 + i * dx), X1 = sx(H.x0 + (i + 1) * dx);
@@ -495,34 +417,34 @@ var Plot = (function () {
     }
   }
 
-  /* ---------- Layout of several panels ---------- */
+  /* ---------- Stacked panels ---------- */
   function render(canvas, spec) {
-    var cols = spec.cols || 1;
-    var n = spec.panels.length;
-    var rows = Math.ceil(n / cols);
-    var ph = spec.panelHeight || 190;
-    var prep = prepare(canvas, rows * ph);
-    var C = colors();
-    var cw = prep.w / cols;
-    // In a single column, every panel keeps the same plot width so that
-    // stacked time axes line up, even when one panel has an outside legend.
-    var reserve = 0;
-    if (cols === 1) {
-      spec.panels.forEach(function (panel) {
-        reserve = Math.max(reserve, legendWidth(prep.ctx, panel, fontFamily()));
+    var ph = spec.panelHeight || 190, n = spec.panels.length;
+    var w = Math.max(canvas.clientWidth || canvas.parentNode.clientWidth || 300, 120);
+    canvas.style.height = n * ph + 'px';
+    var ctx = prepare(canvas, w, n * ph).ctx, C = colors(), font = fontFamily();
+    // All panels share one left margin and one legend width, so that their
+    // plot areas line up; the margin widens for long y tick labels.
+    var plotH = ph - MARGIN.top - MARGIN.bottom, left = MARGIN.left, legendW = 0;
+    var axes = spec.panels.map(function (panel) {
+      var lim = limits(panel);
+      var yt = ticks(lim.y[0], lim.y[1], Math.max(3, Math.floor(plotH / 40)));
+      ctx.font = '12px ' + font;
+      yt.values.forEach(function (v) {
+        left = Math.max(left, Math.ceil(ctx.measureText(fmtTick(v, yt.step)).width) + YLABEL_ROOM);
       });
-    }
+      legendW = Math.max(legendW, legendWidth(ctx, panel, font));
+      return { x: lim.x, y: lim.y, yTicks: yt };
+    });
     var transforms = spec.panels.map(function (panel, i) {
-      var r = Math.floor(i / cols), c = i % cols;
-      return drawPanel(prep.ctx, { x: c * cw, y: r * ph, w: cw, h: ph }, panel, C, reserve);
+      return drawPanel(ctx, { x: 0, y: i * ph, w: w, h: ph }, panel, axes[i], left, legendW, C, font);
     });
     if (spec.alt) {
       canvas.setAttribute('role', 'img');
       canvas.setAttribute('aria-label', spec.alt);
     }
-    // Axis transforms, so a caller can draw on an overlay canvas in data units.
-    return { transforms: transforms, w: prep.w, h: prep.h };
+    return { transforms: transforms };
   }
 
-  return { render: render, colors: colors, WIDTHS: WIDTHS, RADII: RADII, extent: extent, prepare: prepare };
+  return { render: render, extent: extent, prepare: prepare, cssVar: cssVar };
 }());

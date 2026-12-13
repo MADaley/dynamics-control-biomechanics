@@ -23,10 +23,7 @@ segs = pend.branches(p, "k", [-20 380]*pi/180, [0 40]);
 fig = figure('Name', 'ex04: spring holds the pendulum upright', 'Position', [100 100 1000 420]);
 tl = tiledlayout(fig, 1, 2, 'TileSpacing', 'compact');
 ax = nexttile(tl); hold(ax, 'on');
-for s = segs
-    if s.stable, a = S.series(1); else, a = S.series(4); a{2} = S.col.magenta; end
-    plot(ax, s.x, s.y*180/pi, a{:});
-end
+plotBranches(ax, segs);
 xline(ax, p.m*p.g*p.L, ':', 'k = m g L', 'Color', S.col.grey, 'LineWidth', 1);
 xlabel(ax, 'spring stiffness k (N m/rad)'); ylabel(ax, 'equilibrium angle (deg)');
 title(ax, 'thick: stable, thin: unstable');
