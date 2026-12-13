@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pendulum Lab</title>
+  <meta name="claude:search" content="An interactive simulation of a pendulum with a torsional spring and a damper at the pivot. Place the pendulum, set stiffness, damping and the spring's reference angle, apply kicks, and watch the phase portrait, energy, eigenvalues and equilibria update. Guided lessons on stability, feedback and bifurcations for a dynamics and control course. A physics simulator and dynamical-systems teaching lab.">
+
+  <meta name="description" content="Interactive simulation of a pendulum with a spring and a damper at the pivot: equilibria, stability, phase portraits, eigenvalues, bifurcations and kick tolerance, with guided lessons.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 L24 24' stroke='%231f3a68' stroke-width='3'/%3E%3Ccircle cx='24' cy='24' r='6' fill='%23E69F00' stroke='%231f3a68' stroke-width='2'/%3E%3Ccircle cx='16' cy='3' r='2.5' fill='%231f3a68'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the simulation</a>
+
+  <!-- ===== Header: title, lessons, theme ===== -->
+  <header class="topbar">
+    <div class="brand">
+      <h1>Pendulum Lab</h1>
+      <p class="subtitle">Gravity, a spring and a damper on one pendulum: equilibrium, stability and feedback</p>
+    </div>
+    <div class="topbar-controls">
+      <button type="button" id="lessonsToggle" class="btn" aria-expanded="false" aria-controls="lessonPanel">Lessons</button>
+      <button type="button" id="themeToggle" class="btn btn-quiet">Theme: auto</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- ===== Settings sidebar (built by app.js from the MATLAB settings table) ===== -->
+    <aside id="sidebar" class="sidebar" aria-label="Settings">
+      <h2>Model</h2>
+      <div class="equation">
+        <div><math aria-label="J theta double dot equals minus m g L sine theta, minus k times theta minus theta ref, minus b theta dot">
+          <mrow>
+            <mi>J</mi><mover accent="true"><mi>&#x3B8;</mi><mo>&#xA8;</mo></mover><mo>=</mo>
+            <mo>&#x2212;</mo><mi>m</mi><mi>g</mi><mi>L</mi><mspace width="0.2em"/><mi>sin</mi><mi>&#x3B8;</mi>
+            <mo>&#x2212;</mo><mi>k</mi><mo stretchy="false">(</mo><mi>&#x3B8;</mi><mo>&#x2212;</mo><msub><mi>&#x3B8;</mi><mtext>ref</mtext></msub><mo stretchy="false">)</mo>
+            <mo>&#x2212;</mo><mi>b</mi><mover accent="true"><mi>&#x3B8;</mi><mo>&#x2D9;</mo></mover>
+          </mrow>
+        </math></div>
+        <div><math aria-label="J equals m L squared"><mi>J</mi><mo>=</mo><mi>m</mi><msup><mi>L</mi><mn>2</mn></msup></math></div>
+      </div>
+      <p class="small">The angle theta is measured from the hanging position, counterclockwise positive.</p>
+      <div id="controls"></div>
+    </aside>
+
+    <main id="main" tabindex="-1">
+      <!-- ===== Lessons ===== -->
+      <section id="lessonPanel" class="card lesson-panel" hidden aria-labelledby="lessonsHeading">
+        <div class="lesson-nav">
+          <h2 id="lessonsHeading">Lessons</h2>
+          <ol id="lessonList" class="lesson-list"></ol>
+        </div>
+        <article id="lessonContent" class="lesson-content" aria-live="polite"></article>
+      </section>
+
+      <!-- ===== Animation and phase portrait ===== -->
+      <section class="stage">
+        <div class="card anim-card">
+          <h2 class="card-title">Animation</h2>
+          <canvas id="anim" class="anim-canvas" role="img" aria-label="Animation of the pendulum" tabindex="0"></canvas>
+          <p class="small hint">Click or tap to place the pendulum. Shift-click, right-click or Set reference, then click, to move the spring reference.</p>
+          <div class="anim-controls" role="group" aria-label="Playback">
+            <button type="button" id="playBtn" class="btn" aria-pressed="false">Play</button>
+            <button type="button" id="restartBtn" class="btn btn-quiet">Restart</button>
+            <label for="speedSelect">Speed</label>
+            <select id="speedSelect">
+              <option value="0.25">0.25 x</option>
+              <option value="0.5">0.5 x</option>
+              <option value="1" selected>1 x</option>
+            </select>
+            <span id="timeReadout" class="readout-inline">t = 0.00 s</span>
+          </div>
+          <div class="anim-controls" role="group" aria-label="Actions">
+            <button type="button" id="kickCw" class="btn btn-quiet" title="Q or left arrow">
+              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15 6 A6.5 6.5 0 1 0 16.5 11" /><path d="M15 2 L15 6.5 L10.5 6.5" /></svg>
+              Kick clockwise (Q)</button>
+            <button type="button" id="kickCcw" class="btn btn-quiet" title="P or right arrow">
+              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 6 A6.5 6.5 0 1 1 3.5 11" /><path d="M5 2 L5 6.5 L9.5 6.5" /></svg>
+              Kick counterclockwise (P)</button>
+            <button type="button" id="gravityBtn" class="btn btn-quiet" aria-pressed="true">Gravity on (G)</button>
+            <button type="button" id="refModeBtn" class="btn btn-quiet" aria-pressed="false">Set reference</button>
+          </div>
+          <div class="anim-controls" role="group" aria-label="Start positions">
+            <span class="small">Start at rest:</span>
+            <button type="button" id="startN" class="btn btn-quiet">Hanging (N)</button>
+            <button type="button" id="startH" class="btn btn-quiet">Horizontal (H)</button>
+            <button type="button" id="startI" class="btn btn-quiet">Upright (I)</button>
+          </div>
+        </div>
+        <div class="card portrait-card">
+          <h2 class="card-title">Phase portrait</h2>
+          <div class="portrait-wrap">
+            <canvas id="portrait" class="plot"></canvas>
+            <canvas id="portraitDot" class="plot-overlay" aria-hidden="true"></canvas>
+          </div>
+          <ul class="phase-key" aria-label="Phase portrait key">
+            <li><svg width="30" height="10" aria-hidden="true"><line x1="0" y1="5" x2="30" y2="5" class="pk-traj"/></svg> trajectory since the last start</li>
+            <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" class="pk-dot"/></svg> current state</li>
+            <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" class="pk-stable"/></svg> stable or neutral equilibrium</li>
+            <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" class="pk-unstable"/></svg> unstable equilibrium</li>
+            <li><svg width="30" height="10" aria-hidden="true"><line x1="0" y1="5" x2="30" y2="5" class="pk-sep"/></svg> energy level of the saddle</li>
+            <li><svg width="22" height="10" aria-hidden="true"><path d="M2 5 H18 M14 2 L18 5 L14 8" class="pk-arrow"/></svg> direction of motion</li>
+          </ul>
+          <h3>Readouts</h3>
+          <dl id="readouts" class="readouts" aria-live="off"></dl>
+        </div>
+      </section>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+
+      <!-- ===== Analyses ===== -->
+      <section class="card tabs" aria-label="Analyses">
+        <div class="tablist" role="tablist" aria-label="Analyses">
+          <button type="button" role="tab" id="tab-time" aria-controls="panel-time" aria-selected="true">Angle and velocity</button>
+          <button type="button" role="tab" id="tab-energy" aria-controls="panel-energy" aria-selected="false" tabindex="-1">Energy</button>
+          <button type="button" role="tab" id="tab-eigen" aria-controls="panel-eigen" aria-selected="false" tabindex="-1">Eigenvalues</button>
+          <button type="button" role="tab" id="tab-equilibria" aria-controls="panel-equilibria" aria-selected="false" tabindex="-1">Equilibria</button>
+          <button type="button" role="tab" id="tab-kick" aria-controls="panel-kick" aria-selected="false" tabindex="-1">Kick tolerance</button>
+        </div>
+
+        <div role="tabpanel" id="panel-time" aria-labelledby="tab-time" class="tabpanel">
+          <p class="small">The last 20 s of the run. The dotted line marks the spring reference angle when the spring has stiffness.</p>
+          <canvas id="timeCanvas" class="plot"></canvas>
+        </div>
+
+        <div role="tabpanel" id="panel-energy" aria-labelledby="tab-energy" class="tabpanel" hidden>
+          <p class="small">The last 20 s of the run. Gravitational energy is zero in the hanging position, and spring energy is zero at the reference angle.</p>
+          <canvas id="energyCanvas" class="plot"></canvas>
+          <p id="energyText" class="small"></p>
+        </div>
+
+        <div role="tabpanel" id="panel-eigen" aria-labelledby="tab-eigen" class="tabpanel" hidden>
+          <p id="eigenText"></p>
+          <canvas id="eigenCanvas" class="plot"></canvas>
+          <p class="small">The thin line is the path of the two eigenvalues as the damping b runs from 0 to 10 N m s/rad, with the other settings fixed. The dotted line Re = 0 is the stability boundary.</p>
+        </div>
+
+        <div role="tabpanel" id="panel-equilibria" aria-labelledby="tab-equilibria" class="tabpanel" hidden>
+          <div class="inline-controls">
+            <label for="eqParam">Equilibrium angle against</label>
+            <select id="eqParam">
+              <option value="k">spring stiffness k</option>
+              <option value="thetaRef">spring reference angle</option>
+            </select>
+            <button type="button" id="sweepBtn" class="btn btn-quiet" aria-pressed="false">Sweep the reference up and down</button>
+          </div>
+          <p id="eqText"></p>
+          <div class="portrait-wrap">
+            <canvas id="eqCanvas" class="plot"></canvas>
+            <canvas id="eqDot" class="plot-overlay" aria-hidden="true"></canvas>
+          </div>
+          <p class="small">Thick lines are stable equilibria, thin lines unstable ones. The dotted line marks the current setting and the open circle the current angle.</p>
+        </div>
+
+        <div role="tabpanel" id="panel-kick" aria-labelledby="tab-kick" class="tabpanel" hidden>
+          <p id="kickText"></p>
+          <div class="inline-controls">
+            <button type="button" id="kickMapBtn" class="btn">Compute map</button>
+            <progress id="kickProgress" max="1" value="0" hidden></progress>
+          </div>
+          <canvas id="kickCanvas" class="plot"></canvas>
+          <p id="kickMapText" class="small"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===== About ===== -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <h2>About this page</h2>
+      <p>The simulation integrates the equation of motion with an adaptive Dormand-Prince 5(4) method, the method of MATLAB ode45, and its results are checked against the MATLAB toolkit in the lab's matlab folder.</p>
+      <!-- Authorship line: draft, pending Hansol X. Ryu's approval (see README, Open items). -->
+      <p>Original simulation: pendulumQWOP.m by Hansol X. Ryu, shared by Lena Ting. Adapted for the course <a href="../index.html">Dynamics and Control for Biomechanics</a> as an interactive lab and MATLAB toolkit.</p>
+      <h2>Keyboard</h2>
+      <p class="small">Q or left arrow: kick clockwise. P or right arrow: kick counterclockwise. Space: play or pause. G: gravity on or off. N, H, I: start hanging, horizontal or upright. The keys work when the focus is not in a text box.</p>
+    </div>
+  </footer>
+
+  <script src="js/reference.js"></script>
+  <script src="js/pendsim.js"></script>
+  <script src="js/plot.js"></script>
+  <script src="js/lessons.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -142,6 +142,10 @@ A limit cycle is a rhythm you cannot knock off course.
 - Why is that property useful for a rhythm that drives locomotion?
 :::
 
+## Optional: explore in the Pendulum Lab
+
+Two more bifurcations, of equilibria this time, are in the [Pendulum Lab](../pendulum-lab/index.html). In Lesson 4 (A spring that holds the pendulum up) the upright posture loses stability in a pitchfork bifurcation as the spring stiffness falls through $mgL$. In Lesson 7 (Sweeping the reference: jumps and hysteresis) two equilibria merge and vanish at a fold, and the pendulum jumps to the other branch.
+
 ## Frequently asked questions
 
 {{< include ../_includes/faq-04.md >}}

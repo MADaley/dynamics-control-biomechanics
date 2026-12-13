@@ -8,15 +8,292 @@ toc-depth: 3
 
 Each activity has a fill-in version, linked from its module page, and the complete version below. The MATLAB and Python versions follow the same steps, use the same parameter values and print the same text. Work through the fill-in version first, then compare your output with the printed output shown here.
 
-## Module 1: Linear Algebra Essentials {#module-1}
+## Module 0: Getting Started: State, Vectors and the Pendulum {#module-0}
 
-[Module page](modules/01-linear-algebra.qmd) | [Download all Module 1 files (zip)](code/zips/module01_linear_algebra.zip){download=""}
+[Module page](modules/00-getting-started.qmd) | [Download all Module 0 files (zip)](code/zips/module00_getting_started.zip){download=""}
 
-### Activity: matrices, eigenvectors and the SVD
+### Activity: vectors, matrices and the state of a pendulum
 
 Printed output:
 
 ```text
+A*e1 = (2, 0) and A*e2 = (1, 1): the columns of A
+Bob at theta = 30 deg: x = 0.500 m, y = -0.866 m
+Arrow at theta = 0.2 rad, omega = 0.0 rad/s: (0.000, -1.962)
+Small-angle frequency sqrt(g/L) = 3.132 rad/s, period 2*pi/sqrt(g/L) = 2.006 s
+```
+
+::: {.panel-tabset group="language"}
+
+#### MATLAB
+
+[Download w00_getting_started_complete.m](code/matlab/complete/w00_getting_started_complete.m){download=""}
+
+````matlab
+%% Week 0 Activity: Getting started (vectors, matrices and the state of a pendulum)
+% Course: Mathematical & Computational Foundations for Dynamical Systems,
+%         Control & Biomechanics.
+% -------------------------------------------------------------------------
+% HOW TO USE THIS SCRIPT
+%   Work through it one cell at a time (Ctrl+Enter, or Cmd+Enter on a Mac,
+%   runs a %% cell). Read the comment, run the cell, and look at the figure
+%   before moving on. Run the cells in order: later cells use variables
+%   that earlier cells create.
+%   Two versions of this file exist and are identical once completed:
+%     *_complete.m : every step filled in (answer key / reference).
+%     *_student.m  : the same steps with key lines left blank to write yourself.
+%   The student version will error until you fill in each blank.
+%   Figures use the lab house style via daleyStyle.m (kept one folder up).
+% -------------------------------------------------------------------------
+clear; close all; clc;
+here = fileparts(mfilename('fullpath'));                 % this file's folder (Run / F5)
+if ~isfile(fullfile(fileparts(here),'daleyStyle.m'))      % Run Section runs a temporary copy,
+  here = fileparts(matlab.desktop.editor.getActiveFilename);  % so ask the Editor for the file
+end
+addpath(fileparts(here));                                % daleyStyle.m is one folder up
+S = daleyStyle();
+
+%% Step 1: Vectors and a 2x2 matrix in code
+% Do: define A and run; then try a matrix of your own (a rotation, a shear, a reflection).
+% Look for: which edge of the square keeps its direction, and how much is it stretched?
+% A column vector is a list of numbers, here a point in the plane. A 2x2
+% matrix maps every such vector to another one, and the columns of the matrix
+% are where the two basis vectors e1 and e2 land. Predict what this matrix
+% does to the unit square, then check.
+e1 = [1; 0];  e2 = [0; 1];             % the two basis vectors
+A = [2 1; 0 1];
+fprintf('A*e1 = (%g, %g) and A*e2 = (%g, %g): the columns of A\n', A*e1, A*e2);
+unitsq = [0 1 1 0 0; 0 0 1 1 0];      % unit-square corners as a closed loop, one point per column
+mapped = A*unitsq;                     % one matrix product maps every corner at once
+figure('Name','Step 1: a matrix is a transformation');
+ax = axes; hold(ax,'on');
+plot(ax, unitsq(1,:),unitsq(2,:),'-o','Color',S.col.navy,   'LineWidth',1.6);
+plot(ax, mapped(1,:),mapped(2,:),'--s','Color',S.col.magenta,'LineWidth',1.6);
+axis(ax,'equal'); xlabel(ax,'x'); ylabel(ax,'y');
+title(ax,'A 2x2 matrix maps the unit square to a parallelogram');
+legend(ax,{'unit square','A * square'},'Location','best','Box','off');
+S.apply(ax);
+
+%% Step 2: A rotation matrix places the pendulum
+% Do: write the rotation matrix and the bob position; run; then change L and rerun.
+% Look for: where is the bob at 30 degrees, and on what curve do all the bob positions lie?
+% The pendulum hangs from a pivot at the origin. Hanging straight down, the
+% bob is at [0; -L]. The angle theta is measured from the hanging position,
+% counterclockwise positive, and rotating [0; -L] by theta gives the bob:
+%   p = R(theta)*[0; -L],   R(theta) = [cos(theta) -sin(theta); sin(theta) cos(theta)].
+L = 1;                                 % rod length (m)
+angDeg = [-60 -30 0 30 60];            % angles to draw (deg)
+bob = zeros(2, numel(angDeg));         % one bob position per column
+for i = 1:numel(angDeg)
+  th = angDeg(i)*pi/180;               % degrees to radians
+  R = [cos(th) -sin(th); sin(th) cos(th)];
+  bob(:,i) = R*[0; -L];
+end
+fprintf('Bob at theta = 30 deg: x = %.3f m, y = %.3f m\n', bob(:, angDeg == 30));
+figure('Name','Step 2: a rotation places the pendulum');
+ax = axes; hold(ax,'on');
+for i = 1:numel(angDeg)
+  plot(ax, [0 bob(1,i)], [0 bob(2,i)], '-', 'Color',S.col.navy, 'LineWidth',1.6);   % the rod
+  text(ax, 1.15*bob(1,i), 1.15*bob(2,i), sprintf('%d deg', angDeg(i)), 'Color',S.col.grey, ...
+       'HorizontalAlignment','center');
+end
+plot(ax, bob(1,:), bob(2,:), 'o', 'Color',S.col.navy, 'MarkerFaceColor',S.col.orange, 'MarkerSize',10);
+plot(ax, 0, 0, 'o', 'Color',S.col.navy, 'MarkerFaceColor',S.col.navy, 'MarkerSize',5);   % the pivot
+axis(ax,'equal'); xlim(ax,[-1.3 1.3]*L); ylim(ax,[-1.3 0.2]*L);
+xlabel(ax,'x (m)'); ylabel(ax,'y (m)');
+title(ax,'The bob is at R(\theta) [0; -L]');
+S.apply(ax);
+
+%% Step 3: The arrow at every state of the small-angle pendulum
+% Do: write the matrix A of the small-angle pendulum and the arrows at all the grid states; run.
+% Look for: in which direction do the arrows circulate, and does the closed-form swing follow them?
+% The state of the pendulum is x = [theta; omega]: the angle (rad) and the
+% angular velocity (rad/s). For small angles sin(theta) is close to theta, and
+%   theta' = omega,   omega' = -(g/L)*theta,   that is   x' = A*x,   A = [0 1; -g/L 0].
+% Each state has one arrow x' = A*x: the direction and the speed of the motion there.
+g = 9.81;                              % gravitational acceleration (m/s^2)
+[TH,OM] = meshgrid(linspace(-0.6,0.6,13), linspace(-2,2,13));   % a grid of states
+X = [TH(:)'; OM(:)'];                  % one state per column
+A = [0 1; -g/L 0];
+dX = A*X;
+x0 = [0.2; 0];                         % one state: tilted 0.2 rad, at rest
+fprintf('Arrow at theta = %.1f rad, omega = %.1f rad/s: (%.3f, %.3f)\n', x0, A*x0);
+w = sqrt(g/L);                         % small-angle frequency (rad/s)
+fprintf('Small-angle frequency sqrt(g/L) = %.3f rad/s, period 2*pi/sqrt(g/L) = %.3f s\n', w, 2*pi/w);
+% The swing released from rest at theta0 has a closed form (no integrator needed):
+%   theta(t) = theta0*cos(w*t),   omega(t) = -theta0*w*sin(w*t).
+theta0 = 0.4;  t = linspace(0, 4, 401);
+thT = theta0*cos(w*t);  omT = -theta0*w*sin(w*t);
+figure('Name','Step 3: the arrow at every state','Units','inches','Position',[1 1 9 4]);   % matplotlib figsize (9, 4)
+ax = subplot(2,2,[1 3]); hold(ax,'on');
+quiver(ax, TH, OM, reshape(dX(1,:),size(TH)), reshape(dX(2,:),size(TH)), 'Color',S.col.grey);
+plot(ax, thT, omT, '-', 'Color',S.col.navy, 'LineWidth',1.8);
+plot(ax, theta0, 0, 'o', 'Color',S.col.navy, 'MarkerFaceColor',S.col.orange, 'MarkerSize',8);   % release state
+xlim(ax,[-0.7 0.7]); ylim(ax,[-2.3 2.3]);
+xlabel(ax,'\theta (rad)'); ylabel(ax,'\omega (rad/s)'); title(ax,'Arrows A x and the swing from rest');
+S.apply(ax);
+a1 = subplot(2,2,2); plot(a1, t, thT, '-', 'Color',S.col.navy, 'LineWidth',1.5);
+ylabel(a1,'\theta (rad)'); title(a1,'States over time'); S.apply(a1);
+a2 = subplot(2,2,4); plot(a2, t, omT, '-', 'Color',S.col.magenta, 'LineWidth',1.5);
+xlabel(a2,'time (s)'); ylabel(a2,'\omega (rad/s)'); S.apply(a2);
+````
+
+#### Python
+
+[Download w00_getting_started_complete.py](code/python/complete/w00_getting_started_complete.py){download=""}
+
+````python
+"""Week 0 Activity: Getting started (vectors, matrices and the state of a pendulum)
+Course: Mathematical & Computational Foundations for Dynamical Systems,
+        Control & Biomechanics.
+-------------------------------------------------------------------------
+HOW TO USE THIS SCRIPT
+  Work through it one cell at a time. In VS Code, Spyder, or a Jupyter kernel a
+  "# %%" line starts a cell you can run on its own (Shift+Enter). Read the
+  comment, run the cell, and look at the figure before moving on. You can also
+  run the whole file at once:  python w00_getting_started.py
+  Two versions of this file exist and are identical once completed:
+    *_complete.py : every step filled in (answer key / reference).
+    *_student.py  : the same steps with key lines left blank to write yourself.
+  The student version will error until you fill in each blank.
+  Figures use the lab house style via daley_style.py (kept one folder up).
+-------------------------------------------------------------------------
+"""
+# %% Setup: imports and figure style
+# Run this cell first (Shift+Enter).
+import sys
+import pathlib
+# locate daley_style.py (the Python folder, one level up). Whole-file runs set
+# __file__; VS Code cells may set __vsc_ipynb_file__; otherwise use the folder
+# the kernel started in (VS Code starts it in the script's folder by default).
+_here = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+_p = pathlib.Path(_here).resolve().parent if _here else pathlib.Path.cwd()
+for _ in range(4):
+    if (_p / "daley_style.py").exists():
+        sys.path.insert(0, str(_p))
+        break
+    _p = _p.parent
+else:
+    raise FileNotFoundError(
+        "daley_style.py not found. The kernel started in %s. Open this week's script "
+        "in VS Code and run the Setup cell, or cd to the script's folder first."
+        % pathlib.Path.cwd())
+
+import numpy as np
+import matplotlib.pyplot as plt
+from daley_style import apply_style, finish, NAVY, MAGENTA, ORANGE, GREY
+apply_style()
+
+# %% Step 1: Vectors and a 2x2 matrix in code
+# Do: define A and run; then try a matrix of your own (a rotation, a shear, a reflection).
+# Look for: which edge of the square keeps its direction, and how much is it stretched?
+# A column vector is a list of numbers, here a point in the plane. A 2x2
+# matrix maps every such vector to another one, and the columns of the matrix
+# are where the two basis vectors e1 and e2 land. Predict what this matrix
+# does to the unit square, then check.
+e1 = np.array([1.0, 0.0])
+e2 = np.array([0.0, 1.0])               # the two basis vectors
+A = np.array([[2.0, 1.0], [0.0, 1.0]])
+print("A*e1 = (%g, %g) and A*e2 = (%g, %g): the columns of A" % (*(A @ e1), *(A @ e2)))
+unitsq = np.array([[0, 1, 1, 0, 0], [0, 0, 1, 1, 0]], float)   # unit-square corners, closed loop, one point per column
+mapped = A @ unitsq                    # one matrix product maps every corner at once
+fig, ax = plt.subplots(num="Step 1: a matrix is a transformation")
+ax.plot(unitsq[0], unitsq[1], "-o", color=NAVY, lw=1.6, label="unit square")
+ax.plot(mapped[0], mapped[1], "--s", color=MAGENTA, lw=1.6, label="A @ square")
+ax.set_aspect("equal")
+ax.set_xlabel("x")
+ax.set_ylabel("y")
+ax.set_title("A 2x2 matrix maps the unit square to a parallelogram")
+ax.legend(loc="best")
+
+# %% Step 2: A rotation matrix places the pendulum
+# Do: write the rotation matrix and the bob position; run; then change L and rerun.
+# Look for: where is the bob at 30 degrees, and on what curve do all the bob positions lie?
+# The pendulum hangs from a pivot at the origin. Hanging straight down, the
+# bob is at [0, -L]. The angle theta is measured from the hanging position,
+# counterclockwise positive, and rotating [0, -L] by theta gives the bob:
+#   p = R(theta) @ [0, -L],   R(theta) = [[cos(theta), -sin(theta)], [sin(theta), cos(theta)]].
+L = 1.0                                 # rod length (m)
+angDeg = np.array([-60, -30, 0, 30, 60])   # angles to draw (deg)
+bob = np.zeros((2, len(angDeg)))        # one bob position per column
+for i in range(len(angDeg)):
+    th = angDeg[i] * np.pi / 180        # degrees to radians
+    R = np.array([[np.cos(th), -np.sin(th)], [np.sin(th), np.cos(th)]])
+    bob[:, i] = R @ np.array([0.0, -L])
+print("Bob at theta = 30 deg: x = %.3f m, y = %.3f m" % tuple(bob[:, angDeg == 30].ravel()))
+fig, ax = plt.subplots(num="Step 2: a rotation places the pendulum")
+for i in range(len(angDeg)):
+    ax.plot([0, bob[0, i]], [0, bob[1, i]], "-", color=NAVY, lw=1.6)   # the rod
+    ax.text(1.15 * bob[0, i], 1.15 * bob[1, i], "%d deg" % angDeg[i], color=GREY, ha="center")
+ax.plot(bob[0], bob[1], "o", color=NAVY, mfc=ORANGE, ms=10)
+ax.plot(0, 0, "o", color=NAVY, mfc=NAVY, ms=5)                         # the pivot
+ax.set_aspect("equal")
+ax.set_xlim(-1.3 * L, 1.3 * L)
+ax.set_ylim(-1.3 * L, 0.2 * L)
+ax.set_xlabel("x (m)")
+ax.set_ylabel("y (m)")
+ax.set_title(r"The bob is at R($\theta$) [0; -L]")
+
+# %% Step 3: The arrow at every state of the small-angle pendulum
+# Do: write the matrix A of the small-angle pendulum and the arrows at all the grid states; run.
+# Look for: in which direction do the arrows circulate, and does the closed-form swing follow them?
+# The state of the pendulum is x = [theta, omega]: the angle (rad) and the
+# angular velocity (rad/s). For small angles sin(theta) is close to theta, and
+#   theta' = omega,   omega' = -(g/L)*theta,   that is   x' = A @ x,   A = [[0, 1], [-g/L, 0]].
+# Each state has one arrow x' = A @ x: the direction and the speed of the motion there.
+g = 9.81                                # gravitational acceleration (m/s^2)
+TH, OM = np.meshgrid(np.linspace(-0.6, 0.6, 13), np.linspace(-2, 2, 13))   # a grid of states
+X = np.vstack([TH.ravel(), OM.ravel()])   # one state per column
+A = np.array([[0.0, 1.0], [-g / L, 0.0]])
+dX = A @ X
+x0 = np.array([0.2, 0.0])               # one state: tilted 0.2 rad, at rest
+print("Arrow at theta = %.1f rad, omega = %.1f rad/s: (%.3f, %.3f)" % (*x0, *(A @ x0)))
+w = np.sqrt(g / L)                      # small-angle frequency (rad/s)
+print("Small-angle frequency sqrt(g/L) = %.3f rad/s, period 2*pi/sqrt(g/L) = %.3f s" % (w, 2 * np.pi / w))
+# The swing released from rest at theta0 has a closed form (no integrator needed):
+#   theta(t) = theta0*cos(w*t),   omega(t) = -theta0*w*sin(w*t).
+theta0 = 0.4
+t = np.linspace(0, 4, 401)
+thT = theta0 * np.cos(w * t)
+omT = -theta0 * w * np.sin(w * t)
+fig = plt.figure(num="Step 3: the arrow at every state", figsize=(9, 4))
+gs = fig.add_gridspec(2, 2)
+ax = fig.add_subplot(gs[:, 0])
+ax.quiver(TH, OM, dX[0].reshape(TH.shape), dX[1].reshape(TH.shape), color=GREY, angles="xy")
+ax.plot(thT, omT, "-", color=NAVY, lw=1.8)
+ax.plot(theta0, 0, "o", color=NAVY, mfc=ORANGE, ms=8)                 # release state
+ax.set_xlim(-0.7, 0.7)
+ax.set_ylim(-2.3, 2.3)
+ax.set_xlabel(r"$\theta$ (rad)")
+ax.set_ylabel(r"$\omega$ (rad/s)")
+ax.set_title("Arrows A x and the swing from rest")
+a1 = fig.add_subplot(gs[0, 1])
+a1.plot(t, thT, "-", color=NAVY, lw=1.5)
+a1.set_ylabel(r"$\theta$ (rad)")
+a1.set_title("States over time")
+a2 = fig.add_subplot(gs[1, 1], sharex=a1)
+a2.plot(t, omT, "-", color=MAGENTA, lw=1.5)
+a2.set_xlabel("time (s)")
+a2.set_ylabel(r"$\omega$ (rad/s)")
+fig.tight_layout()
+
+finish("w00_getting_started")
+````
+
+:::
+
+## Module 1: Linear Algebra Essentials {#module-1}
+
+[Module page](modules/01-linear-algebra.qmd) | [Download all Module 1 files (zip)](code/zips/module01_linear_algebra.zip){download=""}
+
+### Activity: eigenvectors, inertia and the SVD
+
+Printed output:
+
+```text
+shear     eigenvalues: 1.0000, 1.0000
+symmetric eigenvalues: 1.0000, 3.0000
+pendulum  eigenvalues: 0.0000 + 3.1321i, 0.0000 - 3.1321i
 Inertia eigenvalues: 0.0282, 0.4218
 Eigenvectors (columns) are the joint-space directions of least/most inertia:
     0.2353   -0.9719
@@ -55,44 +332,73 @@ end
 addpath(fileparts(here));                                % daleyStyle.m is one folder up
 S = daleyStyle();
 
-%% Step 1: What does a 2x2 matrix do to space?
-% Do: define A and run; then try a matrix of your own (a rotation, a shear, a reflection).
-% Look for: which edge of the square keeps its direction, and how much is it stretched?
-% A matrix is a linear transformation. Predict what this matrix does to the
-% unit square, then check.
-A = [2 1; 0 1];
-unitsq = [0 1 1 0 0; 0 0 1 1 0];      % unit-square corners as a closed loop
-mapped = A*unitsq;
-figure('Name','Step 1: a matrix is a transformation');
-ax = axes; hold(ax,'on');
-plot(ax, unitsq(1,:),unitsq(2,:),'-o','Color',S.col.navy,   'LineWidth',1.6);
-plot(ax, mapped(1,:),mapped(2,:),'--s','Color',S.col.magenta,'LineWidth',1.6);
-axis(ax,'equal'); xlabel(ax,'x'); ylabel(ax,'y');
-title(ax,'A 2x2 matrix maps the unit square to a parallelogram');
-legend(ax,{'unit square','A * square'},'Location','best','Box','off');
-S.apply(ax);
+%% Step 1: Eigenvectors you can see
+% Do: fill in the eigendecomposition and run; then add a matrix of your own to the list and rerun.
+% Look for: which directions stay on their own line in each panel, and why does the pendulum matrix have none?
+% A 2x2 matrix maps the ring of unit vectors (the unit circle) to an ellipse.
+% An eigenvector v keeps its direction, A*v = lambda*v, so its line through
+% the origin maps onto itself; the straight lines mark the real eigenvector
+% directions. Three matrices: a shear, a symmetric matrix, and the matrix of
+% the small-angle pendulum from Module 0, [0 1; -g/L 0] with g = 9.81 m/s^2
+% and L = 1 m.
+g = 9.81; L = 1;
+mats  = {[1 1; 0 1], [2 1; 1 2], [0 1; -g/L 0]};
+names = {'shear','symmetric','pendulum'};
+ring  = [cos(linspace(0,2*pi,121)); sin(linspace(0,2*pi,121))];   % unit vectors around the circle
+figure('Name','Step 1: eigenvectors you can see','Units','inches','Position',[1 1 11 4]);   % matplotlib figsize (11, 4)
+for k = 1:numel(mats)
+  A = mats{k};
+  [V,D] = eig(A);
+  lam = diag(D);
+  fprintf('%-9s eigenvalues: %s\n', names{k}, eig_text(lam));
+  img = A*ring;                                        % the image of the circle
+  r = 1.15*max(abs(img(:)));                           % axis half-width
+  ax = subplot(1,3,k); hold(ax,'on');
+  plot(ax, ring(1,:), ring(2,:), '-', 'Color',S.col.navy, 'LineWidth',1.4);
+  plot(ax, img(1,:),  img(2,:),  '-', 'Color',S.col.magenta, 'LineWidth',2.2);
+  for j = find(abs(imag(lam)) < 1e-12)'                % real eigenvectors only
+    v = real(V(:,j))/norm(V(:,j));
+    plot(ax, [-r r]*v(1), [-r r]*v(2), '-', 'Color',S.col.teal, 'LineWidth',1.0);
+  end
+  axis(ax,'equal'); xlim(ax,[-r r]); ylim(ax,[-r r]);
+  xlabel(ax,'x'); ylabel(ax,'y'); title(ax, names{k});
+  if k == 1, legend(ax,{'unit circle','A * circle','eigenvector line'},'Location','southoutside','Box','off'); end
+  S.apply(ax);
+end
 
-%% Step 2: Eigen-decomposition of a joint-space inertia matrix
-% Do: write M11, M12 and M22 from the formulas below and assemble M; run; then change q2 and rerun.
-% Look for: how many times larger is the larger eigenvalue? Which joint dominates the direction of least inertia?
-% Two-link planar arm. The configuration-space inertia (mass) matrix M(q)
-% says how hard it is to accelerate each joint in a given posture.
-% Link masses m1, m2; upper-arm length l1; joint-to-center-of-mass distances
-% lc1, lc2; link inertias about their centers of mass I1, I2; elbow angle q2:
+%% Step 2: The eigenvectors of a two-link arm's inertia matrix, as motions
+% Do: fill in the eigendecomposition of M and the joint-angle step along each eigenvector; run; then change q2 and rerun.
+% Look for: which eigenvector moves mainly the forearm, and which swings the whole arm about the shoulder?
+% Two-link planar arm. The joint-space inertia matrix M(q) sets the torques
+% needed to accelerate the joints in a given posture, tau = M(q)*qddot. It is
+% given below as the function inertia_matrix:
 %   M11 = I1 + I2 + m1*lc1^2 + m2*(l1^2 + lc2^2 + 2*l1*lc2*cos(q2))
 %   M12 = M21 = I2 + m2*(lc2^2 + l1*lc2*cos(q2))
 %   M22 = I2 + m2*lc2^2
-m1=2; m2=1; l1=0.4; lc1=0.2; lc2=0.2; I1=0.03; I2=0.01;
-q2 = pi/3;    % elbow angle sets the posture
-M11 = I1 + I2 + m1*lc1^2 + m2*(l1^2 + lc2^2 + 2*l1*lc2*cos(q2));
-M12 = I2 + m2*(lc2^2 + l1*lc2*cos(q2));
-M22 = I2 + m2*lc2^2;
-M = [M11 M12; M12 M22];
+% Link masses m1, m2; link lengths l1, l2; joint-to-center-of-mass distances
+% lc1, lc2; link inertias about their centers of mass I1, I2.
+p = struct('m1',2, 'm2',1, 'l1',0.4, 'l2',0.4, 'lc1',0.2, 'lc2',0.2, 'I1',0.03, 'I2',0.01);
+q = [pi/6; pi/3];        % posture: shoulder angle q1 and elbow angle q2 (rad); M depends on q2 only
+M = inertia_matrix(q(2), p);
+step = 0.3;              % length of the joint-angle step along each eigenvector (rad)
 [V,D] = eig(M);
+dq = step*V;
 fprintf('Inertia eigenvalues: %.4f, %.4f\n', D(1,1), D(2,2));
 disp('Eigenvectors (columns) are the joint-space directions of least/most inertia:');
 fprintf('  %8.4f  %8.4f\n', V.');       % one row of V per line
-% The eigenvector with the smaller eigenvalue is the direction of least inertia.
+figure('Name','Step 2: eigenvector motions of the arm','Units','inches','Position',[1 1 9 4]);   % matplotlib figsize (9, 4)
+for i = 1:2
+  ax = subplot(1,2,i); hold(ax,'on');
+  P0 = arm_points(q, p);  Pp = arm_points(q + dq(:,i), p);  Pm = arm_points(q - dq(:,i), p);
+  plot(ax, Pp(1,:), Pp(2,:), '-o', 'Color',S.col.magenta, 'LineWidth',1.4, 'MarkerSize',4);
+  plot(ax, Pm(1,:), Pm(2,:), '-o', 'Color',S.col.teal,    'LineWidth',1.4, 'MarkerSize',4);
+  plot(ax, P0(1,:), P0(2,:), '-o', 'Color',S.col.navy,    'LineWidth',3.0, 'MarkerFaceColor',S.col.navy);
+  axis(ax,'equal'); xlim(ax,[-0.2 0.75]); ylim(ax,[-0.1 0.75]);
+  xlabel(ax,'x (m)'); ylabel(ax,'y (m)');
+  title(ax, sprintf('Eigenvector %d: inertia %.3f kg m^2', i, D(i,i)));
+  if i == 1, legend(ax,{'q + step v','q - step v','posture q'},'Location','northwest','Box','off'); end
+  S.apply(ax);
+end
 
 %% Step 3: The SVD finds movement primitives (muscle synergies) in data
 % Do: center the data (given), fill in the SVD and the variance fractions, and run.
@@ -127,6 +433,41 @@ xlabel(ax2,'number of components'); ylabel(ax2,'cumulative fraction of variance'
 title(ax2,'Two components account for most of the variance'); S.apply(ax2);
 fprintf('Variance explained, first three components: %.2f  %.2f  %.2f\n', varExpl(1:3));
 fprintf('Components needed to reach 95 percent of the variance: %d (cumulative %.2f)\n', n95, cumExpl(n95));
+
+%% Local functions (MATLAB requires them at the end of a script)
+function s = eig_text(lam)
+% Eigenvalues as text, sorted by real part, then by decreasing imaginary part.
+% Parts smaller than 1e-12 print as zero, so rounding error does not show as -0.0000.
+re = real(lam); im = imag(lam);
+re(abs(re) < 1e-12) = 0;  im(abs(im) < 1e-12) = 0;
+[~, ix] = sortrows([re -im]);
+parts = cell(1, numel(ix));
+for j = 1:numel(ix)
+  r = re(ix(j)); m = im(ix(j));
+  if m == 0
+    parts{j} = sprintf('%.4f', r);
+  else
+    sgn = '+'; if m < 0, sgn = '-'; end
+    parts{j} = sprintf('%.4f %s %.4fi', r, sgn, abs(m));
+  end
+end
+s = strjoin(parts, ', ');
+end
+
+function M = inertia_matrix(q2, p)
+% Joint-space inertia matrix of the two-link planar arm at elbow angle q2 (formulas in Step 2).
+M11 = p.I1 + p.I2 + p.m1*p.lc1^2 + p.m2*(p.l1^2 + p.lc2^2 + 2*p.l1*p.lc2*cos(q2));
+M12 = p.I2 + p.m2*(p.lc2^2 + p.l1*p.lc2*cos(q2));
+M22 = p.I2 + p.m2*p.lc2^2;
+M = [M11 M12; M12 M22];
+end
+
+function P = arm_points(q, p)
+% Shoulder, elbow and hand positions (columns) of the arm at joint angles q = [q1; q2].
+elbow = p.l1*[cos(q(1)); sin(q(1))];
+hand  = elbow + p.l2*[cos(q(1)+q(2)); sin(q(1)+q(2))];
+P = [[0; 0], elbow, hand];
+end
 ````
 
 #### Python
@@ -172,48 +513,110 @@ else:
 
 import numpy as np
 import matplotlib.pyplot as plt
-from daley_style import apply_style, finish, NAVY, MAGENTA, GREY
+from daley_style import apply_style, finish, NAVY, MAGENTA, TEAL, GREY
 apply_style()
 
-# %% Step 1: What does a 2x2 matrix do to space?
-# Do: define A and run; then try a matrix of your own (a rotation, a shear, a reflection).
-# Look for: which edge of the square keeps its direction, and how much is it stretched?
-# A matrix is a linear transformation. Predict what this matrix does to the
-# unit square, then check.
-A = np.array([[2.0, 1.0], [0.0, 1.0]])
-unitsq = np.array([[0, 1, 1, 0, 0], [0, 0, 1, 1, 0]], float)   # unit-square corners, closed loop
-mapped = A @ unitsq
-fig, ax = plt.subplots(num="Step 1: a matrix is a transformation")
-ax.plot(unitsq[0], unitsq[1], "-o", color=NAVY, lw=1.6, label="unit square")
-ax.plot(mapped[0], mapped[1], "--s", color=MAGENTA, lw=1.6, label="A @ square")
-ax.set_aspect("equal")
-ax.set_xlabel("x")
-ax.set_ylabel("y")
-ax.set_title("A 2x2 matrix maps the unit square to a parallelogram")
-ax.legend(loc="best")
 
-# %% Step 2: Eigen-decomposition of a joint-space inertia matrix
-# Do: write M11, M12 and M22 from the formulas below and assemble M; run; then change q2 and rerun.
-# Look for: how many times larger is the larger eigenvalue? Which joint dominates the direction of least inertia?
-# Two-link planar arm. The configuration-space inertia (mass) matrix M(q)
-# says how hard it is to accelerate each joint in a given posture.
-# Link masses m1, m2; upper-arm length l1; joint-to-center-of-mass distances
-# lc1, lc2; link inertias about their centers of mass I1, I2; elbow angle q2:
+def eig_text(lam):
+    """Eigenvalues as text, sorted by real part, then by decreasing imaginary part.
+    Parts smaller than 1e-12 print as zero, so rounding error does not show as -0.0000."""
+    parts = []
+    for z in sorted(np.asarray(lam, dtype=complex),
+                    key=lambda z: (0.0 if abs(z.real) < 1e-12 else z.real, 0.0 if abs(z.imag) < 1e-12 else -z.imag)):
+        re = 0.0 if abs(z.real) < 1e-12 else z.real
+        im = 0.0 if abs(z.imag) < 1e-12 else z.imag
+        parts.append("%.4f" % re if im == 0 else "%.4f %s %.4fi" % (re, "+" if im > 0 else "-", abs(im)))
+    return ", ".join(parts)
+
+
+def inertia_matrix(q2, p):
+    """Joint-space inertia matrix of the two-link planar arm at elbow angle q2 (formulas in Step 2)."""
+    M11 = p["I1"] + p["I2"] + p["m1"] * p["lc1"]**2 + p["m2"] * (p["l1"]**2 + p["lc2"]**2 + 2 * p["l1"] * p["lc2"] * np.cos(q2))
+    M12 = p["I2"] + p["m2"] * (p["lc2"]**2 + p["l1"] * p["lc2"] * np.cos(q2))
+    M22 = p["I2"] + p["m2"] * p["lc2"]**2
+    return np.array([[M11, M12], [M12, M22]])
+
+
+def arm_points(q, p):
+    """Shoulder, elbow and hand positions (columns) of the arm at joint angles q = [q1, q2]."""
+    elbow = p["l1"] * np.array([np.cos(q[0]), np.sin(q[0])])
+    hand = elbow + p["l2"] * np.array([np.cos(q[0] + q[1]), np.sin(q[0] + q[1])])
+    return np.column_stack([[0.0, 0.0], elbow, hand])
+
+# %% Step 1: Eigenvectors you can see
+# Do: fill in the eigendecomposition and run; then add a matrix of your own to the list and rerun.
+# Look for: which directions stay on their own line in each panel, and why does the pendulum matrix have none?
+# A 2x2 matrix maps the ring of unit vectors (the unit circle) to an ellipse.
+# An eigenvector v keeps its direction, A @ v = lambda*v, so its line through
+# the origin maps onto itself; the straight lines mark the real eigenvector
+# directions. Three matrices: a shear, a symmetric matrix, and the matrix of
+# the small-angle pendulum from Module 0, [[0, 1], [-g/L, 0]] with g = 9.81 m/s^2
+# and L = 1 m.
+g, L = 9.81, 1.0
+mats = [np.array([[1.0, 1.0], [0.0, 1.0]]), np.array([[2.0, 1.0], [1.0, 2.0]]),
+        np.array([[0.0, 1.0], [-g / L, 0.0]])]
+names = ["shear", "symmetric", "pendulum"]
+ang = np.linspace(0, 2 * np.pi, 121)
+ring = np.vstack([np.cos(ang), np.sin(ang)])          # unit vectors around the circle
+fig, axs = plt.subplots(1, 3, num="Step 1: eigenvectors you can see", figsize=(11, 4))
+for k, A in enumerate(mats):
+    lam, V = np.linalg.eig(A)
+    print("%-9s eigenvalues: %s" % (names[k], eig_text(lam)))
+    img = A @ ring                                    # the image of the circle
+    r = 1.15 * np.max(np.abs(img))                    # axis half-width
+    ax = axs[k]
+    ax.plot(ring[0], ring[1], "-", color=NAVY, lw=1.4, label="unit circle")
+    ax.plot(img[0], img[1], "-", color=MAGENTA, lw=2.2, label="A @ circle")
+    for j in np.flatnonzero(np.abs(np.imag(lam)) < 1e-12):   # real eigenvectors only
+        v = np.real(V[:, j]) / np.linalg.norm(V[:, j])
+        ax.plot([-r * v[0], r * v[0]], [-r * v[1], r * v[1]], "-", color=TEAL, lw=1.0,
+                label="eigenvector line" if j == 0 else None)
+    ax.set_aspect("equal")
+    ax.set_xlim(-r, r)
+    ax.set_ylim(-r, r)
+    ax.set_xlabel("x")
+    ax.set_ylabel("y")
+    ax.set_title(names[k])
+    if k == 0:
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2))
+fig.tight_layout()
+
+# %% Step 2: The eigenvectors of a two-link arm's inertia matrix, as motions
+# Do: fill in the eigendecomposition of M and the joint-angle step along each eigenvector; run; then change q2 and rerun.
+# Look for: which eigenvector moves mainly the forearm, and which swings the whole arm about the shoulder?
+# Two-link planar arm. The joint-space inertia matrix M(q) sets the torques
+# needed to accelerate the joints in a given posture, tau = M(q) @ qddot. It is
+# given in the Setup cell as the function inertia_matrix:
 #   M11 = I1 + I2 + m1*lc1^2 + m2*(l1^2 + lc2^2 + 2*l1*lc2*cos(q2))
 #   M12 = M21 = I2 + m2*(lc2^2 + l1*lc2*cos(q2))
 #   M22 = I2 + m2*lc2^2
-m1, m2, l1, lc1, lc2, I1, I2 = 2, 1, 0.4, 0.2, 0.2, 0.03, 0.01
-q2 = np.pi / 3    # elbow angle sets the posture
-M11 = I1 + I2 + m1 * lc1**2 + m2 * (l1**2 + lc2**2 + 2 * l1 * lc2 * np.cos(q2))
-M12 = I2 + m2 * (lc2**2 + l1 * lc2 * np.cos(q2))
-M22 = I2 + m2 * lc2**2
-M = np.array([[M11, M12], [M12, M22]])
-evals, V = np.linalg.eigh(M)   # eigh: symmetric matrix, eigenvalues in ascending order
+# Link masses m1, m2; link lengths l1, l2; joint-to-center-of-mass distances
+# lc1, lc2; link inertias about their centers of mass I1, I2.
+p = dict(m1=2, m2=1, l1=0.4, l2=0.4, lc1=0.2, lc2=0.2, I1=0.03, I2=0.01)
+q = np.array([np.pi / 6, np.pi / 3])   # posture: shoulder angle q1 and elbow angle q2 (rad); M depends on q2 only
+M = inertia_matrix(q[1], p)
+step = 0.3                             # length of the joint-angle step along each eigenvector (rad)
+evals, V = np.linalg.eigh(M)
+dq = step * V
 print("Inertia eigenvalues: %.4f, %.4f" % (evals[0], evals[1]))
 print("Eigenvectors (columns) are the joint-space directions of least/most inertia:")
 for row in V:
     print("  %8.4f  %8.4f" % tuple(row))       # one row of V per line
-# The eigenvector with the smaller eigenvalue is the direction of least inertia.
+fig, axs = plt.subplots(1, 2, num="Step 2: eigenvector motions of the arm", figsize=(9, 4))
+for i, ax in enumerate(axs):
+    P0, Pp, Pm = arm_points(q, p), arm_points(q + dq[:, i], p), arm_points(q - dq[:, i], p)
+    ax.plot(Pp[0], Pp[1], "-o", color=MAGENTA, lw=1.4, ms=4, label="q + step v")
+    ax.plot(Pm[0], Pm[1], "-o", color=TEAL, lw=1.4, ms=4, label="q - step v")
+    ax.plot(P0[0], P0[1], "-o", color=NAVY, lw=3.0, mfc=NAVY, label="posture q")
+    ax.set_aspect("equal")
+    ax.set_xlim(-0.2, 0.75)
+    ax.set_ylim(-0.1, 0.75)
+    ax.set_xlabel("x (m)")
+    ax.set_ylabel("y (m)")
+    ax.set_title("Eigenvector %d: inertia %.3f kg m$^2$" % (i + 1, evals[i]))
+    if i == 0:
+        ax.legend(loc="upper left")
+fig.tight_layout()
 
 # %% Step 3: The SVD finds movement primitives (muscle synergies) in data
 # Do: center the data (given), fill in the SVD and the variance fractions, and run.

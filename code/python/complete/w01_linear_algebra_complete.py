@@ -36,48 +36,110 @@ else:
 
 import numpy as np
 import matplotlib.pyplot as plt
-from daley_style import apply_style, finish, NAVY, MAGENTA, GREY
+from daley_style import apply_style, finish, NAVY, MAGENTA, TEAL, GREY
 apply_style()
 
-# %% Step 1: What does a 2x2 matrix do to space?
-# Do: define A and run; then try a matrix of your own (a rotation, a shear, a reflection).
-# Look for: which edge of the square keeps its direction, and how much is it stretched?
-# A matrix is a linear transformation. Predict what this matrix does to the
-# unit square, then check.
-A = np.array([[2.0, 1.0], [0.0, 1.0]])
-unitsq = np.array([[0, 1, 1, 0, 0], [0, 0, 1, 1, 0]], float)   # unit-square corners, closed loop
-mapped = A @ unitsq
-fig, ax = plt.subplots(num="Step 1: a matrix is a transformation")
-ax.plot(unitsq[0], unitsq[1], "-o", color=NAVY, lw=1.6, label="unit square")
-ax.plot(mapped[0], mapped[1], "--s", color=MAGENTA, lw=1.6, label="A @ square")
-ax.set_aspect("equal")
-ax.set_xlabel("x")
-ax.set_ylabel("y")
-ax.set_title("A 2x2 matrix maps the unit square to a parallelogram")
-ax.legend(loc="best")
 
-# %% Step 2: Eigen-decomposition of a joint-space inertia matrix
-# Do: write M11, M12 and M22 from the formulas below and assemble M; run; then change q2 and rerun.
-# Look for: how many times larger is the larger eigenvalue? Which joint dominates the direction of least inertia?
-# Two-link planar arm. The configuration-space inertia (mass) matrix M(q)
-# says how hard it is to accelerate each joint in a given posture.
-# Link masses m1, m2; upper-arm length l1; joint-to-center-of-mass distances
-# lc1, lc2; link inertias about their centers of mass I1, I2; elbow angle q2:
+def eig_text(lam):
+    """Eigenvalues as text, sorted by real part, then by decreasing imaginary part.
+    Parts smaller than 1e-12 print as zero, so rounding error does not show as -0.0000."""
+    parts = []
+    for z in sorted(np.asarray(lam, dtype=complex),
+                    key=lambda z: (0.0 if abs(z.real) < 1e-12 else z.real, 0.0 if abs(z.imag) < 1e-12 else -z.imag)):
+        re = 0.0 if abs(z.real) < 1e-12 else z.real
+        im = 0.0 if abs(z.imag) < 1e-12 else z.imag
+        parts.append("%.4f" % re if im == 0 else "%.4f %s %.4fi" % (re, "+" if im > 0 else "-", abs(im)))
+    return ", ".join(parts)
+
+
+def inertia_matrix(q2, p):
+    """Joint-space inertia matrix of the two-link planar arm at elbow angle q2 (formulas in Step 2)."""
+    M11 = p["I1"] + p["I2"] + p["m1"] * p["lc1"]**2 + p["m2"] * (p["l1"]**2 + p["lc2"]**2 + 2 * p["l1"] * p["lc2"] * np.cos(q2))
+    M12 = p["I2"] + p["m2"] * (p["lc2"]**2 + p["l1"] * p["lc2"] * np.cos(q2))
+    M22 = p["I2"] + p["m2"] * p["lc2"]**2
+    return np.array([[M11, M12], [M12, M22]])
+
+
+def arm_points(q, p):
+    """Shoulder, elbow and hand positions (columns) of the arm at joint angles q = [q1, q2]."""
+    elbow = p["l1"] * np.array([np.cos(q[0]), np.sin(q[0])])
+    hand = elbow + p["l2"] * np.array([np.cos(q[0] + q[1]), np.sin(q[0] + q[1])])
+    return np.column_stack([[0.0, 0.0], elbow, hand])
+
+# %% Step 1: Eigenvectors you can see
+# Do: fill in the eigendecomposition and run; then add a matrix of your own to the list and rerun.
+# Look for: which directions stay on their own line in each panel, and why does the pendulum matrix have none?
+# A 2x2 matrix maps the ring of unit vectors (the unit circle) to an ellipse.
+# An eigenvector v keeps its direction, A @ v = lambda*v, so its line through
+# the origin maps onto itself; the straight lines mark the real eigenvector
+# directions. Three matrices: a shear, a symmetric matrix, and the matrix of
+# the small-angle pendulum from Module 0, [[0, 1], [-g/L, 0]] with g = 9.81 m/s^2
+# and L = 1 m.
+g, L = 9.81, 1.0
+mats = [np.array([[1.0, 1.0], [0.0, 1.0]]), np.array([[2.0, 1.0], [1.0, 2.0]]),
+        np.array([[0.0, 1.0], [-g / L, 0.0]])]
+names = ["shear", "symmetric", "pendulum"]
+ang = np.linspace(0, 2 * np.pi, 121)
+ring = np.vstack([np.cos(ang), np.sin(ang)])          # unit vectors around the circle
+fig, axs = plt.subplots(1, 3, num="Step 1: eigenvectors you can see", figsize=(11, 4))
+for k, A in enumerate(mats):
+    lam, V = np.linalg.eig(A)
+    print("%-9s eigenvalues: %s" % (names[k], eig_text(lam)))
+    img = A @ ring                                    # the image of the circle
+    r = 1.15 * np.max(np.abs(img))                    # axis half-width
+    ax = axs[k]
+    ax.plot(ring[0], ring[1], "-", color=NAVY, lw=1.4, label="unit circle")
+    ax.plot(img[0], img[1], "-", color=MAGENTA, lw=2.2, label="A @ circle")
+    for j in np.flatnonzero(np.abs(np.imag(lam)) < 1e-12):   # real eigenvectors only
+        v = np.real(V[:, j]) / np.linalg.norm(V[:, j])
+        ax.plot([-r * v[0], r * v[0]], [-r * v[1], r * v[1]], "-", color=TEAL, lw=1.0,
+                label="eigenvector line" if j == 0 else None)
+    ax.set_aspect("equal")
+    ax.set_xlim(-r, r)
+    ax.set_ylim(-r, r)
+    ax.set_xlabel("x")
+    ax.set_ylabel("y")
+    ax.set_title(names[k])
+    if k == 0:
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2))
+fig.tight_layout()
+
+# %% Step 2: The eigenvectors of a two-link arm's inertia matrix, as motions
+# Do: fill in the eigendecomposition of M and the joint-angle step along each eigenvector; run; then change q2 and rerun.
+# Look for: which eigenvector moves mainly the forearm, and which swings the whole arm about the shoulder?
+# Two-link planar arm. The joint-space inertia matrix M(q) sets the torques
+# needed to accelerate the joints in a given posture, tau = M(q) @ qddot. It is
+# given in the Setup cell as the function inertia_matrix:
 #   M11 = I1 + I2 + m1*lc1^2 + m2*(l1^2 + lc2^2 + 2*l1*lc2*cos(q2))
 #   M12 = M21 = I2 + m2*(lc2^2 + l1*lc2*cos(q2))
 #   M22 = I2 + m2*lc2^2
-m1, m2, l1, lc1, lc2, I1, I2 = 2, 1, 0.4, 0.2, 0.2, 0.03, 0.01
-q2 = np.pi / 3    # elbow angle sets the posture
-M11 = I1 + I2 + m1 * lc1**2 + m2 * (l1**2 + lc2**2 + 2 * l1 * lc2 * np.cos(q2))
-M12 = I2 + m2 * (lc2**2 + l1 * lc2 * np.cos(q2))
-M22 = I2 + m2 * lc2**2
-M = np.array([[M11, M12], [M12, M22]])
-evals, V = np.linalg.eigh(M)   # eigh: symmetric matrix, eigenvalues in ascending order
+# Link masses m1, m2; link lengths l1, l2; joint-to-center-of-mass distances
+# lc1, lc2; link inertias about their centers of mass I1, I2.
+p = dict(m1=2, m2=1, l1=0.4, l2=0.4, lc1=0.2, lc2=0.2, I1=0.03, I2=0.01)
+q = np.array([np.pi / 6, np.pi / 3])   # posture: shoulder angle q1 and elbow angle q2 (rad); M depends on q2 only
+M = inertia_matrix(q[1], p)
+step = 0.3                             # length of the joint-angle step along each eigenvector (rad)
+evals, V = np.linalg.eigh(M)
+dq = step * V
 print("Inertia eigenvalues: %.4f, %.4f" % (evals[0], evals[1]))
 print("Eigenvectors (columns) are the joint-space directions of least/most inertia:")
 for row in V:
     print("  %8.4f  %8.4f" % tuple(row))       # one row of V per line
-# The eigenvector with the smaller eigenvalue is the direction of least inertia.
+fig, axs = plt.subplots(1, 2, num="Step 2: eigenvector motions of the arm", figsize=(9, 4))
+for i, ax in enumerate(axs):
+    P0, Pp, Pm = arm_points(q, p), arm_points(q + dq[:, i], p), arm_points(q - dq[:, i], p)
+    ax.plot(Pp[0], Pp[1], "-o", color=MAGENTA, lw=1.4, ms=4, label="q + step v")
+    ax.plot(Pm[0], Pm[1], "-o", color=TEAL, lw=1.4, ms=4, label="q - step v")
+    ax.plot(P0[0], P0[1], "-o", color=NAVY, lw=3.0, mfc=NAVY, label="posture q")
+    ax.set_aspect("equal")
+    ax.set_xlim(-0.2, 0.75)
+    ax.set_ylim(-0.1, 0.75)
+    ax.set_xlabel("x (m)")
+    ax.set_ylabel("y (m)")
+    ax.set_title("Eigenvector %d: inertia %.3f kg m$^2$" % (i + 1, evals[i]))
+    if i == 0:
+        ax.legend(loc="upper left")
+fig.tight_layout()
 
 # %% Step 3: The SVD finds movement primitives (muscle synergies) in data
 # Do: center the data (given), fill in the SVD and the variance fractions, and run.

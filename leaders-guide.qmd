@@ -8,9 +8,9 @@ Numbers are the output of the code templates with their starting parameters. Sta
 
 In a study group, let pairs answer in their own words before the leader offers the model answer. For self-study, write your answer before you read the one given here.
 
-## Module 1: Linear Algebra Essentials
+## Module 0: Getting Started
 
-[Module 1 page](modules/01-linear-algebra.qmd)
+[Module 0 page](modules/00-getting-started.qmd)
 
 **To which vectors does the matrix $\begin{bmatrix} 2 & 1 \\ 0 & 1 \end{bmatrix}$ map the two basis vectors?**
 
@@ -20,6 +20,34 @@ To its columns: $(1, 0)$ maps to $(2, 0)$ and $(0, 1)$ maps to $(1, 1)$.
 
 A parallelogram with corners $(0, 0)$, $(2, 0)$, $(3, 1)$ and $(1, 1)$. Its two edges from the origin are the two columns of the matrix.
 
+**In the phase-space picture of the pendulum, what does one point represent?**
+
+One state of the pendulum: one angle together with one angular velocity.
+
+**What does the arrow drawn at that point represent?**
+
+The rate of change of the state at that point: its horizontal component is the angular velocity and its vertical component is the angular acceleration.
+
+**Why can two trajectories in this picture never cross?**
+
+Each point has one arrow, because the rate of change depends only on the state. Two trajectories that crossed would need two different arrows at the crossing point.
+
+**By what factor does the period of a small swing change when the pendulum is four times longer? Predict, then test it in Lesson 1.**
+
+By a factor of 2. For small swings the period is $T = 2\pi\sqrt{L/g}$, which grows with the square root of the length: 2.006 s for 1 m and 4.012 s for 4 m. The mass does not appear in the period, and a larger amplitude lengthens it a little, which Lesson 1 also shows.
+
+**Where does the energy go when the damper slows the swing?**
+
+The damper converts mechanical energy into heat. Its torque $-b\omega$ does negative work at the rate $b\omega^2$, so the sum of kinetic and gravitational energy falls, fastest where the pendulum moves fastest, at the bottom of the swing. The energy tab of Lesson 2 plots the energy removed by the damper, which equals the fall in mechanical energy.
+
+**How would you step from one state to the next using only the arrow at the current state?**
+
+Move a short time $h$ along the arrow: $\mathbf{x}_{n+1} = \mathbf{x}_n + h\,A\mathbf{x}_n$. This is Forward Euler, the first integrator of Module 2. The arrow changes along the way, so each step leaves the true trajectory slightly; for the undamped pendulum the error accumulates as a slow outward spiral, which Module 2 relates to the eigenvalues of $A$.
+
+## Module 1: Linear Algebra Essentials
+
+[Module 1 page](modules/01-linear-algebra.qmd)
+
 **For a shear, which vectors stay on their own span?**
 
 Only the vectors along the shear direction. For $\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$ these are the vectors on the x axis, with eigenvalue 1. Every other vector is tilted.
@@ -28,9 +56,17 @@ Only the vectors along the shear direction. For $\begin{bmatrix} 1 & 1 \\ 0 & 1 
 
 No. Every vector changes direction, and the eigenvalues are $\pm i$. Complex eigenvalues indicate rotation, and Module 3 relates them to oscillation.
 
+**Why is the mean of each channel subtracted before the SVD is used for principal component analysis?**
+
+Principal components describe how the data vary about their mean. Without centering, the first singular vector usually points toward the mean itself, the constant offset of each channel, and the squared singular values no longer equal the variances along the components. After centering, $\sigma_i^2/(T-1)$ is the variance along component $i$ for $T$ samples, so $\sigma_i^2/\sum_j \sigma_j^2$ is its fraction of the total variance, the quantity plotted in Step 3.
+
+**What are the eigenvalues of the pendulum matrix, and what motion do they describe?**
+
+$\lambda = \pm i\sqrt{g/L} = \pm 3.13i\ \mathrm{s^{-1}}$. A purely imaginary pair describes oscillation that neither grows nor decays: the imaginary part is the angular frequency, 3.13 rad/s, and the period is $2\pi/3.13 = 2.006\ \mathrm{s}$, as in Module 0. With no real eigenvector, no state keeps its direction under $A$, and every arrow turns the state about the origin of the phase plane. Damping, added in Module 2, gives the eigenvalues a negative real part.
+
 **What motion of the arm does each eigenvector correspond to?**
 
-Each eigenvector is a combination of shoulder and elbow rotation. The eigenvector with the smaller eigenvalue, $(0.24, -0.97)$ in (shoulder, elbow) coordinates, is mainly elbow rotation with a small opposite shoulder rotation, so mainly the forearm moves. The eigenvector with the larger eigenvalue, $(-0.97, -0.24)$, is mainly shoulder rotation: the whole arm rotates about the shoulder.
+Each eigenvector is a combination of shoulder and elbow rotation. The eigenvector with the smaller eigenvalue, $(0.24, -0.97)$ in (shoulder, elbow) coordinates, is mainly elbow rotation with a small opposite shoulder rotation, so mainly the forearm moves. The eigenvector with the larger eigenvalue, $(-0.97, -0.24)$, is mainly shoulder rotation: the whole arm rotates about the shoulder. The two panels of the Step 2 figure draw these motions.
 
 **What does each eigenvalue mean physically?**
 
@@ -51,18 +87,6 @@ The same angle occurs with different angular velocities, and the motion that fol
 **Why is a second-order equation rewritten as two first-order equations before Euler's method is applied?**
 
 Euler's method advances each state by its rate of change multiplied by the time step, so it needs a rate for every state. A second-order equation gives the acceleration. With velocity added as a second state, the rate of the position is the velocity and the rate of the velocity is the acceleration.
-
-**In the phase-space picture of the pendulum, what does one point represent?**
-
-One state of the pendulum: one angle together with one angular velocity.
-
-**What does the arrow drawn at that point represent?**
-
-The rate of change of the state at that point: its horizontal component is the angular velocity and its vertical component is the angular acceleration.
-
-**Why can two trajectories in this picture never cross?**
-
-Each point has one arrow, because the rate of change depends only on the state. Two trajectories that crossed would need two different arrows at the crossing point.
 
 **When you reduce the relative tolerance in Step 3, why does the number of adaptive steps increase?**
 

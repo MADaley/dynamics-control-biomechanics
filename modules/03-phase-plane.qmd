@@ -141,6 +141,10 @@ The eigenvalues also have closed forms. At the hanging position they are $-b/2 \
 Module 4 names a change in the number or type of fixed points a bifurcation.
 :::
 
+## Optional: explore in the Pendulum Lab
+
+In the [Pendulum Lab](../pendulum-lab/index.html), Lesson 3 (The phase portrait: hanging and upright) shows the center, the saddle and the separatrix of this module's pendulum. In Lesson 4 (A spring that holds the pendulum up) you can test your answer to the last discussion question.
+
 ## Frequently asked questions
 
 {{< include ../_includes/faq-03.md >}}

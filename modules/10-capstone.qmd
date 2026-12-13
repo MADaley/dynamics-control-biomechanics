@@ -214,6 +214,10 @@ The IMSI 2026 workshop Biophysical Muscle Models (Ryu) is a useful next step for
 
 {{< video https://www.youtube.com/watch?v=VfILeD4jD04 title="Biophysical Muscle Models, IMSI Summer Institute 2026, by Hansol Ryu" >}}
 
+## Optional: explore in the Pendulum Lab
+
+In the [Pendulum Lab](../pendulum-lab/index.html), Lesson 6 (Kicks and the limits of a posture) maps the largest kick that a posture held by a spring and a damper survives, over the stiffness and the damping: a measure of robustness to compare with the cost of feedback in Activity 2.
+
 ## Frequently asked questions
 
 {{< include ../_includes/faq-10.md >}}

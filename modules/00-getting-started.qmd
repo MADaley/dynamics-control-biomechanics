@@ -1,0 +1,151 @@
+---
+title: "Module 0: Getting Started"
+subtitle: "The state of a pendulum, and vectors and matrices in code"
+description: "The state of a pendulum and its phase plane, explored in the Pendulum Lab, and vectors, matrices and a first vector field in MATLAB or Python."
+---
+
+## Overview
+
+The groundwork for the course: the state of a mechanical system, its picture in the phase plane, and vectors and matrices in MATLAB or Python. The pendulum is the example throughout, and the Pendulum Lab simulates it in the browser.
+
+Module 0 is optional. Participants who already know this background may skip it and return to it only as needed.
+
+Goal: describe the motion of a pendulum by its state, and use vectors and matrices in code to compute and draw it.
+
+Learning objectives:
+
+- explain why the state of a pendulum needs both the angle and the angular velocity, and what a point and its arrow in the phase plane represent;
+- predict how length, amplitude and damping change the swing, and test each prediction in the Pendulum Lab;
+- define vectors and a 2x2 matrix in MATLAB or Python, multiply them and plot the result;
+- compute the arrow $A\mathbf{x}$ at each state of the small-angle pendulum and draw the vector field.
+
+Time: five videos (about 70 minutes), about 25 minutes in the Pendulum Lab and 30 to 40 minutes of coding. Allow about 30 minutes more to install MATLAB or Python and run a first script, or open the template in Google Colab with nothing to install.
+
+## Prepare
+
+### Watch: Essence of Linear Algebra, chapters 1 to 4
+
+3Blue1Brown, [Essence of Linear Algebra](https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab). Animated and geometry-first. Module 1 continues with later chapters.
+
+| Chapter | Topic | Used in |
+|---|---|---|
+| 1 | [Vectors](https://www.youtube.com/watch?v=fNk_zzaMoSs) | All steps |
+| 2 | [Linear combinations, span, and basis vectors](https://www.youtube.com/watch?v=k7RM-ot2NWY) | Step 1 |
+| 3 | [Linear transformations and matrices](https://www.youtube.com/watch?v=kYB8IZa5AuE) | Steps 1 and 2 |
+| 4 | [Matrix multiplication as composition](https://www.youtube.com/watch?v=XkY2DOUCWMU) | Step 3 |
+
+: Chapters of Essence of Linear Algebra assigned in Module 0 {.striped}
+
+Chapter 3, below, provides a demonstration central to Steps 1 and 2.
+
+{{< video https://www.youtube.com/watch?v=kYB8IZa5AuE title="Linear transformations and matrices, Chapter 3 of Essence of Linear Algebra by 3Blue1Brown" >}}
+
+::: {.discuss}
+A 2x2 matrix is fully described by the vectors to which it maps the two basis vectors.
+
+- To which vectors does the matrix $\begin{bmatrix} 2 & 1 \\ 0 & 1 \end{bmatrix}$ map the two basis vectors?
+- What shape does the unit square become under this matrix? Check your prediction in Step 1.
+:::
+
+### Watch: a first look at differential equations
+
+3Blue1Brown, [Differential equations, a tourist's guide](https://www.youtube.com/watch?v=p_di4Zn4wz4), chapter 1 of the [Differential Equations series](https://www.3blue1brown.com/topics/differential-equations). Vector fields and phase space intuition, with the pendulum as the example.
+
+{{< video https://www.youtube.com/watch?v=p_di4Zn4wz4 title="Differential equations, a tourist's guide, chapter 1 of the Differential Equations series by 3Blue1Brown" >}}
+
+::: {.discuss}
+- In the phase-space picture of the pendulum, what does one point represent?
+- What does the arrow drawn at that point represent?
+- Why can two trajectories in this picture never cross?
+:::
+
+## Explore: the Pendulum Lab
+
+[Open the Pendulum Lab](../pendulum-lab/index.html){.btn .btn-primary}
+
+The lab simulates a pendulum with a spring and a damper at its pivot and draws the swing, the phase portrait and the energy as it runs. Work in pairs through the first three lessons (the Lessons button): 1, Meet the pendulum; 2, Damping and where the energy goes; and 3, The phase portrait: hanging and upright. Before each change of a setting, predict what the swing and the phase portrait will do, then run it. Later modules return to the remaining lessons.
+
+The lab's MATLAB toolkit has one example script per lesson: [download pendulum_lab_matlab.zip](../code/zips/pendulum_lab_matlab.zip){download=""}.
+
+::: {.discuss}
+- By what factor does the period of a small swing change when the pendulum is four times longer? Predict, then test it in Lesson 1.
+- Where does the energy go when the damper slows the swing?
+:::
+
+## Activity: vectors, matrices and the state of a pendulum
+
+### Get the templates
+
+{{< include ../_includes/downloads-00.md >}}
+
+### Work through `w00_getting_started`
+
+::: {.step}
+Step 1: Vectors and a 2x2 matrix in code.
+
+The template defines the basis vectors $\mathbf{e}_1$ and $\mathbf{e}_2$, maps them and the corners of the unit square with a 2x2 matrix $A$, and plots the square before and after.
+
+- Do: define `A` and run; then try a matrix of your own (a rotation, a shear, a reflection).
+- Look for: which edge of the square keeps its direction, and how much is it stretched?
+:::
+
+![Example output of Step 1 with the suggested matrix.](../figures/00/w00_getting_started_fig1.png){fig-alt="One panel with x and y axes. A solid outline marks the unit square with corners at (0,0), (1,0), (1,1) and (0,1). A dashed outline marks the same square after multiplication by the matrix: a parallelogram with corners at (0,0), (2,0), (3,1) and (1,1). The bottom edge stays on the x axis and is twice as long."}
+
+::: {.step}
+Step 2: A rotation matrix places the pendulum.
+
+The angle $\theta$ is measured from the hanging position, counterclockwise positive. The bob of a pendulum of length $L$ hangs at $[0,\ -L]^{\mathsf{T}}$ below the pivot, and rotating that vector by $\theta$ gives the bob's position:
+
+$$
+\mathbf{p} = R(\theta) \begin{bmatrix} 0 \\ -L \end{bmatrix}, \qquad R(\theta) = \begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix} .
+$$
+
+The template draws the pendulum at five angles from $-60$ to $60$ degrees, with $L = 1\ \mathrm{m}$.
+
+- Do: write the rotation matrix and the bob position; run; then change `L` and rerun.
+- Look for: where is the bob at 30 degrees, and on what curve do all the bob positions lie?
+:::
+
+![Example output of Step 2.](../figures/00/w00_getting_started_fig2.png){fig-alt="One panel with x and y axes in meters. Five rods of length 1 run from a pivot at the origin to bobs at -60, -30, 0, 30 and 60 degrees from the downward vertical. The bob at 30 degrees is at (0.5, -0.87). All five bobs lie on a circle of radius 1 about the pivot."}
+
+::: {.step}
+Step 3: The arrow at every state of the small-angle pendulum.
+
+The state of the pendulum is $\mathbf{x} = [\theta,\ \omega]^{\mathsf{T}}$: the angle and the angular velocity. For small angles $\sin\theta \approx \theta$, and the pendulum obeys
+
+$$
+\dot{\mathbf{x}} = A\,\mathbf{x}, \qquad A = \begin{bmatrix} 0 & 1 \\ -g/L & 0 \end{bmatrix} .
+$$
+
+Each state has one arrow $A\mathbf{x}$: the direction and the speed of the motion there. The template computes the arrows on a grid of states with one matrix product, with $g = 9.81\ \mathrm{m/s^2}$, and draws the swing released from rest at $\theta_0 = 0.4\ \mathrm{rad}$, which has the closed form $\theta(t) = \theta_0 \cos\left(\sqrt{g/L}\;t\right)$. Module 2 builds an integrator that follows the arrows when no closed form exists.
+
+- Do: write the matrix `A` of the small-angle pendulum and the arrows at all the grid states; run.
+- Look for: in which direction do the arrows circulate, and does the closed-form swing follow them?
+:::
+
+![Example output of Step 3.](../figures/00/w00_getting_started_fig3.png){fig-alt="Three panels. Left: arrows on a grid of angles from -0.6 to 0.6 rad and angular velocities from -2 to 2 rad/s circulate clockwise about the origin, and a closed curve through the release state at 0.4 rad follows them, with angular velocities between about -1.25 and 1.25 rad/s. Top right: the angle against time from 0 to 4 s, a cosine of amplitude 0.4 rad with a period of about 2 s. Bottom right: the angular velocity against time, a sine of amplitude about 1.25 rad/s."}
+
+### Check your work
+
+With the starting parameters both languages print:
+
+```text
+A*e1 = (2, 0) and A*e2 = (1, 1): the columns of A
+Bob at theta = 30 deg: x = 0.500 m, y = -0.866 m
+Arrow at theta = 0.2 rad, omega = 0.0 rad/s: (0.000, -1.962)
+Small-angle frequency sqrt(g/L) = 3.132 rad/s, period 2*pi/sqrt(g/L) = 2.006 s
+```
+
+The complete code is on the [answer-key page](../answer-keys.qmd#module-0).
+
+::: {.discuss}
+- How would you step from one state to the next using only the arrow at the current state?
+
+Look ahead: Module 2 turns this step into Forward Euler and compares it with more accurate integrators.
+:::
+
+## Optional: best practices for scientific programming
+
+IMSI 2026 workshop, Best Practices for Scientific Programming (Finley). A compact set of scientific-programming principles, for participants who want to firm up computational habits before the coding modules.
+
+{{< video https://www.youtube.com/watch?v=U-g5AuVbGP8 title="Best Practices for Scientific Programming, IMSI workshop by James Finley, 2026" >}}

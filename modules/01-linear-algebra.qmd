@@ -1,53 +1,40 @@
 ---
 title: "Module 1: Linear Algebra Essentials"
-subtitle: "Matrices as transformations, eigenvectors and the singular value decomposition"
-description: "Geometric intuition for matrices, the eigendecomposition of a two-link arm's inertia matrix, and the singular value decomposition of movement data."
+subtitle: "Eigenvectors, the inertia of a two-link arm and the singular value decomposition"
+description: "Eigenvectors seen in the plane, the eigenvector motions of a two-link arm, and the singular value decomposition of movement data."
 ---
 
 ## Overview
 
-Geometric intuition for vectors and matrices, and just enough mechanics to handle eigenvalues, eigenvectors, and the singular value decomposition when they appear later in state-space analysis and muscle synergies.
+Geometric intuition for eigenvalues and eigenvectors, and just enough mechanics to handle them and the singular value decomposition when they appear later in state-space analysis and muscle synergies.
 
 Goal: build physical intuition for what eigenvalues, eigenvectors, and the SVD indicate about a mechanical system and about movement data.
 
 Learning objectives:
 
-- predict how a 2x2 matrix transforms the unit square, and identify the directions that keep their orientation;
-- assemble the joint-space inertia matrix of a two-link arm, and interpret its eigenvectors and eigenvalues as the directions of least and greatest inertia;
+- identify the eigenvector directions of a 2x2 matrix from the way it maps the unit circle, and explain why a matrix with complex eigenvalues has no real eigenvector;
+- interpret the eigenvectors and eigenvalues of a two-link arm's inertia matrix as motions of the arm and the inertia of each motion;
 - compute the singular value decomposition (SVD) of a centered data matrix and convert the singular values to fractions of variance;
 - choose the number of components that a data set needs from the cumulative fraction of variance.
 
-Time: six videos (about 75 minutes) and 45 to 60 minutes of coding.
+Time: six videos (about 75 minutes) and 45 to 60 minutes of coding. The module uses vectors and matrices from Module 0.
 
 ## Prepare
 
-### Watch: Essence of Linear Algebra
+### Watch: Essence of Linear Algebra, chapters 6, 7, 13 and 14
 
-3Blue1Brown, [Essence of Linear Algebra](https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab). Animated and geometry-first.
+3Blue1Brown, [Essence of Linear Algebra](https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab). Animated and geometry-first. Module 0 assigns chapters 1 to 4.
 
 | Chapter | Topic | Used in |
 |---|---|---|
-| 1 | [Vectors](https://www.youtube.com/watch?v=fNk_zzaMoSs) | All steps |
-| 2 | [Linear combinations, span, and basis vectors](https://www.youtube.com/watch?v=k7RM-ot2NWY) | Step 3 |
-| 3 | [Linear transformations and matrices](https://www.youtube.com/watch?v=kYB8IZa5AuE) | Step 1 |
-| 4 | [Matrix multiplication as composition](https://www.youtube.com/watch?v=XkY2DOUCWMU) | Step 1 |
+| 6 | [The determinant](https://www.youtube.com/watch?v=Ip3X9LOh2dk) | Step 1 |
+| 7 | [Inverse matrices, column space and null space](https://www.youtube.com/watch?v=uQhTuRlWMxw) | Step 1 |
 | 13 | [Change of basis](https://www.youtube.com/watch?v=P2LTAUO1TdA) | Steps 2 and 3 |
-| 14 | [Eigenvectors and eigenvalues](https://www.youtube.com/watch?v=PFDu9oVAE-g) | Step 2 |
+| 14 | [Eigenvectors and eigenvalues](https://www.youtube.com/watch?v=PFDu9oVAE-g) | Steps 1 and 2 |
 
 : Chapters of Essence of Linear Algebra assigned in Module 1 {.striped}
 
-Chapter 3, below, provides a demonstration central to Step 1.
-
-{{< video https://www.youtube.com/watch?v=kYB8IZa5AuE title="Linear transformations and matrices, Chapter 3 of Essence of Linear Algebra by 3Blue1Brown" >}}
-
-::: {.discuss}
-A 2x2 matrix is fully described by the vectors to which it maps the two basis vectors.
-
-- To which vectors does the matrix $\begin{bmatrix} 2 & 1 \\ 0 & 1 \end{bmatrix}$ map the two basis vectors?
-- What shape does the unit square become under this matrix? Check your prediction in Step 1.
-:::
-
-Chapter 14 introduces the eigenvectors and eigenvalues computed in Step 2.
+Chapter 14 introduces the eigenvectors and eigenvalues computed in Steps 1 and 2. Its eigenvalues are the roots of $\det(A - \lambda I) = 0$, an equation that uses the determinant of chapter 6 and the null space of chapter 7.
 
 {{< video https://www.youtube.com/watch?v=PFDu9oVAE-g title="Eigenvectors and eigenvalues, Chapter 14 of Essence of Linear Algebra by 3Blue1Brown" >}}
 
@@ -56,7 +43,22 @@ Chapter 14 introduces the eigenvectors and eigenvalues computed in Step 2.
 - Does a rotation of the plane by 90 degrees have a real eigenvector?
 :::
 
-## Activity: matrices, eigenvectors and the SVD
+### Watch: the singular value decomposition and principal component analysis
+
+Steve Brunton, two lectures on the SVD and its use for principal component analysis, the analysis of Step 3.
+
+| Lecture | Used in |
+|---|---|
+| [Singular Value Decomposition (SVD): Overview](https://www.youtube.com/watch?v=gXbThCXjZFM) | Step 3 |
+| [Principal Component Analysis (PCA)](https://www.youtube.com/watch?v=fkf4IBRSeEc) | Step 3 |
+
+: Lectures on the SVD assigned in Module 1 {.striped}
+
+::: {.discuss}
+- Why is the mean of each channel subtracted before the SVD is used for principal component analysis?
+:::
+
+## Activity: eigenvectors, inertia and the SVD
 
 ### Get the templates
 
@@ -65,18 +67,22 @@ Chapter 14 introduces the eigenvectors and eigenvalues computed in Step 2.
 ### Work through `w01_linear_algebra`
 
 ::: {.step}
-Step 1: A matrix is a transformation.
+Step 1: Eigenvectors you can see.
 
-The template maps the corners of the unit square with a 2x2 matrix $A$ and plots the square before and after.
+An eigenvector $\mathbf{v}$ of a matrix $A$ keeps its direction, $A\mathbf{v} = \lambda\mathbf{v}$, so the line through the origin along $\mathbf{v}$ maps onto itself. The template maps the unit circle with three matrices, draws a line along each real eigenvector and prints the eigenvalues. The matrices are a shear $\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$, a symmetric matrix $\begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$ and the small-angle pendulum matrix $\begin{bmatrix} 0 & 1 \\ -g/L & 0 \end{bmatrix}$ of Module 0, with $g = 9.81\ \mathrm{m/s^2}$ and $L = 1\ \mathrm{m}$.
 
-- Do: define `A` and run; then try a matrix of your own (a rotation, a shear, a reflection).
-- Look for: which edge of the square keeps its direction, and how much is it stretched?
+- Do: fill in the eigendecomposition and run; then add a matrix of your own to the list and rerun.
+- Look for: which directions stay on their own line in each panel, and why does the pendulum matrix have none?
 :::
 
-![Example output of Step 1 with the suggested matrix.](../figures/01/w01_linear_algebra_fig1.png){fig-alt="One panel with x and y axes. A solid outline marks the unit square with corners at (0,0), (1,0), (1,1) and (0,1). A dashed outline marks the same square after multiplication by the matrix: a parallelogram with corners at (0,0), (2,0), (3,1) and (1,1). The bottom edge stays on the x axis and is twice as long."}
+![Example output of Step 1.](../figures/01/w01_linear_algebra_fig1.png){fig-alt="Three panels, each with x and y axes and the unit circle. Shear: the image of the circle is an ellipse through (1,0) and (-1,0) with its long axis tilted about 30 degrees above the x axis, and one eigenvector line lies on the x axis. Symmetric: the image is an ellipse with its long axis on the line y = x, reaching about (2.1, 2.1), and it touches the circle on the line y = -x; eigenvector lines lie on y = x and y = -x. Pendulum: the image is a narrow vertical ellipse from y = -9.81 to 9.81 and from x = -1 to 1, and there is no eigenvector line."}
+
+::: {.discuss}
+- What are the eigenvalues of the pendulum matrix, and what motion do they describe?
+:::
 
 ::: {.step}
-Step 2: Compute the eigendecomposition of the joint-space inertia matrix $M(q)$ of a two-link planar arm.
+Step 2: The eigenvectors of the joint-space inertia matrix $M(q)$ of a two-link planar arm, as motions.
 
 The kinetic energy of the arm is $\tfrac{1}{2}\,\dot{q}^{\mathsf{T}} M(q)\,\dot{q}$, so $M$ determines how much torque a given angular acceleration requires in each direction of joint space. With link masses $m_1$ and $m_2$, upper-arm length $l_1$, joint-to-center-of-mass distances $l_{c1}$ and $l_{c2}$, link inertias $I_1$ and $I_2$ about the centers of mass, and elbow angle $q_2$:
 
@@ -88,11 +94,13 @@ M_{22} &= I_2 + m_2\, l_{c2}^2
 \end{aligned}
 $$
 
-The template starts with $m_1 = 2\ \mathrm{kg}$, $m_2 = 1\ \mathrm{kg}$, $l_1 = 0.4\ \mathrm{m}$, $l_{c1} = l_{c2} = 0.2\ \mathrm{m}$, $I_1 = 0.03\ \mathrm{kg\,m^2}$, $I_2 = 0.01\ \mathrm{kg\,m^2}$ and $q_2 = \pi/3$. The eigenvector with the smaller eigenvalue is the direction in joint space that has the least inertia.
+The template gives these formulas as the function `inertia_matrix`, with $m_1 = 2\ \mathrm{kg}$, $m_2 = 1\ \mathrm{kg}$, $l_1 = 0.4\ \mathrm{m}$, $l_{c1} = l_{c2} = 0.2\ \mathrm{m}$, $I_1 = 0.03\ \mathrm{kg\,m^2}$, $I_2 = 0.01\ \mathrm{kg\,m^2}$ and $q_2 = \pi/3$. The eigenvector with the smaller eigenvalue is the direction in joint space that has the least inertia. The figure draws the arm (link lengths 0.4 m, shoulder angle $q_1 = \pi/6$) at its posture and after a joint-angle step of 0.3 rad forward and back along each eigenvector.
 
-- Do: write `M11`, `M12` and `M22` from the formulas above and assemble `M`; run; then change `q2` and rerun.
-- Look for: how many times larger is the larger eigenvalue? Which joint dominates the direction of least inertia?
+- Do: fill in the eigendecomposition of `M` and the joint-angle step along each eigenvector; run; then change `q2` and rerun.
+- Look for: which eigenvector moves mainly the forearm, and which swings the whole arm about the shoulder?
 :::
+
+![Example output of Step 2.](../figures/01/w01_linear_algebra_fig2.png){fig-alt="Two panels of the arm in the x-y plane, in meters, with the shoulder at the origin. In each, a thick line shows the posture, with the elbow at (0.35, 0.20) and the hand at (0.35, 0.60), and two thin lines show the arm after a step forward and back along one eigenvector. Eigenvector 1, inertia 0.028 kg m^2: the upper arm barely moves, the forearm swings and the hand moves about 0.08 m to each side. Eigenvector 2, inertia 0.422 kg m^2: the whole arm rotates about the shoulder with little change of the elbow angle, and the hand moves about 0.2 m to each side."}
 
 ::: {.discuss}
 - What motion of the arm does each eigenvector correspond to?
@@ -108,13 +116,16 @@ The template builds a synthetic electromyography (EMG) data set of 200 time samp
 - Look for: how many components reach the 95 percent line? Does that match the 2 synergies we built in?
 :::
 
-![Example output of Step 3.](../figures/01/w01_linear_algebra_fig2.png){fig-alt="Two panels. Left: a bar chart of the fraction of variance for each of eight components; component 1 is about 0.62, component 2 is about 0.37 and components 3 to 8 are near zero. Right: the cumulative fraction of variance against the number of components rises from about 0.62 with one component to about 0.99 with two, above a dotted line at 95 percent, and is nearly flat from two to eight components."}
+![Example output of Step 3.](../figures/01/w01_linear_algebra_fig3.png){fig-alt="Two panels. Left: a bar chart of the fraction of variance for each of eight components; component 1 is about 0.62, component 2 is about 0.37 and components 3 to 8 are near zero. Right: the cumulative fraction of variance against the number of components rises from about 0.62 with one component to about 0.99 with two, above a dotted line at 95 percent, and is nearly flat from two to eight components."}
 
 ### Check your work
 
 With the starting parameters both languages print:
 
 ```text
+shear     eigenvalues: 1.0000, 1.0000
+symmetric eigenvalues: 1.0000, 3.0000
+pendulum  eigenvalues: 0.0000 + 3.1321i, 0.0000 - 3.1321i
 Inertia eigenvalues: 0.0282, 0.4218
 Eigenvectors (columns) are the joint-space directions of least/most inertia:
     0.2353   -0.9719
@@ -130,12 +141,6 @@ The larger inertia eigenvalue is about 15 times the smaller one. The complete co
 
 Look ahead: the eigenvalues of a system matrix $A$ will set the stability of every state-space model in the course.
 :::
-
-## Optional: best practices for scientific programming
-
-IMSI 2026 workshop, Best Practices for Scientific Programming (Finley). A compact set of scientific-programming principles, for participants who want to firm up computational habits before the coding modules.
-
-{{< video https://www.youtube.com/watch?v=U-g5AuVbGP8 title="Best Practices for Scientific Programming, IMSI workshop by James Finley, 2026" >}}
 
 ## Frequently asked questions
 

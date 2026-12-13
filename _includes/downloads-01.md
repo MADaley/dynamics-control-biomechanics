@@ -4,6 +4,6 @@ The zip contains the fill-in versions and the answer keys in MATLAB and Python. 
 
 | Activity | Fill-in templates |
 |---|---|
-| Matrices, eigenvectors and the SVD | MATLAB: [w01_linear_algebra_student.m](../code/matlab/student/w01_linear_algebra_student.m){download=""}<br>Python: [w01_linear_algebra_student.py](../code/python/student/w01_linear_algebra_student.py){download=""}<br>In the browser: [Open w01_linear_algebra in Colab](https://colab.research.google.com/github/MADaley/dynamics-control-biomechanics/blob/main/code/python/notebooks/w01_linear_algebra_student.ipynb) |
+| Eigenvectors, inertia and the SVD | MATLAB: [w01_linear_algebra_student.m](../code/matlab/student/w01_linear_algebra_student.m){download=""}<br>Python: [w01_linear_algebra_student.py](../code/python/student/w01_linear_algebra_student.py){download=""}<br>In the browser: [Open w01_linear_algebra in Colab](https://colab.research.google.com/github/MADaley/dynamics-control-biomechanics/blob/main/code/python/notebooks/w01_linear_algebra_student.ipynb) |
 
 : Template files for Module 1 {.striped}

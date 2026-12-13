@@ -38,6 +38,7 @@ The [Integrative Movement Sciences Institute (IMSI) curriculum site](https://mov
 
 ## Interactive labs and modeling tutorials
 
+- [Pendulum Lab](pendulum-lab/index.html) (adapted from pendulumQWOP.m by Hansol X. Ryu): a pendulum with a spring and a damper at the pivot, in the browser, with lessons on the state, energy, the phase portrait, stability, feedback, bifurcations and the limits of a posture. The [MATLAB toolkit](code/zips/pendulum_lab_matlab.zip){download=""} has one example script per lesson. Modules 0, 3, 4, 6 and 10.
 - [Spring-Mass Running Lab](https://madaley.github.io/HybridDynamics/): a planar spring-mass runner in the browser, with lessons on phases, switching events, periodic gaits and return maps. The [HybridDynamics toolkit](https://github.com/MADaley/HybridDynamics) has the same lessons as MATLAB live scripts. Module 5.
 - [Rimless Wheel Locomotion](https://demonstrations.wolfram.com/RimlessWheelLocomotion/) (Chyou, 2011), Wolfram Demonstrations Project: the rimless wheel of McGeer (1990), with the number of spokes and the slope as sliders. Runs in the browser or in the free Wolfram Player. Module 5.
 - [Passive-Dynamic-Walking](https://github.com/horchler/Passive-Dynamic-Walking) (Horchler, GitHub): MATLAB simulations of the simplest walking model, passive (`simpwm.m`) and powered as in Kuo (2002) (`actuwm.m`), with an animation (`wmview.m`). Module 5.

@@ -153,6 +153,10 @@ When motor-control theory invokes optimal feedback control, this is the math it 
 Modules 8 and 9 return to this question.
 :::
 
+## Optional: explore in the Pendulum Lab
+
+In the [Pendulum Lab](../pendulum-lab/index.html), the spring and the damper at the pivot act as proportional and derivative feedback on the angle. Lesson 4 (A spring that holds the pendulum up) shows that the upright posture is stable when the stiffness exceeds $mgL$, and Lesson 5 (Damping as derivative feedback) follows the eigenvalues as the damping rises through its critical value.
+
 ## Frequently asked questions
 
 {{< include ../_includes/faq-06.md >}}

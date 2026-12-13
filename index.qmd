@@ -1,11 +1,11 @@
 ---
 title: "Dynamics and Control for Biomechanics"
 subtitle: "Mathematical and computational foundations"
-description: "A ten-module course in dynamical systems, state-space representations and control for biomechanics and movement science, with videos, readings and matched MATLAB and Python activities."
+description: "A ten-module course, with a getting-started module, in dynamical systems, state-space representations and control for biomechanics and movement science, with videos, readings and matched MATLAB and Python activities."
 ---
 
 ::: {.callout-note title="Prototype for review"}
-All ten modules are available. Some discussion questions are drafts that await review.
+All modules are available. Module 0, the revised Module 1 and some discussion questions are drafts that await review.
 :::
 
 ## Overview
@@ -22,6 +22,7 @@ The design principle is lamplight, not a firehose. We do not try to cover everyt
 
 The modules are ordered as one learning sequence:
 
+- Module 0 is optional groundwork: the state of a pendulum, the Pendulum Lab, and vectors and matrices in code.
 - Modules 1 and 2 build the mathematical language: linear algebra and differential equations.
 - Modules 3 and 4 introduce the conceptual framework: phase-plane thinking, stability, limit cycles.
 - Module 5 applies the framework to locomotion: the simplest walking model and the spring-mass runner.
@@ -41,7 +42,7 @@ Every module follows a similar structure:
 
 ## Working through the course
 
-The course includes 10 self-paced modules, and suits a study group or self-study.
+The course includes 10 self-paced modules and an optional Module 0, and suits a study group or self-study.
 
 - Preparation takes about 2 to 4 hours per module, depending on prior experience.
 - In a study group, a 2-hour meeting works well: participants pair up and work through the code examples and discuss together. Then the group comes together for a round-table discussion in which each member offers a discussion question or a reflection on what they learned.
@@ -52,7 +53,7 @@ The course includes 10 self-paced modules, and suits a study group or self-study
 
 - MATLAB or Python. The activities were tested with MATLAB R2025b and with Python 3.12 (NumPy, SciPy, Matplotlib).
 - For Python, each fill-in template also opens in Google Colab from its module page, with nothing to install.
-- Background in calculus. Linear algebra and differential equations are introduced in Modules 1 and 2.
+- Background in calculus. Linear algebra and differential equations are introduced in Modules 0 to 2.
 
 ## Recorded workshops
 

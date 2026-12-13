@@ -10,10 +10,13 @@ project:
     - "modules/*.qmd"
   resources:
     - "code/**"
+    - "pendulum-lab/index.html"
+    - "pendulum-lab/css/**"
+    - "pendulum-lab/js/**"
 
 website:
   title: "Dynamics and Control for Biomechanics"
-  description: "Mathematical and computational foundations for dynamical systems, control and biomechanics: ten modules with videos, readings and matched MATLAB and Python activities."
+  description: "Mathematical and computational foundations for dynamical systems, control and biomechanics: a getting-started module and ten modules with videos, readings and matched MATLAB and Python activities."
   site-url: https://madaley.github.io/dynamics-control-biomechanics/
   repo-url: https://github.com/MADaley/dynamics-control-biomechanics
   repo-actions: [issue, edit]
@@ -44,6 +47,8 @@ website:
         href: index.qmd
       - section: "Modules"
         contents:
+          - text: "0. Getting started"
+            href: modules/00-getting-started.qmd
           - text: "1. Linear algebra"
             href: modules/01-linear-algebra.qmd
           - text: "2. Differential equations"
