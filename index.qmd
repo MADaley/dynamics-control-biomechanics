@@ -4,10 +4,6 @@ subtitle: "Mathematical and computational foundations"
 description: "A ten-module course, with a getting-started module, in dynamical systems, state-space representations and control for biomechanics and movement science, with videos, readings and matched MATLAB and Python activities."
 ---
 
-::: {.callout-note title="Prototype for review"}
-All modules are available. Module 0, the revised Module 1 and some discussion questions are drafts that await review.
-:::
-
 ## Overview
 
 This course is for anyone who wants to develop working fluency in dynamical systems, state-space representations, and control theory: enough to read, build, and analyze simulations that integrate mechanics and control. The emphasis is biomechanics and movement control, including central pattern generator (CPG) models for locomotion.  
