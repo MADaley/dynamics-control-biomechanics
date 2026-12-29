@@ -10,9 +10,6 @@ project:
     - "modules/*.qmd"
   resources:
     - "code/**"
-    - "pendulum-lab/index.html"
-    - "pendulum-lab/css/**"
-    - "pendulum-lab/js/**"
 
 website:
   title: "Dynamics and Control for Biomechanics"

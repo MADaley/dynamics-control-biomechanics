@@ -32,14 +32,6 @@ The rate of change of the state at that point: its horizontal component is the a
 
 Each point has one arrow, because the rate of change depends only on the state. Two trajectories that crossed would need two different arrows at the crossing point.
 
-**By what factor does the period of a small swing change when the pendulum is four times longer? Predict, then test it in Lesson 1.**
-
-By a factor of 2. For small swings the period is $T = 2\pi\sqrt{L/g}$, which grows with the square root of the length: 2.006 s for 1 m and 4.012 s for 4 m. The mass does not appear in the period, and a larger amplitude lengthens it a little, which Lesson 1 also shows.
-
-**Where does the energy go when the damper slows the swing?**
-
-The damper converts mechanical energy into heat. Its torque $-b\omega$ does negative work at the rate $b\omega^2$, so the sum of kinetic and gravitational energy falls, fastest where the pendulum moves fastest, at the bottom of the swing. The energy tab of Lesson 2 plots the energy removed by the damper, which equals the fall in mechanical energy.
-
 **How would you step from one state to the next using only the arrow at the current state?**
 
 Move a short time $h$ along the arrow: $\mathbf{x}_{n+1} = \mathbf{x}_n + h\,A\mathbf{x}_n$. This is Forward Euler, the first integrator of Module 2. The arrow changes along the way, so each step leaves the true trajectory slightly; for the undamped pendulum the error accumulates as a slow outward spiral, which Module 2 relates to the eigenvalues of $A$.

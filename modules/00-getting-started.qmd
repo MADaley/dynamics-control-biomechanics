@@ -1,12 +1,12 @@
 ---
 title: "Module 0: Getting Started"
 subtitle: "The state of a pendulum, and vectors and matrices in code"
-description: "The state of a pendulum and its phase plane, explored in the Pendulum Lab, and vectors, matrices and a first vector field in MATLAB or Python."
+description: "The state of a pendulum and its phase plane, and vectors, matrices and a first vector field in MATLAB or Python."
 ---
 
 ## Overview
 
-The groundwork for the course: the state of a mechanical system, its picture in the phase plane, and vectors and matrices in MATLAB or Python. The pendulum is the example throughout, and the Pendulum Lab simulates it in the browser.
+The groundwork for the course: the state of a mechanical system, its picture in the phase plane, and vectors and matrices in MATLAB or Python. The pendulum is the example throughout.
 
 Module 0 is optional. Participants who already know this background may skip it and return to it only as needed.
 
@@ -15,11 +15,10 @@ Goal: describe the motion of a pendulum by its state, and use vectors and matric
 Learning objectives:
 
 - explain why the state of a pendulum needs both the angle and the angular velocity, and what a point and its arrow in the phase plane represent;
-- predict how length, amplitude and damping change the swing, and test each prediction in the Pendulum Lab;
 - define vectors and a 2x2 matrix in MATLAB or Python, multiply them and plot the result;
 - compute the arrow $A\mathbf{x}$ at each state of the small-angle pendulum and draw the vector field.
 
-Time: five videos (about 70 minutes), about 25 minutes in the Pendulum Lab and 30 to 40 minutes of coding. Allow about 30 minutes more to install MATLAB or Python and run a first script, or open the template in Google Colab with nothing to install.
+Time: five videos (about 70 minutes) and 30 to 40 minutes of coding. Allow about 30 minutes more to install MATLAB or Python and run a first script, or open the template in Google Colab with nothing to install.
 
 ## Prepare
 
@@ -57,19 +56,6 @@ A 2x2 matrix is fully described by the vectors to which it maps the two basis ve
 - In the phase-space picture of the pendulum, what does one point represent?
 - What does the arrow drawn at that point represent?
 - Why can two trajectories in this picture never cross?
-:::
-
-## Explore: the Pendulum Lab
-
-[Open the Pendulum Lab](../pendulum-lab/index.html){.btn .btn-primary}
-
-The lab simulates a pendulum with a spring and a damper at its pivot and draws the swing, the phase portrait and the energy as it runs. Work in pairs through the first three lessons (the Lessons button): 1, Meet the pendulum; 2, Damping and where the energy goes; and 3, The phase portrait: hanging and upright. Before each change of a setting, predict what the swing and the phase portrait will do, then run it. Later modules return to the remaining lessons.
-
-The lab's MATLAB toolkit has one example script per lesson: [download pendulum_lab_matlab.zip](../code/zips/pendulum_lab_matlab.zip){download=""}.
-
-::: {.discuss}
-- By what factor does the period of a small swing change when the pendulum is four times longer? Predict, then test it in Lesson 1.
-- Where does the energy go when the damper slows the swing?
 :::
 
 ## Activity: vectors, matrices and the state of a pendulum

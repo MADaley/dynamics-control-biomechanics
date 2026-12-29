@@ -22,7 +22,7 @@ The design principle is lamplight, not a firehose. We do not try to cover everyt
 
 The modules are ordered as one learning sequence:
 
-- Module 0 is optional groundwork: the state of a pendulum, the Pendulum Lab, and vectors and matrices in code.
+- Module 0 is optional groundwork: the state of a pendulum, and vectors and matrices in code.
 - Modules 1 and 2 build the mathematical language: linear algebra and differential equations.
 - Modules 3 and 4 introduce the conceptual framework: phase-plane thinking, stability, limit cycles.
 - Module 5 applies the framework to locomotion: the simplest walking model and the spring-mass runner.
